@@ -386,7 +386,7 @@ test('it returns hierarchy with parish and diocese when church belongs to parish
     ]);
     $church = Church::factory()->create([
         'parishable_id' => $parish->id,
-        'parishable_type' => Parish::class,
+        'parishable_type' => $parish->getMorphClass(),
     ]);
 
     $response = getJson(route('church-details', ['church' => $church->id]))
@@ -412,7 +412,7 @@ test('it returns hierarchy with sub_parish, parish, and diocese when church belo
     ]);
     $church = Church::factory()->create([
         'parishable_id' => $subParish->id,
-        'parishable_type' => SubParish::class,
+        'parishable_type' => $subParish->getMorphClass(),
     ]);
 
     $response = getJson(route('church-details', ['church' => $church->id]))

@@ -23,7 +23,7 @@ test('search v2 returns activities with church hierarchy for parish', function (
     ]);
     $church = Church::factory()->create([
         'parishable_id' => $parish->id,
-        'parishable_type' => Parish::class,
+        'parishable_type' => $parish->getMorphClass(),
     ]);
 
     ActivitySchedule::factory()->recycle($church)->sunday()->create([
@@ -57,7 +57,7 @@ test('search v2 returns activities with church hierarchy for sub_parish', functi
     ]);
     $church = Church::factory()->create([
         'parishable_id' => $subParish->id,
-        'parishable_type' => SubParish::class,
+        'parishable_type' => $subParish->getMorphClass(),
     ]);
 
     ActivitySchedule::factory()->recycle($church)->sunday()->create([

@@ -143,10 +143,10 @@ class User extends Authenticatable implements MustVerifyEmail
 
         return cache()->remember($this->getCacheKey("info:{$teamId}:{$team?->updated_at}"), 5 * 60, function () use ($team) {
             return [
-                'user' => $this->withoutRelations(),
-                'current_team' => $this->currentTeam,
-                'all_teams' => $this->allTeams(),
-                'permissions' => $this->getAllPermissions(),
+                'user' => $this->withoutRelations()->toArray(),
+                'current_team' => $this->currentTeam?->toArray(),
+                'all_teams' => $this->allTeams()->toArray(),
+                'permissions' => $this->getAllPermissions()->toArray(),
                 'features' => [
                     // will merge more as the come
                     'fortify' => [

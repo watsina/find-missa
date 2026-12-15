@@ -7,6 +7,7 @@ use App\Models\Church;
 use App\Models\Parish;
 use Faker\Provider\en_US\Address;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class ChurchFactory extends Factory
 {
@@ -36,7 +37,7 @@ class ChurchFactory extends Factory
             'district' => Address::state(),
             'contact_phone' => $this->faker->phoneNumber(),
             'parishable_id' => Parish::factory(),
-            'parishable_type' => Parish::class,
+            'parishable_type' => Relation::getMorphAlias(Parish::class),
             'team_id' => Team::factory(),
         ];
     }

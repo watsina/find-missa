@@ -731,7 +731,7 @@ describe('End-to-end export/import cycle', function () {
         $church = Church::factory()->create([
             'team_id' => $this->team->id,
             'parishable_id' => $parish->id,
-            'parishable_type' => Parish::class,
+            'parishable_type' => $parish->getMorphClass(),
         ]);
 
         // Export the data

@@ -1,6 +1,11 @@
 <?php
 
+use App\Models\Church;
+use App\Models\Parish;
+use App\Models\Diocese;
+use App\Models\SubParish;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Collection;
 
 return [
 
@@ -107,5 +112,24 @@ return [
     */
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache_'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | This option controls which PHP classes are allowed to be unserialized
+    | when reading values from the cache. Setting this to `false` prevents
+    | arbitrary object unserialization, or you may provide an allow-list.
+    |
+    */
+
+    'serializable_classes' => [
+        Collection::class,
+        Church::class,
+        Parish::class,
+        SubParish::class,
+        Diocese::class,
+    ],
 
 ];

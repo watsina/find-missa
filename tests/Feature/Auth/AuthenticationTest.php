@@ -32,3 +32,9 @@ test('users can logout', function () {
     $this->assertGuest();
     $response->assertNoContent();
 });
+
+test('sanctum csrf cookie endpoint issues xsrf token cookie', function () {
+    $this->get('/sanctum/csrf-cookie')
+        ->assertNoContent()
+        ->assertCookie('XSRF-TOKEN');
+});
