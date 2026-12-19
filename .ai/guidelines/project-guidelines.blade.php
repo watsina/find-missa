@@ -2,17 +2,17 @@
 
 ## Project Overview
 
-Find Missa Project is a modern Laravel application with Vue.js frontend for managing mass, confession and adoration time in the different parishes and sub-parishes in each diocese. It is made up of a Laravel 12 backend API that serves a Vue 3 + Vuetify 3 single-page application (SPA). The project emphasizes code quality, maintainability, and modern development practices.
+Find Missa Project is a modern Laravel application with Vue.js frontend for managing mass, confession and adoration time in the different parishes and sub-parishes in each diocese. It is made up of a Laravel 13 backend API that serves a Vue 3 + Vuetify 3 single-page application (SPA). The project emphasizes code quality, maintainability, and modern development practices.
 
 ## Tech Stack & Architecture
 
-### Backend (Laravel 12)
-- **Framework**: Laravel 12 with PHP 8.4+
+### Backend (Laravel 13)
+- **Framework**: Laravel 13 with PHP 8.4+
 - **Database**: MySQL with Redis for caching and user activity tracking
 - **Queue System**: Database-backed queues with Redis
 - **Search**: Laravel Scout for full-text search
 - **Authentication**: Laravel Sanctum for API token authentication
-- **Testing**: PestPHP with Paratest for parallel execution
+- **Testing**: PestPHP 4 (PHPUnit 12) with Paratest for parallel execution
 
 ### Frontend (Vue 3 + Vuetify)
 - **Framework**: Vue 3 with Composition API (preferred)
@@ -33,7 +33,7 @@ Find Missa Project is a modern Laravel application with Vue.js frontend for mana
 
 **🔄 Keeping Tech Stack Current**: When dependency versions change, update the following:
 
-1. **This file** (`.github/copilot-instructions.md`) - Update version numbers in the Tech Stack section above
+1. **This file** (`.ai/guidelines/project-guidelines.blade.php`, then run `php artisan boost:update` to regenerate `AGENTS.md` / `CLAUDE.md`) - Update version numbers in the Tech Stack section above
 2. **Source files to monitor for changes**:
    - `composer.json` - Laravel framework version, PHP version requirement
    - `package.json` - Vue, Vuetify, Vite versions
