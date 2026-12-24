@@ -145,7 +145,7 @@ describe('Data Export Service', function () {
         $church = Church::factory()->create([
             'team_id' => $this->team->id,
             'parishable_id' => $parish->id,
-            'parishable_type' => Parish::class,
+            'parishable_type' => $parish->getMorphClass(),
         ]);
 
         $service = new DataExportService;

@@ -1,6 +1,13 @@
 <?php
 
+use App\Models\Church;
+use App\Models\Parish;
+use App\Models\Diocese;
+use App\Models\SubParish;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
+use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 return [
 
@@ -107,5 +114,30 @@ return [
     */
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache_'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | This option controls which PHP classes are allowed to be unserialized
+    | when reading values from the cache. Setting this to `false` prevents
+    | arbitrary object unserialization, or you may provide an allow-list.
+    |
+    */
+
+    'serializable_classes' => [
+        // Laravel Pulse dashboard cards cache query results built from these.
+        Collection::class,
+        \stdClass::class,
+        CarbonImmutable::class,
+
+        // ActivityScheduleService::searchActivities() church query cache.
+        EloquentCollection::class,
+        Church::class,
+        Parish::class,
+        SubParish::class,
+        Diocese::class,
+    ],
 
 ];

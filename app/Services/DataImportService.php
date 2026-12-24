@@ -24,6 +24,7 @@ use App\Models\AdorationChapelSchedule;
 use App\Models\AdorationChapelException;
 use App\Models\GlobalActivityTimeException;
 use App\Models\AdorationChapelScheduleDetail;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class DataImportService
 {
@@ -292,6 +293,9 @@ class DataImportService
         // Handle polymorphic relationships (churches.parishable_id)
         if ($tableName === 'churches' && isset($row['parishable_type']) && isset($row['parishable_id'])) {
             $row['parishable_id'] = $this->remapPolymorphicId($row['parishable_type'], $row['parishable_id']);
+
+            // Older exports store full class names, which the enforced morph map rejects when loading the relation.
+            $row['parishable_type'] = Relation::getMorphAlias($row['parishable_type']);
         }
 
         // Handle polymorphic relationships (schedule_rules.scope_id and schedule_overrides.scope_id)

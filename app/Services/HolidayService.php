@@ -22,11 +22,13 @@ class HolidayService
      */
     public function getEasterDate(int $year): Carbon
     {
-        return Cache::remember(
+        $dateString = Cache::remember(
             "easter_date_{$year}",
             self::EASTER_CACHE_TTL,
-            fn () => $this->calculateEasterDate($year)
+            fn (): string => $this->calculateEasterDate($year)->toDateString()
         );
+
+        return Carbon::parse($dateString);
     }
 
     /**

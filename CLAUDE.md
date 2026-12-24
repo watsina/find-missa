@@ -5,18 +5,18 @@
 
 ## Project Overview
 
-Find Missa Project is a modern Laravel application with Vue.js frontend for managing mass, confession and adoration time in the different parishes and sub-parishes in each diocese. It is made up of a Laravel 12 backend API that serves a Vue 3 + Vuetify 3 single-page application (SPA). The project emphasizes code quality, maintainability, and modern development practices.
+Find Missa Project is a modern Laravel application with Vue.js frontend for managing mass, confession and adoration time in the different parishes and sub-parishes in each diocese. It is made up of a Laravel 13 backend API that serves a Vue 3 + Vuetify 3 single-page application (SPA). The project emphasizes code quality, maintainability, and modern development practices.
 
 ## Tech Stack & Architecture
 
-### Backend (Laravel 12)
+### Backend (Laravel 13)
 
-- **Framework**: Laravel 12 with PHP 8.4+
+- **Framework**: Laravel 13 with PHP 8.4+
 - **Database**: MySQL with Redis for caching and user activity tracking
 - **Queue System**: Database-backed queues with Redis
 - **Search**: Laravel Scout for full-text search
 - **Authentication**: Laravel Sanctum for API token authentication
-- **Testing**: PestPHP with Paratest for parallel execution
+- **Testing**: PestPHP 4 (PHPUnit 12) with Paratest for parallel execution
 
 ### Frontend (Vue 3 + Vuetify)
 
@@ -39,7 +39,7 @@ Find Missa Project is a modern Laravel application with Vue.js frontend for mana
 
 **🔄 Keeping Tech Stack Current**: When dependency versions change, update the following:
 
-1. **This file** (`.github/copilot-instructions.md`) - Update version numbers in the Tech Stack section above
+1. **This file** (`.ai/guidelines/project-guidelines.blade.php`, then run `php artisan boost:update` to regenerate `AGENTS.md` / `CLAUDE.md`) - Update version numbers in the Tech Stack section above
 2. **Source files to monitor for changes**:
    - `composer.json` - Laravel framework version, PHP version requirement
    - `package.json` - Vue, Vuetify, Vite versions
@@ -381,7 +381,7 @@ Before relying on a package's API, confirm its installed version:
 
 ## Skills Activation
 
-This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain—don't wait until you're stuck.
+This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain — don't wait until you're stuck.
 
 ## Conventions
 
@@ -508,23 +508,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
 - When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
 
-=== laravel/v12 rules ===
-
-# Laravel 12
-
-- CRITICAL: ALWAYS use `search-docs` tool for version-specific Laravel documentation and updated code examples.
-- This project uses the streamlined Laravel 11+ structure: register middleware, exceptions, and routing in `bootstrap/app.php` and service providers in `bootstrap/providers.php`. There is no `app/Http/Kernel.php` or `app/Console/Kernel.php`, and commands in `app/Console/Commands/` auto-register.
-
-## Database
-
-- When modifying a column, the migration must include all of the attributes that were previously defined on the column. Otherwise, they will be dropped and lost.
-
-- Laravel 12 allows limiting eagerly loaded records natively, without external packages: `$query->latest()->limit(10);`.
-
-### Models
-
-- Casts can and likely should be set in a `casts()` method on a model rather than the `$casts` property. Follow existing conventions from other models.
-
 === pint/core rules ===
 
 # Laravel Pint Code Formatter
@@ -546,6 +529,5 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
 - Rerun a test after each change to it.
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
-- After the feature tests pass, ask the user to run the complete suite with `php artisan test --compact`.
 
 </laravel-boost-guidelines>

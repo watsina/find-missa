@@ -71,14 +71,17 @@ trait HasRoles
 
         $cacheKey = "user:{$this->id}:team:{$teamId}:permissions";
 
-        return cache()->remember($cacheKey, 300, function () {
+        $permissions = cache()->remember($cacheKey, 300, function (): array {
             return $this->roles()
                 ->with('permissions')
                 ->get()
                 ->flatMap(fn (Role $role) => $role->permissions->pluck('permission'))
                 ->unique()
-                ->values();
+                ->values()
+                ->all();
         });
+
+        return collect($permissions);
     }
 
     /**

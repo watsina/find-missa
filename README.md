@@ -2,7 +2,7 @@
 
 Built and maintained by [Eugene Owak](https://github.com/geneowak)
 
-Find Missa is a high-performance, full-stack web application designed to centralize and simplify the discovery of **Mass, Confession, and Adoration** schedules. Built with a modern Laravel 12 backend and a Vue 3 + Vuetify 3 Single Page Application (SPA) frontend, it provides a seamless experience for both the public and church administrators.
+Find Missa is a high-performance, full-stack web application designed to centralize and simplify the discovery of **Mass, Confession, and Adoration** schedules. Built with a modern Laravel 13 backend and a Vue 3 + Vuetify 3 Single Page Application (SPA) frontend, it provides a seamless experience for both the public and church administrators.
 
 ## 🌟 Key Features
 
@@ -21,7 +21,7 @@ Find Missa is a high-performance, full-stack web application designed to central
 
 ## 🛠 Tech Stack
 
-*   **Backend:** PHP 8.4, Laravel 12 (Service Layers, Action Classes, Eloquent API Resources)
+*   **Backend:** PHP 8.4, Laravel 13 (Service Layers, Action Classes, Eloquent API Resources)
 *   **Frontend:** Vue 3 (Composition API), Vuetify 3, Pinia, Vite
 *   **Database & Cache:** SQLite (Production) / Agnostic (MySQL/PostgreSQL supported), Redis (User activity tracking & Caching)
 *   **Search Engine:** Laravel Scout

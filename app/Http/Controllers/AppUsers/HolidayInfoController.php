@@ -38,7 +38,7 @@ class HolidayInfoController extends Controller
                 'date' => $date,
                 'is_holiday' => $isHoliday,
                 'is_holy_day_of_obligation' => $isHolyDayOfObligation,
-                'holidays' => HolidayInstanceResource::collection($holidays->load('holiday')),
+                'holidays' => json_decode(HolidayInstanceResource::collection($holidays->load('holiday'))->toJson(), true),
             ];
         });
 

@@ -720,7 +720,7 @@ it('applies diocese-level rules to all churches in diocese', function () {
 
     // Update church to belong to parish (and thus diocese)
     $this->church->update([
-        'parishable_type' => Parish::class,
+        'parishable_type' => $parish->getMorphClass(),
         'parishable_id' => $parish->id,
     ]);
 
