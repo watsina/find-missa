@@ -298,7 +298,8 @@ describe('Data Import Service', function () {
 
         expect($church)->not->toBeNull();
         expect($church->parishable_id)->toBe($parish->id);
-        expect($church->parishable_type)->toBe(Parish::class);
+        expect($church->parishable_type)->toBe('parish');
+        expect($church->parishable)->toBeInstanceOf(Parish::class);
     });
 
     it('handles sub_parish polymorphic relationship', function () {
@@ -351,7 +352,8 @@ describe('Data Import Service', function () {
 
         expect($church)->not->toBeNull();
         expect($church->parishable_id)->toBe($subParish->id);
-        expect($church->parishable_type)->toBe(SubParish::class);
+        expect($church->parishable_type)->toBe('subParish');
+        expect($church->parishable)->toBeInstanceOf(SubParish::class);
     });
 
     it('handles morph alias format for parish polymorphic relationship', function () {
