@@ -3,16 +3,19 @@
 use App\Models\User;
 use App\Models\Church;
 use App\Models\Parish;
+use Livewire\Livewire;
 use App\Models\Diocese;
 use App\Models\Holiday;
 use App\Models\SubParish;
 use App\Models\ActivitySchedule;
 use App\Services\HolidayService;
+use Laravel\Pulse\Facades\Pulse;
 
 use function Pest\Laravel\getJson;
 
 use Illuminate\Support\Facades\Cache;
 use App\Services\ActivityScheduleService;
+use Laravel\Pulse\Livewire as PulseLivewire;
 
 beforeEach(function () {
     config(['cache.stores.array.serialize' => true]);
@@ -82,8 +85,30 @@ test('activity schedule search church query cache works with strict serializable
     expect($second)->toHaveCount(2);
 });
 
+test('pulse dashboard cards render from cache with strict serializable_classes', function (string $card) {
+    Pulse::record(
+        type: 'exception',
+        key: json_encode([\RuntimeException::class, 'app/Services/HolidayService.php:25']),
+        timestamp: now()->timestamp,
+        value: now()->timestamp,
+    )->max()->count();
+    Pulse::ingest();
+
+    Livewire::withoutLazyLoading()->test($card)->assertOk();
+
+    // The second render reads the card data back from the cache.
+    Livewire::withoutLazyLoading()->test($card)->assertOk();
+})->with([
+    PulseLivewire\Exceptions::class,
+    PulseLivewire\Usage::class,
+    PulseLivewire\Servers::class,
+    PulseLivewire\Queues::class,
+    PulseLivewire\SlowQueries::class,
+    PulseLivewire\Cache::class,
+]);
+
 test('disallowed classes cannot be unserialized from cache', function () {
-    Cache::put('arbitrary-object', (object) ['foo' => 'bar'], 60);
+    Cache::put('arbitrary-object', new \ArrayObject(['foo' => 'bar']), 60);
 
     $value = Cache::get('arbitrary-object');
 
