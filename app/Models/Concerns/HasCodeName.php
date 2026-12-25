@@ -3,71 +3,51 @@
 namespace App\Models\Concerns;
 
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Gives a model a readable name for its web address, such as
+ * "christ-the-king-kampala". It stays the same when the record is renamed, so
+ * that links keep working. "Sync code name" in the app changes it on purpose.
+ */
 trait HasCodeName
 {
-    /**
-     * The "booted" method of the model.
-     *
-     * @return void
-     */
-    protected static function bootHasCodeName()
+    protected static function bootHasCodeName(): void
     {
-        static::creating(function ($model) {
-            $model->generateCodeName();
-        });
-
-        static::updating(function ($model) {
-            if ($model->isDirty(['name', 'city', 'type'])) {
-                $model->generateCodeName();
-            }
-        });
+        static::creating(fn (self $model) => $model->generateCodeName());
     }
 
     public function generateCodeName(): void
     {
-        $value = $this->name.' '.($this->city ?? $this->type);
-        // only want alphabets and spaces
-        $code = Str::replaceMatches('/[^A-Z a-z]/', '', $value);
-        $candidate = Str::kebab($code);
+        $base = Str::slug($this->name.' '.($this->city ?? $this->type));
+        $codeName = $base;
 
-        // Check for uniqueness
-        $query = static::where('code_name', $candidate);
-
-        if ($this->exists) {
-            $query->where('id', '!=', $this->id);
+        for ($suffix = 2; $this->codeNameIsTaken($codeName); $suffix++) {
+            $codeName = "{$base}-{$suffix}";
         }
 
-        if ($query->exists()) {
-            $errorField = 'city'; // Default blame
-
-            // If name changed but city didn't, blame name
-            if ($this->isDirty('name') && ! $this->isDirty('city')) {
-                $errorField = 'name';
-            }
-
-            // If the model doesn't have a city field (e.g. Diocese), blame name
-            if (! isset($this->city) && $this->getAttribute('city') === null) {
-                $errorField = 'name';
-            }
-
-            throw ValidationException::withMessages([
-                $errorField => ["The code name '{$candidate}' is already in use by another record."],
-            ]);
-        }
-
-        $this->code_name = $candidate;
+        $this->code_name = $codeName;
     }
 
-    public function resolveRouteBinding($value, $field = null)
+    /**
+     * Find a record by its code name or its ID.
+     */
+    public function resolveRouteBinding($value, $field = null): Model
     {
-        $query = $this->where('code_name', $value);
+        return $this->newQuery()
+            ->where('code_name', $value)
+            ->when(is_numeric($value), fn ($query) => $query->orWhere('id', $value))
+            ->firstOrFail();
+    }
 
-        if (is_numeric($value)) {
-            $query->orWhere('id', $value);
-        }
-
-        return $query->firstOrFail();
+    /**
+     * Code names are unique across all teams, because public pages use them.
+     */
+    private function codeNameIsTaken(string $codeName): bool
+    {
+        return static::withoutGlobalScopes()
+            ->where('code_name', $codeName)
+            ->whereKeyNot($this->getKey())
+            ->exists();
     }
 }
