@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Laravel\Scout\Searchable;
 use App\Models\Concerns\HasCodeName;
+use App\Models\Concerns\ClearsDaySchedules;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Church extends BaseModel
 {
+    use ClearsDaySchedules;
     use HasCodeName;
     use HasFactory;
     use Searchable;
@@ -39,23 +41,17 @@ class Church extends BaseModel
     }
 
     /**
-     * Get the diocese_id through the parishable relationship.
+     * Get the ID of the diocese it belongs to, through its parish or sub-parish.
+     *
+     * @return Attribute<?int, never>
      */
     protected function dioceseId(): Attribute
     {
-        return Attribute::make(
-            get: function () {
-                if ($this->parishable instanceof Parish) {
-                    return $this->parishable->diocese_id;
-                }
+        return Attribute::get(function (): ?int {
+            $parish = $this->parishable instanceof SubParish ? $this->parishable->parish : $this->parishable;
 
-                if ($this->parishable instanceof SubParish) {
-                    return $this->parishable->parish?->diocese_id;
-                }
-
-                return null;
-            }
-        );
+            return $parish?->diocese_id;
+        });
     }
 
     /**
@@ -64,6 +60,14 @@ class Church extends BaseModel
     public function parishable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * @return HasMany<Schedule, $this>
+     */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
     }
 
     public function activitySchedules(): HasMany

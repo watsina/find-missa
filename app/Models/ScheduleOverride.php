@@ -2,39 +2,37 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use App\Enums\ScheduleScope;
 use App\Enums\ScheduleAction;
 use Illuminate\Support\Carbon;
+use App\Calendar\CountryCalendar;
 use Illuminate\Database\Eloquent\Builder;
+use App\Models\Concerns\ClearsDaySchedules;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class ScheduleOverride extends BaseModel
 {
+    use ClearsDaySchedules;
     use HasFactory;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'id' => 'integer',
-            'scope_id' => 'integer',
-            'team_id' => 'integer',
-            'scope_type' => ScheduleScope::class,
-            'action' => ScheduleAction::class,
-            'target_times' => 'array',
-            'target_day_patterns' => 'array',
-            'replacement_times' => 'array',
-            'start_date' => 'date:Y-m-d',
-            'end_date' => 'date:Y-m-d',
-            'is_active' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'id' => 'integer',
+        'scope_id' => 'integer',
+        'team_id' => 'integer',
+        'scope_type' => ScheduleScope::class,
+        'action' => ScheduleAction::class,
+        'target_times' => 'array',
+        'target_day_patterns' => 'array',
+        'replacement_times' => 'array',
+        'days_of_week' => 'array',
+        'holiday_slugs' => 'array',
+        'start_date' => 'date:Y-m-d',
+        'end_date' => 'date:Y-m-d',
+        'is_active' => 'boolean',
+    ];
 
     /**
      * Scope to get only active overrides.
@@ -177,5 +175,54 @@ class ScheduleOverride extends BaseModel
     public function coversDate(Carbon $date): bool
     {
         return $date->between($this->start_date, $this->end_date);
+    }
+
+    /**
+     * Whether it applies on a day, either between its dates or on its feasts.
+     */
+    public function coversDay(CarbonImmutable $date, CountryCalendar $calendar): bool
+    {
+        if ($this->days_of_week && ! in_array($date->dayName, $this->days_of_week)) {
+            return false;
+        }
+
+        return $this->holiday_slugs
+            ? $calendar->holidaysOn($date)->pluck('slug')->intersect($this->holiday_slugs)->isNotEmpty()
+            : $date->between($this->start_date, $this->end_date);
+    }
+
+    public function affects(Schedule $schedule): bool
+    {
+        $scopeId = $this->scope_type === ScheduleScope::Church
+            ? $schedule->church_id
+            : $schedule->church->diocese_id;
+
+        return $this->scope_id === $scopeId
+            && in_array($this->activity_type, [null, $schedule->type->value])
+            && (! $this->target_times || in_array($schedule->start_time, $this->target_times));
+    }
+
+    public function cancels(): bool
+    {
+        return $this->action === ScheduleAction::Exclude;
+    }
+
+    /**
+     * Give a schedule its new start time, and move its end by just as much.
+     */
+    public function move(Schedule $schedule): Schedule
+    {
+        $newStart = collect($this->replacement_times)->firstWhere('original', $schedule->start_time)['replacement'] ?? null;
+
+        if (! $newStart) {
+            return $schedule;
+        }
+
+        $start = CarbonImmutable::parse($schedule->start_time);
+        $end = $schedule->end_time
+            ? CarbonImmutable::parse($schedule->end_time)->add($start->diff($newStart))->format('H:i')
+            : null;
+
+        return $schedule->fill(['start_time' => $newStart, 'end_time' => $end]);
     }
 }

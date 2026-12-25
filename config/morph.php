@@ -17,6 +17,8 @@ return [
     'priest' => Models\Priest::class,
     'holiday' => Models\Holiday::class,
     'holiday-instance' => Models\HolidayInstance::class,
+    'public-holiday' => Models\PublicHoliday::class,
+    'schedule' => Models\Schedule::class,
     'schedule-period' => Models\SchedulePeriod::class,
     'activity-schedule' => Models\ActivitySchedule::class,
     'schedule-day-detail' => Models\ScheduleDayDetail::class,

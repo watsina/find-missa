@@ -2,11 +2,14 @@
 
 namespace App\Enums;
 
+use Illuminate\Support\Str;
+
 enum ActivityTypeDescription: string
 {
     case Mass = 'mass';
     case Confession = 'confession';
     case Adoration = 'adoration';
+    case AdorationChapel = 'adoration-chapel';
     case Benediction = 'benediction';
     case Exposition = 'exposition';
     case TraditionalLatinMass = 'traditional-latin-mass';
@@ -19,24 +22,32 @@ enum ActivityTypeDescription: string
     case ChristmasVigilMass = 'christmas-vigil-mass';
     case ChristmasMass = 'christmas-mass';
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::AdorationChapel => 'Adoration chapel',
+            self::MassOfTheLordsSupper => "Mass of the Lord's Supper",
+            default => Str::headline($this->value),
+        };
+    }
+
+    public function type(): ActivityType
+    {
+        return match ($this) {
+            self::Confession => ActivityType::Confession,
+            self::Adoration, self::AdorationChapel, self::Benediction, self::Exposition => ActivityType::Adoration,
+            default => ActivityType::Mass,
+        };
+    }
+
+    /**
+     * @return array<int, string>
+     */
     public static function getValidDescriptionsForType(string $type): array
     {
-        return match ($type) {
-            ActivityType::Mass->value => [
-                self::Mass->value,
-                self::TraditionalLatinMass->value,
-                self::AnticipationMass->value,
-                self::MassOfTheLordsSupper->value,
-                self::GoodFridayService->value,
-                self::EasterVigilMass->value,
-                self::EasterMass->value,
-                self::EasterMondayMass->value,
-                self::ChristmasVigilMass->value,
-                self::ChristmasMass->value,
-            ],
-            ActivityType::Confession->value => [self::Confession->value],
-            ActivityType::Adoration->value => [self::Adoration->value, self::Exposition->value, self::Benediction->value],
-            default => [],
-        };
+        return array_values(array_map(
+            fn (self $description) => $description->value,
+            array_filter(self::cases(), fn (self $description) => $description->type()->value === $type)
+        ));
     }
 }

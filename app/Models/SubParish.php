@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Laravel\Scout\Searchable;
 use App\Models\Concerns\HasCodeName;
+use App\Models\Concerns\ClearsDaySchedules;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class SubParish extends BaseModel
 {
+    use ClearsDaySchedules;
     use HasCodeName;
     use HasFactory;
     use Searchable;

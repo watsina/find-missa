@@ -2083,30 +2083,6 @@ parameters:
 			path: app/Models/ScheduleDayDetail.php
 
 		-
-			message: '#^Parameter \#2 \$haystack of function in_array expects array, string given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Models/ScheduleOverride.php
-
-		-
-			message: '#^Result of \|\| is always true\.$#'
-			identifier: booleanOr.alwaysTrue
-			count: 1
-			path: app/Models/ScheduleOverride.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\ScheduleAction\:\:Modify will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Models/ScheduleOverride.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Models/ScheduleOverride.php
-
-		-
 			message: '#^Cannot call method diffInDays\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -2233,34 +2209,10 @@ parameters:
 			path: app/Services/HolidayService.php
 
 		-
-			message: '#^Offset ''month'' on non\-falsy\-string in isset\(\) does not exist\.$#'
-			identifier: isset.offset
-			count: 1
-			path: app/Services/HolidayService.php
-
-		-
-			message: '#^Offset ''special'' on non\-falsy\-string in isset\(\) does not exist\.$#'
-			identifier: isset.offset
-			count: 1
-			path: app/Services/HolidayService.php
-
-		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$rule$#'
 			identifier: parameter.notFound
 			count: 1
 			path: app/Services/HolidayService.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Services/HolidayService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Church\:\:\$diocese_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ScheduleRuleEvaluator.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
@@ -2307,13 +2259,13 @@ parameters:
 		-
 			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ScheduleAction\:\:Exclude will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
-			count: 2
+			count: 1
 			path: app/Services/ScheduleRuleEvaluator.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ScheduleAction\:\:Modify will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
-			count: 2
+			count: 1
 			path: app/Services/ScheduleRuleEvaluator.php
 
 		-

@@ -2,26 +2,35 @@
 
 namespace App\Models;
 
+use App\Calendar\Easter;
 use App\Enums\HolidayType;
+use Carbon\CarbonImmutable;
 use Laravel\Scout\Searchable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use App\Models\Concerns\ClearsDaySchedules;
 use App\Models\Concerns\RecordsUserActions;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
- * Holiday does not extend BaseModel because it doesn't use the TeamScope.
- * Universal holidays have team_id = null and need to be globally accessible.
- * Team visibility is handled via the availableForTeam scope.
- */
-/**
+ * A feast or holy day, which returns every year. Its date is calculated from
+ * its type (see HolidayType). Days off work are public holidays instead.
+ *
+ * Universal holidays have no team and every country uses them. A country can
+ * have its own version of one, with the same slug. That's why this model
+ * doesn't use TeamScope.
+ *
  * @property HolidayType $type
  */
 class Holiday extends Model
 {
+    use ClearsDaySchedules;
+
+    /** @use HasFactory<\Database\Factories\HolidayFactory> */
     use HasFactory;
+
     use RecordsUserActions;
     use Searchable;
 
@@ -66,24 +75,78 @@ class Holiday extends Model
         ];
     }
 
+    protected $casts = [
+        'type' => HolidayType::class,
+        'fixed_month' => 'integer',
+        'fixed_day' => 'integer',
+        'easter_offset_days' => 'integer',
+        'computation_rule' => 'array',
+        'is_holy_day_of_obligation' => 'boolean',
+        'is_universal' => 'boolean',
+        'is_moveable' => 'boolean',
+        'is_observed' => 'boolean',
+        'closes_adoration_chapels' => 'boolean',
+        'suppresses_regular_schedule' => 'boolean',
+    ];
+
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Get the holidays of one country: its own, and the universal ones that it
+     * doesn't have its own version of.
      */
-    protected function casts(): array
+    public function scopeAvailableTo(Builder $query, int $teamId): void
     {
-        return [
-            'type' => HolidayType::class,
-            'fixed_month' => 'integer',
-            'fixed_day' => 'integer',
-            'easter_offset_days' => 'integer',
-            'computation_rule' => 'array',
-            'is_holy_day_of_obligation' => 'boolean',
-            'is_universal' => 'boolean',
-            'is_moveable' => 'boolean',
-            'suppresses_regular_schedule' => 'boolean',
-        ];
+        $query->where(fn (Builder $query) => $query
+            ->where('team_id', $teamId)
+            ->orWhere(fn (Builder $query) => $query
+                ->whereNull('team_id')
+                ->whereNotIn('slug', self::select('slug')->where('team_id', $teamId))));
+    }
+
+    /**
+     * Get its date in a year. Some don't happen every year, such as 29 February.
+     */
+    public function dateIn(int $year): ?CarbonImmutable
+    {
+        return match ($this->type) {
+            HolidayType::Fixed => checkdate($this->fixed_month, $this->fixed_day, $year)
+                ? CarbonImmutable::create($year, $this->fixed_month, $this->fixed_day)
+                : null,
+            HolidayType::EasterRelative => Easter::sunday($year)->addDays($this->easter_offset_days),
+            HolidayType::Computed => $this->dateFromRule($year),
+        };
+    }
+
+    /**
+     * The rule is one of these, where a day is the name of a weekday:
+     * - special: "sunday_in_octave_of_christmas"
+     * - month, day and last: the last Sunday in October
+     * - month, day and nth: the fourth Thursday in November
+     * - month, day and on_or_after: the first Sunday on or after 2 January
+     */
+    private function dateFromRule(int $year): ?CarbonImmutable
+    {
+        $rule = $this->computation_rule;
+
+        if (($rule['special'] ?? null) === 'sunday_in_octave_of_christmas') {
+            $christmas = CarbonImmutable::create($year, 12, 25);
+
+            return $christmas->isSunday() ? $christmas->addDays(5) : $christmas->next('Sunday');
+        }
+
+        $monthStart = CarbonImmutable::create($year, $rule['month'], 1);
+        $weekday = $rule['day'];
+
+        if ($rule['last'] ?? false) {
+            return $monthStart->endOfMonth()->addDay()->previous($weekday);
+        }
+
+        if (isset($rule['on_or_after'])) {
+            return $monthStart->addDays($rule['on_or_after'] - 2)->next($weekday);
+        }
+
+        $date = $monthStart->subDay()->next($weekday)->addWeeks(($rule['nth'] ?? 1) - 1);
+
+        return $date->isSameMonth($monthStart) ? $date : null;
     }
 
     /**

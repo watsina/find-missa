@@ -2,6 +2,14 @@
 
 namespace App\Enums;
 
+use App\Models\Schedule;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
+use App\Calendar\CountryCalendar;
+
+/**
+ * When a schedule happens. This is the only place that decides it.
+ */
 enum DayPattern: string
 {
     case Weekdays = 'weekdays';
@@ -10,67 +18,112 @@ enum DayPattern: string
     case Daily = 'daily';
     case Specific = 'specific';
     case MonthlyNth = 'monthly-nth';
+    case PublicHoliday = 'public-holiday';
+    case Feast = 'feast';
+    case Date = 'date';
+
+    public const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    public const WORKING_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+    public const WEEKS = [1 => 'First', 2 => 'Second', 3 => 'Third', 4 => 'Fourth', self::LAST_WEEK => 'Last'];
+
+    private const LAST_WEEK = 5;
 
     /**
-     * Get a human-readable label for the day pattern.
+     * Find the simplest pattern for a list of days.
+     *
+     * @param  array<int, string>  $days
+     */
+    public static function forDays(array $days): self
+    {
+        return match (self::sortDays($days)) {
+            self::DAYS => self::Daily,
+            self::WORKING_DAYS => self::Weekdays,
+            ['Saturday'] => self::Saturday,
+            ['Sunday'] => self::Sunday,
+            default => self::Specific,
+        };
+    }
+
+    /**
+     * @param  array<int, string>  $days
+     * @return array<int, string>
+     */
+    public static function sortDays(array $days): array
+    {
+        return array_values(array_intersect(self::DAYS, $days));
+    }
+
+    public function occursOn(CarbonImmutable $date, Schedule $schedule, CountryCalendar $calendar): bool
+    {
+        return match ($this) {
+            self::Daily => true,
+            self::Weekdays => $date->isWeekday(),
+            self::Saturday => $date->isSaturday(),
+            self::Sunday => $date->isSunday(),
+            self::Specific => in_array($date->dayName, $schedule->days_of_week ?? []),
+            self::MonthlyNth => in_array($date->dayName, $schedule->days_of_week ?? [])
+                && $this->isInWeek($date, $schedule->week_of_month),
+            self::PublicHoliday => in_array($date->dayName, $schedule->days_of_week ?? self::WORKING_DAYS)
+                && $calendar->publicHolidayOn($date) !== null,
+            self::Feast => in_array($schedule->year, [null, $date->year])
+                && $calendar->holidaysOn($date)->contains('slug', $schedule->holiday_slug),
+            self::Date => $date->isSameDay($schedule->date),
+        };
+    }
+
+    /**
+     * Describe when a schedule happens, such as "First Friday of the month".
+     */
+    public function describe(Schedule $schedule, CountryCalendar $calendar): string
+    {
+        return match ($this) {
+            self::Daily => 'Every day',
+            self::Weekdays => 'Weekdays',
+            self::Saturday => 'Saturday',
+            self::Sunday => 'Sunday',
+            self::Specific => $this->describeDays($schedule->days_of_week ?? []),
+            self::MonthlyNth => self::WEEKS[$schedule->week_of_month].' '.$this->describeDays($schedule->days_of_week ?? []).' of the month',
+            self::PublicHoliday => $schedule->days_of_week
+                ? "Public holidays ({$this->describeDays($schedule->days_of_week)})"
+                : 'Public holidays',
+            self::Feast => $calendar->nameOf($schedule->holiday_slug).($schedule->year ? " {$schedule->year}" : ''),
+            self::Date => $schedule->date->format('l j F Y'),
+        };
+    }
+
+    private function isInWeek(CarbonImmutable $date, int $week): bool
+    {
+        return $week === self::LAST_WEEK
+            ? ! $date->addWeek()->isSameMonth($date)
+            : $date->weekOfMonth === $week;
+    }
+
+    /**
+     * Join days, such as "Monday to Thursday" or "Tuesday and Friday".
+     *
+     * @param  array<int, string>  $days
+     */
+    private function describeDays(array $days): string
+    {
+        $days = self::sortDays($days);
+        $firstDay = array_search($days[0] ?? null, self::DAYS);
+
+        return count($days) > 2 && $days === array_slice(self::DAYS, $firstDay, count($days))
+            ? "{$days[0]} to ".end($days)
+            : Arr::join($days, ', ', ' and ');
+    }
+
+    /**
+     * Used by the old schedule classes only.
      */
     public function label(): string
     {
         return match ($this) {
             self::Weekdays => 'Weekdays (Mon-Fri)',
-            self::Saturday => 'Saturday',
-            self::Sunday => 'Sunday',
-            self::Daily => 'Daily',
             self::Specific => 'Specific Days',
-            self::MonthlyNth => 'Monthly (Specific Week)',
-        };
-    }
-
-    /**
-     * Get the days of week that this pattern covers.
-     *
-     * @return array<string>
-     */
-    public function getDays(): array
-    {
-        return match ($this) {
-            self::Weekdays => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-            self::Saturday => ['Saturday'],
-            self::Sunday => ['Sunday'],
-            self::Daily => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-            self::Specific, self::MonthlyNth => [],
-        };
-    }
-
-    /**
-     * Check if this pattern requires days_of_week JSON field.
-     */
-    public function requiresDaysOfWeek(): bool
-    {
-        return $this === self::Specific;
-    }
-
-    /**
-     * Check if this pattern requires week_of_month and day_of_week fields.
-     */
-    public function requiresMonthlyFields(): bool
-    {
-        return $this === self::MonthlyNth;
-    }
-
-    /**
-     * Check if a given day name matches this pattern.
-     */
-    public function matchesDay(string $dayName): bool
-    {
-        $normalizedDay = ucfirst(strtolower($dayName));
-
-        return match ($this) {
-            self::Daily => true,
-            self::Weekdays => in_array($normalizedDay, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']),
-            self::Saturday => $normalizedDay === 'Saturday',
-            self::Sunday => $normalizedDay === 'Sunday',
-            self::Specific, self::MonthlyNth => false,
+            default => $this->name,
         };
     }
 }
