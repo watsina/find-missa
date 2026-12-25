@@ -74,6 +74,22 @@ enum DayPattern: string
     }
 
     /**
+     * Get the fields of a schedule that say when it happens, for this pattern.
+     *
+     * @return array<int, string>
+     */
+    public function fields(): array
+    {
+        return match ($this) {
+            self::Specific, self::PublicHoliday => ['days_of_week'],
+            self::MonthlyNth => ['days_of_week', 'week_of_month'],
+            self::Feast => ['holiday_slug', 'year'],
+            self::Date => ['date'],
+            default => [],
+        };
+    }
+
+    /**
      * Describe when a schedule happens, such as "First Friday of the month".
      */
     public function describe(Schedule $schedule, CountryCalendar $calendar): string

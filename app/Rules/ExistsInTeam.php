@@ -3,9 +3,7 @@
 namespace App\Rules;
 
 use Closure;
-use App\Models\Team;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
@@ -29,17 +27,8 @@ class ExistsInTeam implements ValidationRule
             return;
         }
 
-        // TeamScope limits team-owned models to the current team. Models that
-        // also have universal records offer a scope for both.
-        $exists = $this->modelClass::query()
-            ->when(
-                method_exists($this->modelClass, 'scopeAvailableForTeam'),
-                fn (Builder $query) => $query->scopes(['availableForTeam' => Team::currentId()])
-            )
-            ->where($this->column, $value)
-            ->exists();
-
-        if (! $exists) {
+        // TeamScope limits team-owned models to the current team.
+        if ($this->modelClass::where($this->column, $value)->doesntExist()) {
             $fail('The selected :attribute is invalid.');
         }
     }

@@ -8,6 +8,7 @@
   // import DioceseDetails from './DioceseDetails.vue';
   import ImportDataModal from '@/components/ImportDataModal';
   import DioceseModal from './DioceseModal.vue';
+  import OverridesTable from '@/pages/schedules/OverridesTable.vue';
   import EntityDetails from '@/components/EntityDetails.vue';
   import { mdiCity, mdiEmailFast, mdiHomeCity, mdiPostageStamp, mdiWeb } from '@mdi/js';
 
@@ -72,7 +73,7 @@
 <template>
   <app-layout>
     <template #head>
-      <h2>Diocose Details</h2>
+      <h2>Diocese Details</h2>
     </template>
     <v-container>
       <v-skeleton-loader v-if="isFetching" type="card"></v-skeleton-loader>
@@ -122,6 +123,9 @@
             :is-fetching="isFetching"
             :parishes="diocese?.parishes || []"
           />
+        </v-col>
+        <v-col v-if="store.hasPermission('schedules.read')" cols="12">
+          <OverridesTable :scope-id="diocese.id" scope-type="diocese" />
         </v-col>
       </v-row>
     </v-container>

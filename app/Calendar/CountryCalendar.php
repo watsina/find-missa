@@ -44,6 +44,14 @@ class CountryCalendar
     }
 
     /**
+     * Get the calendar of the country the user works in, once per request.
+     */
+    public static function current(): self
+    {
+        return once(fn () => self::for(Team::findOrFail(Team::currentId())));
+    }
+
+    /**
      * @return Collection<int, Holiday>
      */
     public function holidaysOn(CarbonImmutable $date): Collection

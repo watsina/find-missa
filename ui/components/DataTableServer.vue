@@ -42,6 +42,8 @@
     fetchData();
   });
 
+  defineExpose({ refresh: fetchData });
+
   watch(
     search,
     debounce(() => fetchData(), 300),

@@ -7,7 +7,6 @@ import acl from './acl';
 import parishes from './parishes';
 import churches from './churches';
 import holidays from './holidays';
-import schedulePeriods from './schedule-periods';
 import subParishes from './sub-parishes';
 import dioceses from './dioceses';
 import priests from './priests';
@@ -28,7 +27,6 @@ export default [
       ...acl,
       ...dioceses,
       ...holidays,
-      ...schedulePeriods,
       ...parishes,
       ...churches,
       ...priests,

@@ -40,7 +40,7 @@ test('user info and permissions can be cached and retrieved with strict serializ
 test('pulse dashboard cards render from cache with strict serializable_classes', function (string $card) {
     Pulse::record(
         type: 'exception',
-        key: json_encode([\RuntimeException::class, 'app/Services/HolidayService.php:25']),
+        key: json_encode([\RuntimeException::class, 'app/Calendar/DaySchedule.php:25']),
         timestamp: now()->timestamp,
         value: now()->timestamp,
     )->max()->count();

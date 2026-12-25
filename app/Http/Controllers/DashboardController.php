@@ -6,8 +6,8 @@ use App\Models\Church;
 use App\Models\Parish;
 use App\Models\Priest;
 use App\Models\Diocese;
+use App\Models\Schedule;
 use App\Models\SubParish;
-use App\Models\ActivitySchedule;
 use Illuminate\Http\JsonResponse;
 
 class DashboardController extends Controller
@@ -23,7 +23,7 @@ class DashboardController extends Controller
             'subParishes' => SubParish::count(),
             'churches' => Church::count(),
             'priests' => Priest::count(),
-            'activities' => ActivitySchedule::count(),
+            'schedules' => Schedule::count(),
         ]]);
     }
 }

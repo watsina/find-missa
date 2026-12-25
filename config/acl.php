@@ -18,7 +18,6 @@ return [
         'schedule' => 'Schedules',
         'priest' => 'Priest',
         'holiday' => 'Holiday',
-        'schedulePeriod' => 'Schedule Period',
         'teamMember' => 'Team Member',
         'role' => 'Roles & Permissions',
         'data' => 'Data Import/Export',
@@ -62,10 +61,6 @@ return [
         'holiday' => [
             ['name' => 'holidays.write', 'description' => 'Create and update holiday(s)'],
             ['name' => 'holidays.read', 'description' => 'View holiday(s)'],
-        ],
-        'schedulePeriod' => [
-            ['name' => 'schedule-periods.write', 'description' => 'Create and update schedule period(s)'],
-            ['name' => 'schedule-periods.read', 'description' => 'View schedule period(s)'],
         ],
         'teamMember' => [
             ['name' => 'team-members.read', 'description' => 'View team member(s)'],

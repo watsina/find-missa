@@ -19,7 +19,7 @@
   const showExportModal = ref(false);
   const showUploadModal = ref(false);
 
-  const stats = ref([]);
+  const stats = ref({});
 
   onMounted(() => {
     isFetching.value = true;
@@ -31,17 +31,15 @@
       .finally(() => (isFetching.value = false));
   });
 
-  const cards = computed(() =>
-    Object.keys(stats.value)?.map((key) => {
-      const route = key === 'subParishes' ? 'sub-parishes' : key;
-      return {
-        name: `Number of ${key}`,
-        routeName: `${route}.index`,
-        // icon: UserGroupIcon,
-        count: stats.value[key],
-      };
-    }),
-  );
+  const CARDS = [
+    { stat: 'dioceses', title: 'Dioceses', routeName: 'dioceses.index' },
+    { stat: 'parishes', title: 'Parishes', routeName: 'parishes.index' },
+    { stat: 'subParishes', title: 'Sub-parishes', routeName: 'sub-parishes.index' },
+    { stat: 'churches', title: 'Churches', routeName: 'churches.index' },
+    { stat: 'priests', title: 'Priests', routeName: 'priests.index' },
+    // Schedules are listed on the page of their church.
+    { stat: 'schedules', title: 'Schedules', routeName: 'churches.index' },
+  ];
 </script>
 
 <template>
@@ -73,24 +71,17 @@
             <v-skeleton-loader type="card"></v-skeleton-loader>
           </v-col>
         </template>
-        <v-col v-for="card in cards" v-else :key="card.name" cols="12" md="4">
+        <v-col v-for="card in CARDS" v-else :key="card.stat" cols="12" md="4">
           <v-card rounded="lg">
             <div class="tw:flex tw:items-center tw:p-5">
-              <div class="tw:shrink-0">
-                <!-- <component -->
-                <!--   :is="card.icon" -->
-                <!--   aria-hidden="true" -->
-                <!--   class="tw:w-6 tw:h-6 tw:text-gray-400" -->
-                <!-- /> -->
-              </div>
-              <div class="tw:flex-1 tw:w-0 tw:ml-5">
+              <div class="tw:flex-1">
                 <dl>
                   <dt class="tw:text-sm tw:font-medium tw:text-gray-500 tw:truncate">
-                    {{ card.name }}
+                    {{ card.title }}
                   </dt>
                   <dd>
                     <div class="tw:text-lg tw:font-medium tw:text-gray-900">
-                      {{ card.count }}
+                      {{ stats[card.stat] }}
                     </div>
                   </dd>
                 </dl>

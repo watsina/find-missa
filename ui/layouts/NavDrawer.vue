@@ -35,7 +35,6 @@
     mdiAccountDetailsOutline,
     mdiAccountGroup,
     mdiCalendarStar,
-    mdiCalendarClock,
     mdiBookOpenPageVariant,
   } from '@mdi/js';
   import useAuthStore from '@/stores/useAuthStore';
@@ -76,12 +75,6 @@
       routeName: 'holidays.index',
       icon: mdiCalendarStar,
       permission: 'holidays.read',
-    },
-    {
-      name: 'schedule periods',
-      routeName: 'schedule-periods.index',
-      icon: mdiCalendarClock,
-      permission: 'schedule-periods.read',
     },
     {
       name: 'priests',

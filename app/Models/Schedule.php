@@ -50,6 +50,34 @@ class Schedule extends BaseModel
         'effective_until' => 'immutable_date:Y-m-d',
     ];
 
+    protected static function booted(): void
+    {
+        static::saving(function (self $schedule) {
+            // Monday to Friday is the same as weekdays, for example.
+            if ($schedule->day_pattern === DayPattern::Specific) {
+                $schedule->day_pattern = DayPattern::forDays($schedule->days_of_week);
+            }
+
+            $schedule->clearUnusedFields();
+        });
+    }
+
+    /**
+     * Keep only the fields that the day pattern uses.
+     */
+    private function clearUnusedFields(): void
+    {
+        foreach (['days_of_week', 'week_of_month', 'holiday_slug', 'year', 'date'] as $field) {
+            if (! in_array($field, $this->day_pattern->fields())) {
+                $this->{$field} = null;
+            }
+        }
+
+        if ($this->day_pattern === DayPattern::Date) {
+            $this->fill(['season' => null, 'effective_from' => null, 'effective_until' => null]);
+        }
+    }
+
     /**
      * @return BelongsTo<Church, $this>
      */
@@ -85,6 +113,17 @@ class Schedule extends BaseModel
     {
         return $this->day_pattern->describe($this, $calendar)
             .($this->season ? " in {$this->season->label()}" : '');
+    }
+
+    /**
+     * Its place in a timetable, for sorting: from general to special, then by
+     * day and time.
+     *
+     * @return array<int, int|string>
+     */
+    public function timetableOrder(): array
+    {
+        return [$this->specificity(), $this->day_pattern->order(), $this->date?->toDateString() ?? '', $this->start_time];
     }
 
     public function isAdorationChapel(): bool

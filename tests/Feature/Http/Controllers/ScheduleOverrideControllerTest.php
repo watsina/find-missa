@@ -1,136 +1,82 @@
 <?php
 
 use App\Models\Church;
-use App\Enums\ScheduleScope;
-use App\Enums\ScheduleAction;
-
-use function Pest\Laravel\get;
-use function Pest\Laravel\put;
-use function Pest\Laravel\post;
-
+use App\Models\Parish;
+use App\Models\Diocese;
+use App\Models\Holiday;
 use App\Models\ScheduleOverride;
 
-use function Pest\Laravel\delete;
-use function Pest\Laravel\assertModelMissing;
+beforeEach(function () {
+    $this->actingAsMember('schedules.read', 'schedules.write');
+    $this->diocese = Diocese::factory()->create();
+    $this->church = Church::factory()->for(Parish::factory()->for($this->diocese), 'parishable')->create();
+});
 
-test('user can list schedule overrides for a church', function () {
-    $this->actingAsSuperAdminWithTeam();
-
-    $church = Church::factory()->create();
-
-    // Create overrides for this church
-    ScheduleOverride::factory()->count(3)->forChurch($church)->create();
-
-    // Create override for another church
-    ScheduleOverride::factory()->create();
-
-    $response = get(route('schedule-overrides.index', [
-        'scope_type' => ScheduleScope::Church->value,
-        'scope_id' => $church->id,
-    ]));
-
-    $response->assertSuccessful()
-        ->assertJsonCount(3, 'data');
-})->group('schedule-overrides');
-
-test('user can create a schedule override', function () {
-    $this->actingAsSuperAdminWithTeam();
-
-    $church = Church::factory()->create();
-
-    $data = [
-        'scope_type' => ScheduleScope::Church->value,
-        'scope_id' => $church->id,
-        'name' => 'Christmas Week Closure',
-        'start_date' => '2025-12-24',
-        'end_date' => '2025-12-26',
-        'action' => ScheduleAction::Exclude->value,
-        'is_active' => true,
+function overrideInput(array $input = []): array
+{
+    return [
+        'scope_type' => 'church',
+        'scope_id' => test()->church->id,
+        'action' => 'exclude',
+        'start_date' => '2027-01-04',
+        'end_date' => '2027-01-15',
+        ...$input,
     ];
+}
 
-    $response = post(route('schedule-overrides.store'), $data);
+test('it lists the overrides of a church with the ones of its diocese', function () {
+    $override = ScheduleOverride::factory();
+    $override->forChurch($this->church)->create(['name' => 'Ours']);
+    $override->forDiocese($this->diocese->id)->create(['name' => 'From the diocese']);
+    $override->forChurch(Church::factory()->create())->create(['name' => 'Theirs']);
 
-    $response->assertCreated();
+    $this->getJson(route('schedule-overrides.index', ['church_id' => $this->church->id]))->assertJsonPath('data.*.name', ['From the diocese', 'Ours']);
+    $this->getJson(route('schedule-overrides.index', ['diocese_id' => $this->diocese->id]))->assertJsonPath('data.*.name', ['From the diocese']);
+});
 
-    $override = ScheduleOverride::where('scope_id', $church->id)
-        ->where('name', 'Christmas Week Closure')
-        ->first();
-
-    expect($override)->not->toBeNull();
-    expect($override->action->value)->toBe(ScheduleAction::Exclude->value);
-})->group('schedule-overrides');
-
-test('user can view a schedule override', function () {
-    $this->actingAsSuperAdminWithTeam();
-
-    $override = ScheduleOverride::factory()->create();
-
-    $response = get(route('schedule-overrides.show', $override));
-
-    $response->assertSuccessful()
-        ->assertJsonPath('data.id', $override->id);
-})->group('schedule-overrides');
-
-test('user can update a schedule override', function () {
-    $this->actingAsSuperAdminWithTeam();
-
-    $override = ScheduleOverride::factory()->create([
-        'name' => 'Original Name',
-    ]);
-
-    $data = [
-        'scope_type' => $override->scope_type->value,
-        'scope_id' => $override->scope_id,
-        'name' => 'Updated Name',
-        'start_date' => $override->start_date,
-        'end_date' => $override->end_date,
-        'action' => $override->action->value,
+test('it cancels times between two dates', function () {
+    $this->postJson(route('schedule-overrides.store'), overrideInput([
+        'activity_type' => 'mass', 'target_times' => ['07:00', '09:00'], 'days_of_week' => ['Monday'], 'reason' => 'Retreat',
+    ]))->assertCreated()->assertJson(['data' => [
+        'days_label' => '4 January 2027 to 15 January 2027 (Monday)',
+        'change_label' => 'No Mass at 07:00 and 09:00',
         'is_active' => true,
-    ];
+    ]]);
+});
 
-    $response = put(route('schedule-overrides.update', $override), $data);
+test('it moves times on feasts', function () {
+    Holiday::factory()->christmas()->create();
 
-    $response->assertSuccessful();
+    $this->postJson(route('schedule-overrides.store'), overrideInput([
+        'start_date' => null,
+        'end_date' => null,
+        'holiday_slugs' => ['christmas'],
+        'action' => 'modify',
+        'replacement_times' => [['original' => '07:00', 'replacement' => '08:00']],
+    ]))->assertCreated()->assertJson(['data' => [
+        'days_label' => 'Christmas',
+        'change_label' => 'Regular activities move from 07:00 to 08:00',
+    ]]);
+});
 
-    $override->refresh();
+test('it refuses what makes no sense', function (array $input, array $errors) {
+    Holiday::factory()->christmas()->create();
 
-    expect($override->name)->toBe('Updated Name');
-})->group('schedule-overrides');
+    $this->postJson(route('schedule-overrides.store'), overrideInput($input))->assertOnlyJsonValidationErrors($errors);
+})->with([
+    'no days at all' => [['start_date' => null, 'end_date' => null], ['start_date', 'end_date']],
+    'dates and feasts' => [['holiday_slugs' => ['christmas']], ['holiday_slugs']],
+    'an unknown feast' => [['start_date' => null, 'end_date' => null, 'holiday_slugs' => ['nothing']], ['holiday_slugs.0']],
+    'an end before the start' => [['end_date' => '2027-01-01'], ['end_date']],
+    'nothing to move' => [['action' => 'modify'], ['replacement_times']],
+    'an incomplete move' => [['action' => 'modify', 'replacement_times' => [['original' => '07:00']]], ['replacement_times.0.replacement']],
+    'an unknown day' => [['days_of_week' => ['Funday']], ['days_of_week.0']],
+    'another scope' => [['scope_type' => 'parish'], ['scope_type']],
+]);
 
-test('admin can delete a schedule override', function () {
-    $this->actingAsSuperAdminWithTeam();
+test('it can be turned off', function () {
+    $override = ScheduleOverride::factory()->forChurch($this->church)->create();
 
-    $override = ScheduleOverride::factory()->create();
-
-    $response = delete(route('schedule-overrides.destroy', $override));
-
-    $response->assertNoContent();
-
-    assertModelMissing($override);
-})->group('schedule-overrides');
-
-test('index can filter by active status', function () {
-    $this->actingAsSuperAdminWithTeam();
-
-    $activeOverride = ScheduleOverride::factory()->create(['is_active' => true]);
-    $inactiveOverride = ScheduleOverride::factory()->inactive()->create();
-
-    $response = get(route('schedule-overrides.index', ['is_active' => 'true']));
-
-    $response->assertSuccessful()
-        ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.id', $activeOverride->id);
-})->group('schedule-overrides');
-
-test('index can filter by date coverage', function () {
-    $this->actingAsSuperAdminWithTeam();
-
-    $override1 = ScheduleOverride::factory()->forDateRange('2025-04-01', '2025-04-10')->create();
-    $override2 = ScheduleOverride::factory()->forDateRange('2025-05-01', '2025-05-10')->create();
-
-    $response = get(route('schedule-overrides.index', ['date' => '2025-04-05']));
-
-    $response->assertSuccessful()
-        ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.id', $override1->id);
-})->group('schedule-overrides');
+    $this->putJson(route('schedule-overrides.update', $override), overrideInput(['is_active' => false]))
+        ->assertJsonPath('data.is_active', false);
+});

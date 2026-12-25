@@ -51,6 +51,7 @@ return new class extends Migration
 
         Schema::table('schedule_overrides', function (Blueprint $table) {
             // An override now covers either a date range or chosen feasts every year.
+            $table->string('name')->nullable()->change();
             $table->date('start_date')->nullable()->change();
             $table->date('end_date')->nullable()->change();
             $table->json('holiday_slugs')->nullable();

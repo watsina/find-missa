@@ -62,34 +62,8 @@ Route::middleware('auth', 'team')->group(function () {
     Route::post('public-holidays/review', [Controllers\PublicHolidayReviewController::class, 'store'])->name('public-holidays.review.store');
     Route::apiResource('public-holidays', Controllers\PublicHolidayController::class)->except('show');
 
-    // Schedule Periods - custom routes must come before apiResource to avoid route conflicts
-    Route::get('schedule-periods/current', [Controllers\SchedulePeriodController::class, 'current'])->name('schedule-periods.current');
-    Route::get('schedule-periods/upcoming', [Controllers\SchedulePeriodController::class, 'upcoming'])->name('schedule-periods.upcoming');
-    Route::get('schedule-periods/check-overlap', [Controllers\SchedulePeriodController::class, 'checkOverlap'])->name('schedule-periods.check-overlap');
-    Route::apiResource('schedule-periods', Controllers\SchedulePeriodController::class);
-
-    // Activity Schedules v2
-    Route::apiResource('activity-schedules', Controllers\ActivityScheduleController::class);
-    Route::apiResource('one-time-activities', Controllers\OneTimeActivityController::class);
-    Route::apiResource('schedule-rules', Controllers\ScheduleRuleController::class);
-    Route::apiResource('schedule-overrides', Controllers\ScheduleOverrideController::class);
-    Route::apiResource('liturgical-schedules', Controllers\LiturgicalScheduleController::class);
-
-    // Adoration Chapel (nested under churches - one per church)
-    Route::get('churches/{church}/adoration-chapel', [Controllers\AdorationChapelController::class, 'show'])->name('churches.adoration-chapel.show');
-    Route::post('churches/{church}/adoration-chapel', [Controllers\AdorationChapelController::class, 'store'])->name('churches.adoration-chapel.store');
-    Route::put('churches/{church}/adoration-chapel', [Controllers\AdorationChapelController::class, 'update'])->name('churches.adoration-chapel.update');
-    Route::delete('churches/{church}/adoration-chapel', [Controllers\AdorationChapelController::class, 'destroy'])->name('churches.adoration-chapel.destroy');
-
-    // Adoration Chapel Schedules (nested under chapel - individual CRUD)
-    Route::post('churches/{church}/adoration-chapel/schedules', [Controllers\AdorationChapelScheduleController::class, 'store'])->name('churches.adoration-chapel.schedules.store');
-    Route::put('churches/{church}/adoration-chapel/schedules/{schedule}', [Controllers\AdorationChapelScheduleController::class, 'update'])->name('churches.adoration-chapel.schedules.update');
-    Route::delete('churches/{church}/adoration-chapel/schedules/{schedule}', [Controllers\AdorationChapelScheduleController::class, 'destroy'])->name('churches.adoration-chapel.schedules.destroy');
-
-    // Adoration Chapel Exceptions (nested under chapel)
-    Route::post('churches/{church}/adoration-chapel/exceptions', [Controllers\AdorationChapelExceptionController::class, 'store'])->name('churches.adoration-chapel.exceptions.store');
-    Route::put('churches/{church}/adoration-chapel/exceptions/{exception}', [Controllers\AdorationChapelExceptionController::class, 'update'])->name('churches.adoration-chapel.exceptions.update');
-    Route::delete('churches/{church}/adoration-chapel/exceptions/{exception}', [Controllers\AdorationChapelExceptionController::class, 'destroy'])->name('churches.adoration-chapel.exceptions.destroy');
+    Route::apiResource('churches.schedules', Controllers\ScheduleController::class)->shallow()->except('show');
+    Route::apiResource('schedule-overrides', Controllers\ScheduleOverrideController::class)->except('show');
 
     Route::apiResource('roles', Controllers\Acl\RolesController::class)->except('show');
     Route::get('permissions/categories', [Controllers\Acl\PermissionsController::class, 'categories'])->name('permissions.categories');

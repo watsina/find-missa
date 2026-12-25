@@ -38,10 +38,8 @@ class ChurchTimetable
      */
     private function toArray(): array
     {
-        [$singleDates, $recurring] = $this->church->schedules()
-            ->orderBy('date')
-            ->orderBy('start_time')
-            ->get()
+        [$singleDates, $recurring] = $this->church->schedules
+            ->sortBy(fn (Schedule $schedule) => $schedule->timetableOrder())
             ->reject(fn (Schedule $schedule) => $schedule->hasPassed($this->today, $this->calendar))
             ->partition(fn (Schedule $schedule) => $schedule->day_pattern === DayPattern::Date);
 
@@ -49,9 +47,7 @@ class ChurchTimetable
             'timetable' => collect(ActivityType::cases())
                 ->map(fn (ActivityType $type) => [
                     'type' => $type->value,
-                    'days' => $this->byDay($recurring->where('type', $type)->sortBy(
-                        fn (Schedule $schedule) => [$schedule->specificity(), $schedule->day_pattern->order()]
-                    )),
+                    'days' => $this->byDay($recurring->where('type', $type)),
                 ])
                 ->all(),
             'special_dates' => $this->byDay($singleDates),

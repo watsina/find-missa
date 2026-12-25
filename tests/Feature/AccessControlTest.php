@@ -11,19 +11,16 @@ use Illuminate\Support\Facades\Context;
  * same way. Add new resources to this list.
  */
 dataset('team resources', [
-    'activity schedules' => ['activity-schedules', Models\ActivitySchedule::class, 'schedules'],
     'churches' => ['churches', Models\Church::class, 'churches'],
     'dioceses' => ['dioceses', Models\Diocese::class, 'dioceses'],
     'holidays' => ['holidays', Models\Holiday::class, 'holidays'],
-    'liturgical schedules' => ['liturgical-schedules', Models\LiturgicalSchedule::class, 'schedules'],
-    'one-time activities' => ['one-time-activities', Models\OneTimeActivity::class, 'schedules'],
     'parishes' => ['parishes', Models\Parish::class, 'parishes'],
     'priests' => ['priests', Models\Priest::class, 'priests'],
     'public holidays' => ['public-holidays', Models\PublicHoliday::class, 'holidays'],
     'roles' => ['roles', Models\Role::class, 'roles'],
     'schedule overrides' => ['schedule-overrides', Models\ScheduleOverride::class, 'schedules'],
-    'schedule periods' => ['schedule-periods', Models\SchedulePeriod::class, 'schedule-periods'],
-    'schedule rules' => ['schedule-rules', Models\ScheduleRule::class, 'schedules'],
+    // Listing and adding schedules happens within a church (see ScheduleControllerTest).
+    'schedules' => ['schedules', Models\Schedule::class, 'schedules'],
     'sub-parishes' => ['sub-parishes', Models\SubParish::class, 'sub-parishes'],
     'team invitations' => ['team-invitations', Models\TeamInvitation::class, 'team-members'],
 ]);
@@ -117,8 +114,8 @@ test("another team's records are out of reach, even for a team owner", function 
 
     $this->actingAsUserWithTeam();
 
-    // Holidays and periods can also be shared, so they are found and then refused.
-    $refusal = in_array($resource, ['holidays', 'schedule-periods']) ? 403 : 404;
+    // Holidays can also be shared, so they are found and then refused.
+    $refusal = $resource === 'holidays' ? 403 : 404;
 
     expect(statuses($resource, $record->id, ['show', 'update', 'destroy']))->each->toBe($refusal);
 

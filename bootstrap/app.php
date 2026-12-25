@@ -43,8 +43,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(function (Schedule $schedule) {
         $heartbeatUrl = config('backup.backup.heartbeat_url');
 
-        $schedule->command('schedule-periods:generate')->monthly();
-
         $schedule->command('backup:clean')->dailyAt('01:00')->environments('production');
         $schedule->command('backup:run')->dailyAt('01:30')->environments('production')
             ->pingOnSuccessIf((bool) $heartbeatUrl, $heartbeatUrl ?? '');

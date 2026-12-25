@@ -1,20 +1,13 @@
 import { capitalize } from 'lodash';
 import dayjs from './date';
+import { DAYS } from './scheduleOptions';
 
 export const MONTHS = Array.from({ length: 12 }, (_, month) => ({
   title: dayjs(new Date(2024, month)).format('MMMM'),
   value: month + 1,
 }));
 
-export const WEEKDAYS = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-].map((day) => ({ title: day, value: day.toLowerCase() }));
+export const WEEKDAYS = DAYS.map((day) => ({ title: day, value: day.toLowerCase() }));
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth'];
 
