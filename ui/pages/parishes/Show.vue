@@ -1,113 +1,85 @@
 <script setup>
-  import { ref, onMounted, computed } from 'vue';
-  import { http, notify } from '@/plugins';
+  import { computed } from 'vue';
   import {
     mdiCity,
     mdiEmailFast,
-    mdiEmailNewsletter,
-    mdiHomeCity,
+    mdiMap,
     mdiOfficeBuildingMarker,
     mdiTownHall,
     mdiWeb,
   } from '@mdi/js';
-  import PrimaryButton from '@/components/PrimaryButton.vue';
-  import SubParishesTable from '@/pages/sub-parishes/SubParishesTable.vue';
-  import ChurchesTable from '@/pages/churches/ChurchesTable.vue';
-  import AppLayout from '@/layouts/AppLayout';
-  import ParishModal from './ParishModal.vue';
+  import { useRecord } from '@/composables';
+  import AppLayout from '@/layouts/AppLayout.vue';
   import EntityDetails from '@/components/EntityDetails.vue';
-  import PriestsTable from '../priests/PriestsTable.vue';
+  import PrimaryButton from '@/components/PrimaryButton.vue';
+  import ChurchesTable from '@/pages/churches/ChurchesTable.vue';
+  import PriestsTable from '@/pages/priests/PriestsTable.vue';
+  import SubParishesTable from '@/pages/sub-parishes/SubParishesTable.vue';
+  import useAuthStore from '@/stores/useAuthStore';
+  import ParishModal from './ParishModal.vue';
 
   const props = defineProps({
     parishId: { type: [String, Number], required: true },
   });
 
-  const parish = ref(null);
-  const isFetching = ref(false);
-  const isEditing = ref(false);
+  const authStore = useAuthStore();
+  const { record, isLoading, isEditing, update } = useRecord(`/api/v1/parishes/${props.parishId}`);
 
-  onMounted(() => {
-    fetchParishDetails();
-  });
-  const fields = computed(() => {
-    const data = parish.value;
-
-    return [
-      { icon: mdiHomeCity, text: 'Parish Name', value: data?.name },
-      { icon: mdiCity, text: 'Diocese', value: data?.diocese?.name },
-      { icon: mdiCity, text: 'City/Town', value: data?.city },
-      { icon: mdiTownHall, text: 'District/State', value: data?.district },
-      { icon: mdiWeb, text: 'Website', value: data?.website_url, is_link: true },
-      { icon: mdiEmailFast, text: 'Contact Email', value: data?.contact_email },
-      // { icon: mdiPhoneClassic, text: 'Contact Phone', value: data?.contact_phone },
-      { icon: mdiOfficeBuildingMarker, text: 'Office Address', value: data?.office_address },
-      { icon: mdiEmailNewsletter, text: 'Postal Address', value: data?.postal_address },
-    ];
-  });
-
-  const fetchParishDetails = () => {
-    if (!props.parishId) return;
-    isFetching.value = true;
-    http
-      .get(`/api/v1/parishes/${props.parishId}`)
-      .then(({ data }) => {
-        parish.value = data?.data;
-      })
-      .catch(() => notify.error('Something went wrong fetching the parish details.'))
-      .finally(() => (isFetching.value = false));
-  };
+  const fields = computed(() => [
+    { icon: mdiMap, text: 'Diocese', value: record.value.diocese?.name },
+    { icon: mdiCity, text: 'City/Town', value: record.value.city },
+    { icon: mdiTownHall, text: 'District/State', value: record.value.district },
+    { icon: mdiWeb, text: 'Website', value: record.value.website_url, is_link: true },
+    { icon: mdiEmailFast, text: 'Contact Email', value: record.value.contact_email },
+    { icon: mdiOfficeBuildingMarker, text: 'Office Address', value: record.value.office_address },
+  ]);
 </script>
 
 <template>
-  <app-layout>
+  <AppLayout>
     <template #head>
-      <h2>Parish Details</h2>
+      <h2>Parish</h2>
     </template>
+
     <v-container>
-      <v-skeleton-loader v-if="isFetching" type="card"></v-skeleton-loader>
-      <v-card v-else-if="!parish">
-        <v-card-title> No parish found</v-card-title>
-      </v-card>
-      <v-row v-else class="tw:py-12">
-        <parish-modal
+      <v-skeleton-loader v-if="isLoading" type="card, table" />
+      <v-empty-state v-else-if="!record" title="Parish not found" />
+
+      <div v-else class="tw:space-y-6 tw:py-4">
+        <ParishModal
           v-if="isEditing"
-          :diocese="parish?.diocese"
-          :parish="parish"
+          :diocese="record.diocese"
+          :parish="record"
           @close="isEditing = false"
-          @updated="parish = { ...parish, ...$event }"
-        ></parish-modal>
-        <v-col cols="12">
-          <EntityDetails :fields="fields" :title="parish?.name">
-            <template #action>
-              <PrimaryButton variant="outlined" @click="isEditing = true">
-                Update Parish
-              </PrimaryButton>
-            </template>
-          </EntityDetails>
-        </v-col>
-        <v-col cols="12">
-          <ChurchesTable
-            :churches="parish?.churches || []"
-            :is-fetching="isFetching"
-            :parish="parish"
-            parish-type="parish"
-          />
-        </v-col>
-        <v-col cols="12">
-          <SubParishesTable
-            :is-fetching="isFetching"
-            :parish="parish"
-            :sub-parishes="parish?.sub_parishes || []"
-          />
-        </v-col>
-        <v-col cols="12">
-          <PriestsTable
-            :is-fetching="isFetching"
-            :parish="parish"
-            :priests="parish?.priests || []"
-          />
-        </v-col>
-      </v-row>
+          @updated="update"
+        />
+
+        <EntityDetails :fields="fields" :title="record.name">
+          <template #action>
+            <PrimaryButton
+              v-if="authStore.hasPermission('parishes.write')"
+              variant="outlined"
+              @click="isEditing = true"
+            >
+              Edit Parish
+            </PrimaryButton>
+          </template>
+        </EntityDetails>
+
+        <!-- The API leaves out the lists that the user has no access to. -->
+        <ChurchesTable
+          v-if="record.churches"
+          v-model:churches="record.churches"
+          :parish="record"
+          parish-type="parish"
+        />
+        <SubParishesTable
+          v-if="record.sub_parishes"
+          v-model:sub-parishes="record.sub_parishes"
+          :parish="record"
+        />
+        <PriestsTable v-if="record.priests" v-model:priests="record.priests" :parish="record" />
+      </div>
     </v-container>
-  </app-layout>
+  </AppLayout>
 </template>

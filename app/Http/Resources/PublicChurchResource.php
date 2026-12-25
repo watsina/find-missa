@@ -33,7 +33,7 @@ class PublicChurchResource extends JsonResource
     private function parishAndDiocese(): array
     {
         $parishable = $this->resource->parishable;
-        $parish = $parishable instanceof SubParish ? $parishable->parish : $parishable;
+        $parish = $this->resource->parish;
 
         return [
             'sub_parish' => $parishable instanceof SubParish ? $parishable->name : null,

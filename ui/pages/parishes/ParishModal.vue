@@ -1,7 +1,6 @@
 <script setup>
   import { useRouter } from 'vue-router';
-  import DialogModal from '@/components/DialogModal.vue';
-  import PrimaryButton from '@/components/PrimaryButton.vue';
+  import FormModal from '@/components/FormModal.vue';
   import SecondaryButton from '@/components/SecondaryButton.vue';
   import TextInput from '@/components/TextInput.vue';
   import { useRecordForm } from '@/composables';
@@ -34,117 +33,64 @@
 </script>
 
 <template>
-  <DialogModal @close="emit('close')">
-    <template #title>{{ title }}</template>
+  <FormModal :is-saving="form.processing" :title="title" @close="emit('close')" @submit="submit">
+    <TextInput
+      v-model="form.name"
+      autofocus
+      :error="form.errors.name"
+      label="Parish Name*"
+      placeholder="Christ The King - Kampala"
+    />
 
-    <template #content>
-      <form>
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.name"
-            autofocus
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.name"
-            label="Parish Name*"
-            placeholder="Christ The King - Kampala"
-            required
-            type="text"
-          />
-        </div>
+    <TextInput
+      :error="form.errors.diocese_id"
+      label="Diocese*"
+      :model-value="diocese?.name"
+      readonly
+      variant="solo"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            class="tw:block tw:w-full tw:mt-1 tw:capitalize"
-            :error="form.errors.diocese_id"
-            label="Diocese*"
-            :model-value="diocese?.name"
-            readonly
-            required
-            type="text"
-            variant="solo"
-          />
-        </div>
+    <TextInput
+      v-model="form.city"
+      :error="form.errors.city"
+      label="City/Town*"
+      placeholder="Kampala"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.city"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.city"
-            label="City/Town*"
-            placeholder="Kampala"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.district"
+      :error="form.errors.district"
+      label="District/State*"
+      placeholder="Kampala"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.district"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.district"
-            label="District/State*"
-            placeholder="Kampala"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.office_address"
+      :error="form.errors.office_address"
+      label="Office Address"
+      placeholder="Office Address"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.office_address"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.office_address"
-            label="Office Address"
-            placeholder="Office Address"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.contact_email"
+      :error="form.errors.contact_email"
+      label="Contact Email"
+      placeholder="parish@email.com"
+      type="email"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.contact_email"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.contact_email"
-            label="Contact Email"
-            placeholder="parish@email.com"
-            required
-            type="email"
-          />
-        </div>
+    <TextInput
+      v-model="form.website_url"
+      :error="form.errors.website_url"
+      label="Website"
+      placeholder="https://www.parish.com"
+      type="url"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.website_url"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.website_url"
-            label="Website Url"
-            placeholder="www.parish.com"
-            required
-            type="url"
-          />
-        </div>
-      </form>
-    </template>
-
-    <template #footer>
-      <SecondaryButton @click="emit('close')"> Cancel </SecondaryButton>
-
-      <SecondaryButton
-        v-if="isEditing"
-        class="tw:ml-3"
-        :disabled="form.processing"
-        :loading="form.processing"
-        @click="syncCodeName"
-      >
-        Sync Code Name
+    <template v-if="isEditing" #actions>
+      <SecondaryButton :disabled="form.processing" @click="syncCodeName">
+        Update web address
       </SecondaryButton>
-
-      <PrimaryButton
-        class="tw:ml-3 tw:capitalize"
-        :disabled="form.processing"
-        :loading="form.processing"
-        @click="submit"
-      >
-        {{ isEditing ? 'Update Parish' : 'Add Parish' }}
-      </PrimaryButton>
     </template>
-  </DialogModal>
+  </FormModal>
 </template>

@@ -2,23 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Parish;
 use App\Models\Diocese;
 use Illuminate\Http\Request;
 use App\Http\Requests\DioceseRequest;
 use App\Http\Resources\DioceseResource;
-use App\Http\Resources\DioceseCollection;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class DioceseController extends Controller
 {
     #[Authorize('viewAny', Diocese::class)]
-    public function index(Request $request): DioceseCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $dioceses = Diocese::search($request->search)
-            ->query(fn ($q) => $q->withCount('parishes'))
-            ->paginate($perPage = $this->getItemsPerPage($request), $pageName = 'page', $page = $request->page ?? 1);
-
-        return new DioceseCollection($dioceses);
+        return DioceseResource::collection(
+            Diocese::search($request->search)
+                ->query(fn ($query) => $query->withCount('parishes'))
+                ->paginate($this->getItemsPerPage($request))
+        );
     }
 
     #[Authorize('create', Diocese::class)]
@@ -26,15 +27,13 @@ class DioceseController extends Controller
     {
         $diocese = Diocese::create($request->validated());
 
-        $diocese->loadMissing('parishes');
-
         return new DioceseResource($diocese);
     }
 
     #[Authorize('view', 'diocese')]
-    public function show(Request $request, Diocese $diocese): DioceseResource
+    public function show(Diocese $diocese): DioceseResource
     {
-        $diocese->loadMissing('parishes');
+        $this->loadVisible($diocese, ['parishes' => Parish::class]);
 
         return new DioceseResource($diocese);
     }
@@ -44,13 +43,11 @@ class DioceseController extends Controller
     {
         $diocese->update($request->validated());
 
-        $diocese->loadMissing('parishes');
-
         return new DioceseResource($diocese);
     }
 
     #[Authorize('update', 'diocese')]
-    public function syncCodeName(Request $request, Diocese $diocese): DioceseResource
+    public function syncCodeName(Diocese $diocese): DioceseResource
     {
         $diocese->generateCodeName();
         $diocese->save();

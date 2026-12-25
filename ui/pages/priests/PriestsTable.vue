@@ -1,30 +1,35 @@
 <script setup>
-  import PrimaryButton from '@/components/PrimaryButton.vue';
-  import DataTable from '@/components/DataTable.vue';
   import { useRecordModal } from '@/composables';
+  import DataTable from '@/components/DataTable.vue';
+  import PrimaryButton from '@/components/PrimaryButton.vue';
+  import RecordActions from '@/components/RecordActions.vue';
+  import useAuthStore from '@/stores/useAuthStore';
   import PriestModal from './PriestModal.vue';
-  import { mdiPencilOutline } from '@mdi/js';
 
+  /** The priests of a parish. */
   defineProps({
-    isFetching: Boolean,
-    parish: { type: Object, default: null },
+    parish: { type: Object, required: true },
   });
 
-  const priests = defineModel('priests', { type: Array, default: () => [] });
+  const priests = defineModel('priests', { type: Array, required: true });
 
+  const canEdit = useAuthStore().hasPermission('priests.write');
   const { isOpen, recordToEdit, open, close, add, replace } = useRecordModal(priests);
 
   const headers = [
     { title: 'Name', value: 'name' },
     { title: 'Email', value: 'email' },
     { title: 'Phone', value: 'phone' },
-    { title: 'Parish', value: 'parish' },
     { title: '', value: 'actions' },
   ];
 </script>
 
 <template>
-  <v-row>
+  <v-card title="Priests">
+    <template v-if="canEdit" #append>
+      <PrimaryButton @click="open()">Add Priest</PrimaryButton>
+    </template>
+
     <PriestModal
       v-if="isOpen"
       :parish="parish"
@@ -34,28 +39,10 @@
       @updated="replace"
     />
 
-    <v-col class="tw:flex tw:justify-between" cols="12">
-      <p class="tw:mt-2 tw:text-base tw:text-gray-700">A list of all the priests.</p>
-      <PrimaryButton v-if="parish?.id" @click="open()"> Add Priest</PrimaryButton>
-    </v-col>
-    <v-col cols="12">
-      <data-table has-search :headers="headers" :items="priests || []">
-        <template #item.parish="{ item }">
-          {{
-            item?.parish?.id
-              ? `${item?.parish?.name} - ${item?.parish?.city}`
-              : `${parish?.name} - ${parish?.city}`
-          }}
-        </template>
-        <template #item.actions="{ item }">
-          <v-icon
-            v-if="parish?.id"
-            color="primary"
-            :icon="mdiPencilOutline"
-            @click="open(item)"
-          ></v-icon>
-        </template>
-      </data-table>
-    </v-col>
-  </v-row>
+    <DataTable has-search :headers="headers" :items="priests">
+      <template #item.actions="{ item }">
+        <RecordActions :can-edit="canEdit" :name="item.name" @edit="open(item)" />
+      </template>
+    </DataTable>
+  </v-card>
 </template>

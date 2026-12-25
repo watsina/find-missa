@@ -8,22 +8,31 @@ use App\Models\Priest;
 use App\Models\Diocese;
 use App\Models\Schedule;
 use App\Models\SubParish;
+use Illuminate\Http\Request;
+use App\Models\PublicHoliday;
 use Illuminate\Http\JsonResponse;
+use App\Http\Resources\PublicHolidayResource;
 
 class DashboardController extends Controller
 {
     /**
-     * Count what the current team manages.
+     * Count what the current team manages, and say what needs attention.
      */
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
-        return response()->json(['stats' => [
-            'dioceses' => Diocese::count(),
-            'parishes' => Parish::count(),
-            'subParishes' => SubParish::count(),
-            'churches' => Church::count(),
-            'priests' => Priest::count(),
-            'schedules' => Schedule::count(),
-        ]]);
+        return response()->json([
+            'stats' => [
+                'dioceses' => Diocese::count(),
+                'parishes' => Parish::count(),
+                'subParishes' => SubParish::count(),
+                'churches' => Church::count(),
+                'priests' => Priest::count(),
+                'schedules' => Schedule::count(),
+            ],
+            'public_holidays' => $request->user()->can('create', PublicHoliday::class) ? [
+                'missing_years' => PublicHoliday::missingYears(),
+                'unconfirmed' => PublicHolidayResource::collection(PublicHoliday::unconfirmedSoon()->get()),
+            ] : null,
+        ]);
     }
 }

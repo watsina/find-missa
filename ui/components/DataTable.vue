@@ -1,12 +1,16 @@
 <script setup>
   import { ref } from 'vue';
   import { useDisplay } from 'vuetify';
+  import { mdiMagnify } from '@mdi/js';
   import TextInput from './TextInput.vue';
 
+  /**
+   * A list that is already loaded. DataTableServer.vue is for long lists.
+   */
   defineProps({
     headers: { type: Array, required: true },
     items: { type: Array, required: true },
-    hasSearch: Boolean,
+    hasSearch: { type: Boolean, default: false },
   });
 
   const { smAndDown } = useDisplay();
@@ -16,27 +20,23 @@
 
 <template>
   <v-data-table
-    v-bind="$attrs"
     :headers="headers"
     :hide-default-header="smAndDown"
     :items="items"
     :mobile="smAndDown"
-    mobile-breakpoint="md"
     :search="search"
   >
     <template v-if="hasSearch" #top>
       <TextInput
         v-model="search"
-        class="tw:block tw:mb-2 tw:mx-2"
+        class="tw:mx-2 tw:mb-2"
         clearable
         label="Search"
-        placeholder="Search..."
-        type="text"
+        :prepend-inner-icon="mdiMagnify"
       />
     </template>
-    <!-- Expose all slots of the third-party component -->
     <template v-for="(_, name) in $slots" #[name]="slotProps">
-      <slot :name="name" v-bind="slotProps || {}"></slot>
+      <slot :name="name" v-bind="slotProps || {}" />
     </template>
   </v-data-table>
 </template>

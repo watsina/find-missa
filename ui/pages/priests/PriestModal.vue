@@ -1,7 +1,5 @@
 <script setup>
-  import DialogModal from '@/components/DialogModal.vue';
-  import PrimaryButton from '@/components/PrimaryButton.vue';
-  import SecondaryButton from '@/components/SecondaryButton.vue';
+  import FormModal from '@/components/FormModal.vue';
   import TextInput from '@/components/TextInput.vue';
   import { useRecordForm } from '@/composables';
 
@@ -12,7 +10,7 @@
 
   const emit = defineEmits(['created', 'updated', 'close']);
 
-  const { form, isEditing, title, submit } = useRecordForm({
+  const { form, title, submit } = useRecordForm({
     url: '/api/v1/priests',
     label: 'Priest',
     record: props.priest,
@@ -27,71 +25,35 @@
 </script>
 
 <template>
-  <DialogModal max-width="600" @close="emit('close')">
-    <template #title>{{ title }}</template>
+  <FormModal :is-saving="form.processing" :title="title" @close="emit('close')" @submit="submit">
+    <TextInput
+      v-model="form.name"
+      autofocus
+      :error="form.errors.name"
+      label="Priest Name*"
+      placeholder="Fr Priest"
+    />
 
-    <template #content>
-      <form>
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.name"
-            autofocus
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.name"
-            label="Priest Name*"
-            placeholder="Fr Priest"
-            required
-            type="text"
-          />
-        </div>
+    <TextInput
+      :error="form.errors.parishable_id"
+      label="Parish"
+      :model-value="`${parish?.name} - ${parish?.city || ''}`"
+      readonly
+      variant="solo"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            class="tw:block tw:w-full tw:mt-1 tw:capitalize"
-            :error="form.errors.parishable_id"
-            label="Parish"
-            :model-value="`${parish?.name} - ${parish?.city || ''}`"
-            readonly
-            type="text"
-            variant="solo"
-          />
-        </div>
+    <TextInput
+      v-model="form.email"
+      :error="form.errors.email"
+      label="Email"
+      placeholder="priest@email.com"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.email"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.email"
-            label="Email"
-            placeholder="priest@email.com"
-            required
-          />
-        </div>
-
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.phone"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.phone"
-            label="Phone Number"
-            placeholder="+256 777 777777"
-            required
-          />
-        </div>
-      </form>
-    </template>
-
-    <template #footer>
-      <SecondaryButton @click="emit('close')"> Cancel </SecondaryButton>
-
-      <PrimaryButton
-        class="tw:ml-3 tw:capitalize"
-        :disabled="form.processing"
-        :loading="form.processing"
-        @click="submit"
-      >
-        {{ isEditing ? 'Update Priest' : 'Add Priest' }}
-      </PrimaryButton>
-    </template>
-  </DialogModal>
+    <TextInput
+      v-model="form.phone"
+      :error="form.errors.phone"
+      label="Phone Number"
+      placeholder="+256 777 777777"
+    />
+  </FormModal>
 </template>

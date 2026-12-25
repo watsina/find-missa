@@ -1,5 +1,6 @@
 <script setup>
   import { ref } from 'vue';
+  import { useRoute } from 'vue-router';
   import AppLayout from '@/layouts/AppLayout';
   import SelectInput from '@/components/SelectInput.vue';
   import FeastsTable from './FeastsTable.vue';
@@ -8,8 +9,10 @@
   const thisYear = new Date().getFullYear();
   const years = Array.from({ length: 7 }, (_, index) => thisYear - 1 + index);
 
-  const year = ref(thisYear);
-  const tab = ref('feasts');
+  // The dashboard links to the public holidays of one year.
+  const { query } = useRoute();
+  const year = ref(Number(query.year) || thisYear);
+  const tab = ref(query.tab === 'public' ? 'public' : 'feasts');
 </script>
 
 <template>

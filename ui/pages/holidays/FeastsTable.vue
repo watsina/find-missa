@@ -67,6 +67,7 @@
       holiday.is_customised
         ? {
             question: `Use the shared version of ${holiday.name} again? Your changes to it will be lost.`,
+            button: 'Use the shared version',
             message: 'Your country uses the shared version again.',
           }
         : { question: `Delete ${holiday.name}?`, message: 'Holiday was deleted.' },

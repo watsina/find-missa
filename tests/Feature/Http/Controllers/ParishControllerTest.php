@@ -80,3 +80,12 @@ test('destroy deletes and responds with', function (): void {
 
     assertModelMissing($parish);
 })->todo('not yet supported');
+
+test('a parish shows only the lists that the user has access to', function () {
+    $this->actingAsMember('parishes.read', 'churches.read');
+    $parish = Parish::factory()->create();
+
+    expect($this->getJson(route('parishes.show', $parish))->assertOk()->json('data'))
+        ->toHaveKey('churches')
+        ->not->toHaveKeys(['priests', 'sub_parishes']);
+});

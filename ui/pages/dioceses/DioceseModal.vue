@@ -1,7 +1,6 @@
 <script setup>
   import { useRouter } from 'vue-router';
-  import DialogModal from '@/components/DialogModal.vue';
-  import PrimaryButton from '@/components/PrimaryButton.vue';
+  import FormModal from '@/components/FormModal.vue';
   import SecondaryButton from '@/components/SecondaryButton.vue';
   import SelectInput from '@/components/SelectInput.vue';
   import TextInput from '@/components/TextInput.vue';
@@ -39,104 +38,56 @@
 </script>
 
 <template>
-  <DialogModal @close="emit('close')">
-    <template #title>{{ title }}</template>
+  <FormModal :is-saving="form.processing" :title="title" @close="emit('close')" @submit="submit">
+    <TextInput
+      v-model="form.name"
+      :error="form.errors.name"
+      label="Diocese Name*"
+      placeholder="Kabale Diocese"
+    />
 
-    <template #content>
-      <form>
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.name"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.name"
-            label="Diocese Name*"
-            placeholder="Kabale Diocese"
-            required
-            type="text"
-          />
-        </div>
+    <SelectInput
+      v-model="form.type"
+      :error="form.errors.type"
+      :items="dioceseTypes"
+      label="Type*"
+      placeholder="diocese"
+    />
 
-        <div class="tw:mt-4">
-          <SelectInput
-            v-model="form.type"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.type"
-            :items="dioceseTypes"
-            label="Type*"
-            placeholder="diocese"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.contact_email"
+      :error="form.errors.contact_email"
+      label="Contact Email"
+      placeholder="diocese@email.com"
+      type="email"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.contact_email"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.contact_email"
-            label="Contact Email"
-            placeholder="diocese@email.com"
-            required
-            type="email"
-          />
-        </div>
+    <TextInput
+      v-model="form.website_url"
+      :error="form.errors.website_url"
+      label="Website"
+      placeholder="https://www.diocese.com"
+      type="url"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.website_url"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.website_url"
-            label="Website Url"
-            placeholder="www.diocese.com"
-            required
-            type="url"
-          />
-        </div>
+    <TextInput
+      v-model="form.office_address"
+      :error="form.errors.office_address"
+      label="Office Address"
+      placeholder="Office Address"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.office_address"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.office_address"
-            label="Office Address"
-            placeholder="Office Address"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.postal_address"
+      :error="form.errors.postal_address"
+      label="Postal Address"
+      placeholder="Postal Address"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.postal_address"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.postal_address"
-            label="Postal Address"
-            placeholder="Postal Address"
-            required
-          />
-        </div>
-      </form>
-    </template>
-
-    <template #footer>
-      <SecondaryButton @click="emit('close')"> Cancel </SecondaryButton>
-
-      <SecondaryButton
-        v-if="isEditing"
-        class="tw:ml-3"
-        :disabled="form.processing"
-        :loading="form.processing"
-        @click="syncCodeName"
-      >
-        Sync Code Name
+    <template v-if="isEditing" #actions>
+      <SecondaryButton :disabled="form.processing" @click="syncCodeName">
+        Update web address
       </SecondaryButton>
-
-      <PrimaryButton
-        class="tw:ml-3 tw:capitalize"
-        :disabled="form.processing"
-        :loading="form.processing"
-        @click="submit"
-      >
-        {{ isEditing ? 'Update diocese' : 'Add diocese' }}
-      </PrimaryButton>
     </template>
-  </DialogModal>
+  </FormModal>
 </template>

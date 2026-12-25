@@ -1,105 +1,75 @@
 <script setup>
+  import { ref } from 'vue';
+  import { http, notify } from '@/plugins';
   import AppLayout from '@/layouts/AppLayout.vue';
-  import NavLink from '@/components/NavLink.vue';
   import ImportModal from '@/components/ImportModal.vue';
   import PrimaryButton from '@/components/PrimaryButton.vue';
-  import ActionLogs from './ActionLogs.vue';
-  import { ref, onMounted, computed } from 'vue';
-  import { http } from '@/plugins';
   import useAuthStore from '@/stores/useAuthStore';
+  import ActionLogs from './ActionLogs.vue';
+  import PublicHolidayReminders from './PublicHolidayReminders.vue';
 
-  const store = useAuthStore();
+  const authStore = useAuthStore();
 
-  const canImport = computed(() => store.hasPermission('data.import'));
-  const canExport = computed(() => store.hasPermission('data.export'));
-  const canViewLogs = computed(() => store.hasPermission('action-logs.read'));
-
-  const isFetching = ref(false);
+  const dashboard = ref(null);
   const isImporting = ref(false);
 
-  const stats = ref({});
+  const CARDS = [
+    { stat: 'dioceses', title: 'Dioceses', page: 'dioceses' },
+    { stat: 'parishes', title: 'Parishes', page: 'parishes' },
+    { stat: 'subParishes', title: 'Sub-parishes', page: 'sub-parishes' },
+    { stat: 'churches', title: 'Churches', page: 'churches' },
+    { stat: 'priests', title: 'Priests', page: 'priests' },
+    // Schedules are on the page of their church.
+    { stat: 'schedules', title: 'Schedules', page: 'churches' },
+  ];
 
-  function load() {
-    isFetching.value = true;
+  const load = () =>
     http
       .get('/api/v1/dashboard')
-      .then(({ data }) => {
-        stats.value = data?.stats;
-      })
-      .finally(() => (isFetching.value = false));
-  }
+      .then(({ data }) => (dashboard.value = data))
+      .catch((error) => notify.errorFromResponse(error));
 
-  onMounted(load);
-
-  const CARDS = [
-    { stat: 'dioceses', title: 'Dioceses', routeName: 'dioceses.index' },
-    { stat: 'parishes', title: 'Parishes', routeName: 'parishes.index' },
-    { stat: 'subParishes', title: 'Sub-parishes', routeName: 'sub-parishes.index' },
-    { stat: 'churches', title: 'Churches', routeName: 'churches.index' },
-    { stat: 'priests', title: 'Priests', routeName: 'priests.index' },
-    // Schedules are listed on the page of their church.
-    { stat: 'schedules', title: 'Schedules', routeName: 'churches.index' },
-  ];
+  load();
 </script>
 
 <template>
   <AppLayout>
     <template #head>
-      <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-        Dashboard
-      </h2>
+      <h2>Dashboard</h2>
     </template>
 
     <ImportModal v-if="isImporting" @close="isImporting = false" @imported="load" />
 
-    <v-container>
-      <v-row class="py-12">
-        <v-col class="tw:flex tw:justify-between tw:items-center" cols="12">
-          <div class="p-6 text-gray-900 dark:text-gray-100">Welcome to your dashboard</div>
-          <div class="tw:flex tw:gap-2">
-            <PrimaryButton v-if="canImport" @click="isImporting = true">Import</PrimaryButton>
-            <PrimaryButton v-if="canExport" download href="/api/v1/churches-export">
-              Export to Excel
-            </PrimaryButton>
-          </div>
-        </v-col>
-        <template v-if="isFetching">
-          <v-col v-for="i in 6" :key="i" cols="12" md="4">
-            <v-skeleton-loader type="card"></v-skeleton-loader>
-          </v-col>
-        </template>
-        <v-col v-for="card in CARDS" v-else :key="card.stat" cols="12" md="4">
-          <v-card rounded="lg">
-            <div class="tw:flex tw:items-center tw:p-5">
-              <div class="tw:flex-1">
-                <dl>
-                  <dt class="tw:text-sm tw:font-medium tw:text-gray-500 tw:truncate">
-                    {{ card.title }}
-                  </dt>
-                  <dd>
-                    <div class="tw:text-lg tw:font-medium tw:text-gray-900">
-                      {{ stats[card.stat] }}
-                    </div>
-                  </dd>
-                </dl>
-              </div>
-            </div>
-            <v-card-actions class="tw:px-5 tw:py-2 tw:bg-gray-50">
-              <div class="tw:text-sm">
-                <NavLink
-                  class="tw:font-medium tw:text-indigo-700 tw:hover:text-indigo-900"
-                  :href="{ name: card.routeName }"
-                >
-                  View all
-                </NavLink>
-              </div>
-            </v-card-actions>
-          </v-card>
-        </v-col>
-        <v-col v-if="canViewLogs" cols="12">
-          <action-logs />
-        </v-col>
-      </v-row>
+    <v-container class="tw:space-y-6 tw:py-8">
+      <div class="tw:flex tw:justify-end tw:gap-2">
+        <PrimaryButton v-if="authStore.hasPermission('data.import')" @click="isImporting = true">
+          Import
+        </PrimaryButton>
+        <PrimaryButton
+          v-if="authStore.hasPermission('data.export')"
+          download
+          href="/api/v1/churches-export"
+        >
+          Export to Excel
+        </PrimaryButton>
+      </div>
+
+      <PublicHolidayReminders
+        v-if="dashboard?.public_holidays"
+        :missing-years="dashboard.public_holidays.missing_years"
+        :unconfirmed="dashboard.public_holidays.unconfirmed"
+      />
+
+      <div class="tw:grid tw:gap-6 tw:sm:grid-cols-2 tw:md:grid-cols-3">
+        <v-card v-for="{ stat, title, page } in CARDS" :key="stat" :subtitle="title">
+          <template #title>{{ dashboard?.stats[stat] ?? '…' }}</template>
+          <v-card-actions v-if="authStore.hasPermission(`${page}.read`)">
+            <v-btn color="primary" :to="{ name: `${page}.index` }">View all</v-btn>
+          </v-card-actions>
+        </v-card>
+      </div>
+
+      <ActionLogs v-if="authStore.hasPermission('action-logs.read')" />
     </v-container>
   </AppLayout>
 </template>

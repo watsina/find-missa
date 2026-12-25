@@ -43,8 +43,17 @@ export function useRecordForm({ url, label, record, fields, emit, onCreated }) {
       ? form.put(recordUrl, finish('updated', `${label} was updated.`))
       : form.post(recordUrl, finish('created', `${label} was added.`));
 
-  const syncCodeName = () =>
-    form.post(`${recordUrl}/sync-codename`, finish('updated', 'Code name was synced.'));
+  // Asks first, because links that people have shared stop working.
+  const syncCodeName = async () => {
+    const isConfirmed = await notify.confirm(
+      'The web address will match the current name. Links to the old address stop working.',
+      { title: 'Change the web address?', button: 'Change' },
+    );
+
+    if (isConfirmed) {
+      form.post(`${recordUrl}/sync-codename`, finish('updated', 'Web address was changed.'));
+    }
+  };
 
   const title = `${isEditing ? 'Update' : 'New'} ${label}`;
 

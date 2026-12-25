@@ -6,16 +6,18 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserResource;
-use App\Http\Resources\UserCollection;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+/**
+ * For super admins only (see routes/api.php).
+ */
 class UserController extends Controller
 {
-    public function index(Request $request): UserCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $users = User::search($request->search)
-            ->paginate($perPage = $this->getItemsPerPage($request), $pageName = 'page', $page = $request->page ?? 1);
-
-        return new UserCollection($users);
+        return UserResource::collection(
+            User::search($request->search)->paginate($this->getItemsPerPage($request))
+        );
     }
 
     public function store(UserRequest $request): UserResource

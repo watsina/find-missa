@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Models\Church;
 use App\Models\Diocese;
+use App\Models\Schedule;
 use App\Models\UserActionLog;
 
 test('a single change is saved straight away, with who made it and in which team', function () {
@@ -70,4 +71,27 @@ test('people see only what happened in their team', function () {
     $types = $this->getJson(route('action-logs.index'))->assertOk()->json('data.*.entity_type');
 
     expect($types)->toContain('diocese')->not->toContain('church');
+});
+
+test('it names what was changed', function () {
+    $this->actingAsUserWithTeam();
+    $church = Church::factory()->create(['name' => 'Christ the King']);
+    $schedule = Schedule::factory()->at($church)->create();
+    UserActionLog::query()->delete();
+
+    $church->update(['city' => 'Kampala']);
+    $schedule->update(['start_time' => '09:00']);
+    Diocese::factory()->for($church->team)->create(['name' => 'Lira'])->delete();
+    // The app had this kind of record before.
+    UserActionLog::create(['event_id' => 'old', 'name' => 'created', 'entity_type' => 'activity-time', 'entity_id' => 1, 'after' => ['start_time' => '07:00'], 'occurred_at' => now()]);
+
+    $logs = $this->getJson(route('action-logs.index'))->assertOk()->collect('data')->reverse();
+
+    expect($logs->map(fn (array $log) => "{$log['action']} {$log['entity_type']}: {$log['subject']}")->values()->all())->toBe([
+        'updated church: Christ the King',
+        'updated schedule: Christ the King',
+        'created diocese: Lira',
+        'deleted diocese: Lira',
+        'created activity-time: ',
+    ])->and($logs->first())->not->toHaveKeys(['before', 'after']);
 });

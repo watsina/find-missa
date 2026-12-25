@@ -59,7 +59,7 @@
       permission: 'parishes.read',
     },
     {
-      name: 'sub parishes',
+      name: 'sub-parishes',
       routeName: 'sub-parishes.index',
       icon: mdiHomeGroup,
       permission: 'sub-parishes.read',

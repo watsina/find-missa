@@ -1,57 +1,63 @@
 <script setup>
-  import { onMounted, computed } from 'vue';
+  import { computed, ref } from 'vue';
   import groupBy from 'lodash/groupBy';
+  import { http, notify } from '@/plugins';
   import dayjs from '@/utils/date';
-  import { useActivityLogs } from '@/composables/useActivityLogs';
+  import useAuthStore from '@/stores/useAuthStore';
 
-  defineProps({
-    heading: { type: String, default: 'Activity Logs' },
-  });
-  const { logs, fetchActionLogs, loading } = useActivityLogs();
-  const groupedEvents = computed(() =>
-    groupBy(logs.value, (log) => dayjs(log.datetime).format('DD-MMM-YYYY')),
+  const VERBS = { created: 'added', updated: 'changed', deleted: 'deleted' };
+
+  const authStore = useAuthStore();
+  const logs = ref([]);
+  const isLoading = ref(true);
+
+  const logsByDay = computed(() =>
+    groupBy(logs.value, (log) => dayjs(log.occurred_at).format('dddd D MMMM YYYY')),
   );
 
-  onMounted(() => fetchActionLogs());
+  function describe({ action, entity_type, subject }) {
+    if (entity_type === 'login') {
+      return 'logged in';
+    }
+
+    if (action === 'imported') {
+      return `replaced all data of ${subject}`;
+    }
+
+    // Such as "schedule-override" and "subParish".
+    const kind = entity_type.replace(/([A-Z])/g, '-$1').toLowerCase();
+    const name = { 'schedule-override': 'exception' }[kind] ?? kind.replaceAll('-', ' ');
+
+    return `${VERBS[action] ?? action} ${name}${subject ? `: ${subject}` : ''}`;
+  }
+
+  http
+    .get('/api/v1/action-logs')
+    .then(({ data }) => (logs.value = data.data))
+    .catch((error) => notify.errorFromResponse(error))
+    .finally(() => (isLoading.value = false));
 </script>
 
 <template>
-  <v-card>
-    <v-skeleton-loader v-if="loading" type="table"></v-skeleton-loader>
-    <v-card-text
-      v-else-if="!logs?.length"
-      class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:min-h-[200px]"
-    >
-      <v-icon icon="$calendar"></v-icon>
-      <p class="tw-mt4 tw:text-lg">No events registered yet.</p>
-    </v-card-text>
-    <div v-for="(items, date) in groupedEvents" v-else :key="date">
-      <v-divider opacity="10"></v-divider>
-      <v-card-title>{{ date }}</v-card-title>
-      <v-divider opacity="10"></v-divider>
-      <v-timeline class="tw:ml-6" density="comfortable" side="end">
-        <v-timeline-item v-for="event in items" :key="event.id" density="compact" size="small">
-          <template #icon>
-            <v-avatar size="40">
-              <v-img :alt="event.name" :src="event.avatar"></v-img>
-            </v-avatar>
-          </template>
-          <div class="">
-            <div>
-              <p class="tw:text-sm tw:text-gray-500">
-                <a class="tw:font-medium tw:text-gray-900" :href="event.href">
-                  {{ event.username }}
-                </a>
-                {{ event.description }}
-              </p>
-            </div>
-            <div class="tw:text-xs tw:text-gray-500 tw:whitespace-nowrap">
-              <!-- <time :datetime="event.datetime"></time> -->
-              {{ dayjs(event.datetime).fromNow() }}
-            </div>
-          </div>
-        </v-timeline-item>
-      </v-timeline>
-    </div>
+  <v-card title="Latest activity">
+    <v-skeleton-loader v-if="isLoading" type="list-item-avatar-two-line@5" />
+    <v-card-text v-else-if="!logs.length">Nothing has happened yet.</v-card-text>
+
+    <v-list v-for="(items, day) in logsByDay" v-else :key="day" lines="two">
+      <v-list-subheader>{{ day }}</v-list-subheader>
+      <v-list-item
+        v-for="log in items"
+        :key="log.id"
+        :prepend-avatar="log.user?.profile_photo_url"
+        :subtitle="dayjs(log.occurred_at).format('HH:mm')"
+      >
+        <v-list-item-title>
+          <strong>{{
+            log.user?.id === authStore.user.id ? 'You' : (log.user?.name ?? 'The system')
+          }}</strong>
+          {{ describe(log) }}
+        </v-list-item-title>
+      </v-list-item>
+    </v-list>
   </v-card>
 </template>

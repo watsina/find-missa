@@ -1,7 +1,6 @@
 <script setup>
   import { useRouter } from 'vue-router';
-  import DialogModal from '@/components/DialogModal.vue';
-  import PrimaryButton from '@/components/PrimaryButton.vue';
+  import FormModal from '@/components/FormModal.vue';
   import SecondaryButton from '@/components/SecondaryButton.vue';
   import SelectInput from '@/components/SelectInput.vue';
   import TextInput from '@/components/TextInput.vue';
@@ -45,7 +44,7 @@
 
   const churchTypes =
     props.parishType === 'sub-parish'
-      ? [{ title: 'SubParish', value: 'sub-parish' }]
+      ? [{ title: 'Sub-parish church', value: 'sub-parish' }]
       : [
           { title: 'Parish Church', value: 'parish' },
           { title: 'Chapel', value: 'chapel' },
@@ -56,184 +55,102 @@
 </script>
 
 <template>
-  <DialogModal height="600" max-width="500" scrollable @close="emit('close')">
-    <template #title>{{ title }}</template>
+  <FormModal :is-saving="form.processing" :title="title" @close="emit('close')" @submit="submit">
+    <TextInput
+      v-model="form.name"
+      autofocus
+      :error="form.errors.name"
+      label="Church Name*"
+      placeholder="Kanja Church"
+    />
 
-    <template #content>
-      <form>
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.name"
-            autofocus
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.name"
-            label="Church Name*"
-            placeholder="Kanja Church"
-            required
-            type="text"
-          />
-        </div>
+    <SelectInput v-model="form.type" :error="form.errors.type" :items="churchTypes" label="Type*" />
 
-        <div class="tw:mt-4">
-          <SelectInput
-            v-model="form.type"
-            class="tw:block tw:w-full tw:mt-1 tw:capitalize"
-            :error="form.errors.type"
-            :items="churchTypes"
-            label="Type*"
-            required
-            type="text"
-          />
-        </div>
+    <TextInput
+      :error="form.errors.parishable_id"
+      hint="Name of parish/subParish that the church belongs to."
+      :label="parishType === 'sub-parish' ? 'Sub-parish*' : 'Parish*'"
+      :model-value="`${parish?.name} - ${parish?.city || ''}`"
+      readonly
+      variant="solo"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            class="tw:block tw:w-full tw:mt-1 tw:capitalize"
-            :error="form.errors.parishable_id"
-            hint="Name of parish/subParish that the church belongs to."
-            :label="parishType === 'sub-parish' ? 'SubParish*' : 'Parish*'"
-            :model-value="`${parish?.name} - ${parish?.city || ''}`"
-            readonly
-            type="text"
-            variant="solo"
-          />
-        </div>
+    <TextInput
+      v-model="form.city"
+      :error="form.errors.city"
+      label="City/Town*"
+      placeholder="Kampala"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.city"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.city"
-            label="City/Town*"
-            placeholder="Kampala"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.district"
+      :error="form.errors.district"
+      label="District/State*"
+      placeholder="Kampala"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.district"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.district"
-            label="District/State*"
-            placeholder="Kampala"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.google_maps_link"
+      :error="form.errors.google_maps_link"
+      label="Google Maps Link"
+      type="url"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.google_maps_link"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.google_maps_link"
-            label="Google Maps Link*"
-            required
-            type="url"
-          />
-        </div>
+    <TextInput
+      v-model="form.website_url"
+      :error="form.errors.website_url"
+      label="Website"
+      placeholder="https://www.church.com"
+      type="url"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.website_url"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.website_url"
-            label="Website Url"
-            placeholder="www.church.com"
-            required
-            type="url"
-          />
-        </div>
+    <TextInput
+      v-model="form.latitude"
+      :error="form.errors.latitude"
+      label="Latitude*"
+      placeholder="43.88"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.latitude"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.latitude"
-            label="Latitude"
-            placeholder="43.88"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.longitude"
+      :error="form.errors.longitude"
+      label="Longitude*"
+      placeholder="93.78"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.longitude"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.longitude"
-            label="Longitude"
-            placeholder="93.78"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.contact_email"
+      :error="form.errors.contact_email"
+      label="Contact Email"
+      placeholder="church@email.com"
+      type="email"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.contact_email"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.contact_email"
-            label="Contact Email"
-            placeholder="church@email.com"
-            required
-            type="email"
-          />
-        </div>
+    <TextInput
+      v-model="form.contact_phone"
+      :error="form.errors.contact_phone"
+      label="Contact Phone"
+      placeholder="+256 700 000000"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.contact_phone"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.contact_phone"
-            label="Contact Phone"
-            placeholder="+256 700 000000"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.street_address"
+      :error="form.errors.street_address"
+      label="Street Address"
+      placeholder="Plot 2, Kyadondo Road"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.street_address"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.street_address"
-            label="Street Address"
-            placeholder="Plot 2, Kyadondo Road"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.postal_address"
+      :error="form.errors.postal_address"
+      label="Postal Address"
+      placeholder="PO BOX 123 Kampala"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.postal_address"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.postal_address"
-            label="Postal Address"
-            placeholder="PO BOX 123 Kampala"
-            required
-          />
-        </div>
-      </form>
-    </template>
-
-    <template #footer>
-      <SecondaryButton @click="emit('close')"> Cancel </SecondaryButton>
-
-      <SecondaryButton
-        v-if="isEditing"
-        class="tw:ml-3"
-        :disabled="form.processing"
-        :loading="form.processing"
-        @click="syncCodeName"
-      >
-        Sync Code Name
+    <template v-if="isEditing" #actions>
+      <SecondaryButton :disabled="form.processing" @click="syncCodeName">
+        Update web address
       </SecondaryButton>
-
-      <PrimaryButton
-        class="tw:ml-3 tw:capitalize"
-        :disabled="form.processing"
-        :loading="form.processing"
-        @click="submit"
-      >
-        {{ isEditing ? 'Update Church' : 'Add Church' }}
-      </PrimaryButton>
     </template>
-  </DialogModal>
+  </FormModal>
 </template>

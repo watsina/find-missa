@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use App\Models\Concerns\ClearsDaySchedules;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
@@ -21,4 +23,33 @@ class PublicHoliday extends BaseModel
         'is_tentative' => 'boolean',
         'is_cancelled' => 'boolean',
     ];
+
+    /**
+     * Get the years that nobody added public holidays for yet. Next year counts
+     * from October, when most countries have announced their dates.
+     *
+     * @return array<int, int>
+     */
+    public static function missingYears(): array
+    {
+        return collect([today()->year, today()->addMonths(3)->year])
+            ->unique()
+            ->reject(fn (int $year) => self::whereYear('date', $year)->exists())
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Holidays of the next 30 days whose date can still change, such as Eid.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unconfirmedSoon(Builder $query): void
+    {
+        $query->where('is_tentative', true)
+            ->where('is_cancelled', false)
+            ->whereBetween('date', [today()->toDateString(), today()->addDays(30)->toDateString()])
+            ->orderBy('date');
+    }
 }

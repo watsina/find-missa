@@ -8,71 +8,59 @@ use App\Models\SubParish;
 use Illuminate\Http\Request;
 use App\Http\Requests\ChurchRequest;
 use App\Http\Resources\ChurchResource;
-use App\Http\Resources\ChurchCollection;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ChurchController extends Controller
 {
     #[Authorize('viewAny', Church::class)]
-    public function index(Request $request): ChurchCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $churches = Church::search($request->search)
-            ->query(fn ($q) => $q->with('parishable:id,name,city'))
-            ->paginate($perPage = $this->getItemsPerPage($request), $pageName = 'page', $page = $request->page ?? 1);
-
-        return new ChurchCollection($churches);
+        return ChurchResource::collection(
+            Church::search($request->search)
+                ->query(fn ($query) => $query->with('parishable:id,name,city'))
+                ->paginate($this->getItemsPerPage($request))
+        );
     }
 
     #[Authorize('create', Church::class)]
     public function store(ChurchRequest $request): ChurchResource
     {
-        $church = Church::create($request->safe()->except('parishable_id'));
-        $data = $request->validated();
-
-        $parish = $data['type'] === 'sub-parish'
-            ? SubParish::findOrFail($data['parishable_id'])
-            : Parish::findOrFail($data['parishable_id']);
-
-        $church->parishable()->associate($parish)->save();
-
-        $church->loadMissing('parishable:id,name,city');
-
-        return new ChurchResource($church);
+        return $this->save(new Church, $request);
     }
 
     #[Authorize('view', 'church')]
-    public function show(Request $request, Church $church): ChurchResource
+    public function show(Church $church): ChurchResource
     {
-        $church->loadMissing('parishable:id,name,city');
-
-        return new ChurchResource($church);
+        return new ChurchResource($church->load('parishable:id,name,city'));
     }
 
     #[Authorize('update', 'church')]
     public function update(ChurchRequest $request, Church $church): ChurchResource
     {
-        $church->update($request->safe()->except('parishable_id'));
-        $data = $request->validated();
-
-        if (isset($data['parishable_id'])) {
-            $parish = $data['type'] === 'sub-parish'
-                ? SubParish::findOrFail($data['parishable_id'])
-                : Parish::findOrFail($data['parishable_id']);
-
-            $church->parishable()->associate($parish)->save();
-        }
-
-        $church->loadMissing('parishable:id,name,city');
-
-        return new ChurchResource($church);
+        return $this->save($church, $request);
     }
 
     #[Authorize('update', 'church')]
-    public function syncCodeName(Request $request, Church $church): ChurchResource
+    public function syncCodeName(Church $church): ChurchResource
     {
         $church->generateCodeName();
         $church->save();
 
         return new ChurchResource($church);
+    }
+
+    private function save(Church $church, ChurchRequest $request): ChurchResource
+    {
+        $church->fill($request->safe()->except('parishable_id'));
+
+        if ($id = $request->validated('parishable_id')) {
+            $parish = $request->validated('type') === 'sub-parish' ? SubParish::findOrFail($id) : Parish::findOrFail($id);
+            $church->parishable()->associate($parish);
+        }
+
+        $church->save();
+
+        return new ChurchResource($church->load('parishable:id,name,city'));
     }
 }

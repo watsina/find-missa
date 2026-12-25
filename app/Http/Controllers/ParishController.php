@@ -2,23 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Church;
 use App\Models\Parish;
+use App\Models\Priest;
+use App\Models\SubParish;
 use Illuminate\Http\Request;
 use App\Http\Requests\ParishRequest;
 use App\Http\Resources\ParishResource;
-use App\Http\Resources\ParishCollection;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ParishController extends Controller
 {
     #[Authorize('viewAny', Parish::class)]
-    public function index(Request $request): ParishCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $parishes = Parish::search($request->search)
-            ->query(fn ($q) => $q->with('diocese')->withCount('churches', 'subParishes'))
-            ->paginate($perPage = $this->getItemsPerPage($request), $pageName = 'page', $page = $request->page ?? 1);
-
-        return new ParishCollection($parishes);
+        return ParishResource::collection(
+            Parish::search($request->search)
+                ->query(fn ($query) => $query->with('diocese')->withCount('churches', 'subParishes'))
+                ->paginate($this->getItemsPerPage($request))
+        );
     }
 
     #[Authorize('create', Parish::class)]
@@ -26,17 +29,19 @@ class ParishController extends Controller
     {
         $parish = Parish::create($request->validated());
 
-        $parish->loadMissing('diocese');
-
-        return new ParishResource($parish);
+        return new ParishResource($parish->load('diocese'));
     }
 
     #[Authorize('view', 'parish')]
-    public function show(Request $request, Parish $parish): ParishResource
+    public function show(Parish $parish): ParishResource
     {
-        $parish->loadMissing('diocese', 'subParishes', 'churches', 'priests');
+        $this->loadVisible($parish, [
+            'subParishes' => SubParish::class,
+            'churches' => Church::class,
+            'priests' => Priest::class,
+        ]);
 
-        return new ParishResource($parish);
+        return new ParishResource($parish->load('diocese'));
     }
 
     #[Authorize('update', 'parish')]
@@ -44,13 +49,11 @@ class ParishController extends Controller
     {
         $parish->update($request->validated());
 
-        $parish->loadMissing('diocese');
-
-        return new ParishResource($parish);
+        return new ParishResource($parish->load('diocese'));
     }
 
     #[Authorize('update', 'parish')]
-    public function syncCodeName(Request $request, Parish $parish): ParishResource
+    public function syncCodeName(Parish $parish): ParishResource
     {
         $parish->generateCodeName();
         $parish->save();

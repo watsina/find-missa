@@ -1,7 +1,6 @@
 <script setup>
   import { useRouter } from 'vue-router';
-  import DialogModal from '@/components/DialogModal.vue';
-  import PrimaryButton from '@/components/PrimaryButton.vue';
+  import FormModal from '@/components/FormModal.vue';
   import SecondaryButton from '@/components/SecondaryButton.vue';
   import TextInput from '@/components/TextInput.vue';
   import { useRecordForm } from '@/composables';
@@ -17,7 +16,7 @@
 
   const { form, isEditing, title, submit, syncCodeName } = useRecordForm({
     url: '/api/v1/sub-parishes',
-    label: 'Sub Parish',
+    label: 'Sub-parish',
     record: props.subParish,
     fields: {
       parish_id: props.parish.id,
@@ -35,118 +34,64 @@
 </script>
 
 <template>
-  <DialogModal max-width="600" @close="emit('close')">
-    <template #title>{{ title }}</template>
+  <FormModal :is-saving="form.processing" :title="title" @close="emit('close')" @submit="submit">
+    <TextInput
+      v-model="form.name"
+      autofocus
+      :error="form.errors.name"
+      label="Sub-parish Name*"
+      placeholder="Kanja Sub Parish"
+    />
 
-    <template #content>
-      <form>
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.name"
-            autofocus
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.name"
-            label="Sub Parish Name*"
-            placeholder="Kanja Sub Parish"
-            required
-            type="text"
-          />
-        </div>
+    <TextInput
+      :error="form.errors.parish_id"
+      label="Parish*"
+      :model-value="parish?.name"
+      readonly
+      variant="solo"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            class="tw:block tw:w-full tw:mt-1 tw:capitalize"
-            :error="form.errors.parish_id"
-            label="Parish*"
-            :model-value="parish?.name"
-            readonly
-            required
-            type="text"
-            variant="solo"
-          />
-        </div>
+    <TextInput
+      v-model="form.city"
+      :error="form.errors.city"
+      label="City/Town*"
+      placeholder="Kampala"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.city"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.city"
-            label="City/Town*"
-            placeholder="Kampala"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.district"
+      :error="form.errors.district"
+      label="District/State*"
+      placeholder="Kampala"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.district"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.district"
-            label="District/State*"
-            placeholder="Kampala"
-            required
-          />
-        </div>
+    <TextInput
+      v-model="form.contact_email"
+      :error="form.errors.contact_email"
+      label="Contact Email"
+      placeholder="subParish@email.com"
+      type="email"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.contact_email"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.contact_email"
-            label="Contact Email"
-            placeholder="subParish@email.com"
-            required
-            type="email"
-          />
-        </div>
+    <TextInput
+      v-model="form.website_url"
+      :error="form.errors.website_url"
+      label="Website"
+      placeholder="www.subParish.com"
+      type="url"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.website_url"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.website_url"
-            label="Website Url"
-            placeholder="www.subParish.com"
-            required
-            type="url"
-          />
-        </div>
+    <TextInput
+      v-model="form.office_address"
+      :error="form.errors.office_address"
+      label="Office Address"
+      placeholder="Office Address"
+    />
 
-        <div class="tw:mt-4">
-          <TextInput
-            v-model="form.office_address"
-            class="tw:block tw:w-full tw:mt-1"
-            :error="form.errors.office_address"
-            label="Office Address"
-            placeholder="Office Address"
-            required
-          />
-        </div>
-      </form>
-    </template>
-
-    <template #footer>
-      <SecondaryButton @click="emit('close')"> Cancel </SecondaryButton>
-
-      <SecondaryButton
-        v-if="isEditing"
-        class="tw:ml-3"
-        :disabled="form.processing"
-        :loading="form.processing"
-        @click="syncCodeName"
-      >
-        Sync Code Name
+    <template v-if="isEditing" #actions>
+      <SecondaryButton :disabled="form.processing" @click="syncCodeName">
+        Update web address
       </SecondaryButton>
-
-      <PrimaryButton
-        class="tw:ml-3 tw:capitalize"
-        :disabled="form.processing"
-        :loading="form.processing"
-        type="submit"
-        @click="submit"
-      >
-        {{ isEditing ? 'Update Sub Parish' : 'Add Sub Parish' }}
-      </PrimaryButton>
     </template>
-  </DialogModal>
+  </FormModal>
 </template>
