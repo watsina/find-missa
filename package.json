@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build",
-    "lint": "eslint ui/ --ext .js",
-    "lint:fix": "eslint ui/ --ext .js --fix",
+    "build": "vite build",
+    "lint": "eslint ui",
+    "lint:fix": "eslint ui --fix",
     "prepare": "husky install"
   },
   "devDependencies": {
@@ -57,5 +57,9 @@
     "uuid": "^14.0.3",
     "vue-router": "^4.4.3",
     "vuetify": "^3.7.7"
+  },
+  "lint-staged": {
+    "*.php": "vendor/bin/pint",
+    "ui/**/*.{js,vue}": "eslint --fix"
   }
 }
