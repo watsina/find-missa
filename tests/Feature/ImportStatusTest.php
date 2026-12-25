@@ -3,8 +3,6 @@
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Str;
-use Laravel\Pennant\Feature;
-use App\Features\DataImportExport;
 use App\Services\ImportStatusService;
 
 beforeEach(function () {
@@ -13,13 +11,8 @@ beforeEach(function () {
         'is_super_admin' => true,
         'current_team_id' => $this->team->id,
     ]);
-    $this->regularUser = User::factory()->create([
-        'is_super_admin' => false,
-        'current_team_id' => $this->team->id,
-    ]);
-
-    // Enable the DataImportExport feature for the team
-    Feature::for($this->team)->activate(DataImportExport::class);
+    $this->teamOwner = User::factory()->create(['current_team_id' => $this->team->id]);
+    $this->team->update(['user_id' => $this->teamOwner->id]);
 });
 
 describe('Import Status Controller', function () {
@@ -30,10 +23,10 @@ describe('Import Status Controller', function () {
             ->assertUnauthorized();
     });
 
-    it('requires data.import permission', function () {
+    it('is for super admins only', function () {
         $importId = Str::uuid()->toString();
 
-        $this->actingAs($this->regularUser)
+        $this->actingAs($this->teamOwner)
             ->getJson("/api/v1/import-status/{$importId}")
             ->assertForbidden();
     });

@@ -16,7 +16,6 @@
     "laravel/framework": "^13.46.0",
     "laravel/nightwatch": "^1.30.2",
     "laravel/pail": "^1.2.7",
-    "laravel/pennant": "^1.26",
     "laravel/pulse": "^1.8.1",
     "laravel/sanctum": "^4.3.3",
     "laravel/scout": "^10.25.0",

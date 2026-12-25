@@ -2,10 +2,8 @@
 
 use App\Http\Controllers;
 use Illuminate\Http\Request;
-use App\Features\DataImportExport;
 use App\Http\Controllers\AppUsers;
 use Illuminate\Support\Facades\Route;
-use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
 require __DIR__.'/auth.php';
 
@@ -39,16 +37,12 @@ Route::middleware('auth', 'userWithTeam')->group(function () {
     Route::post('import-activities/{diocese}', Controllers\ImportActivitiesController::class)->name('import-activities');
     Route::post('export-data', Controllers\ExportDataController::class)->name('export-data');
 
-    // Full data export/import (JSON format) - Protected by feature flag + Gate checks
-    Route::get('full-export', Controllers\FullDataExportController::class)
-        ->middleware(EnsureFeaturesAreActive::class.':'.DataImportExport::class)
-        ->name('full-export');
-    Route::post('full-import', Controllers\FullDataImportController::class)
-        ->middleware(EnsureFeaturesAreActive::class.':'.DataImportExport::class)
-        ->name('full-import');
-    Route::get('import-status/{importId}', Controllers\ImportStatusController::class)
-        ->middleware(EnsureFeaturesAreActive::class.':'.DataImportExport::class)
-        ->name('import-status');
+    // An import replaces a whole country's data, so only super admins may run one.
+    Route::middleware('admin')->group(function () {
+        Route::get('full-export', Controllers\FullDataExportController::class)->name('full-export');
+        Route::post('full-import', Controllers\FullDataImportController::class)->name('full-import');
+        Route::get('import-status/{importId}', Controllers\ImportStatusController::class)->name('import-status');
+    });
 
     Route::apiResource('team.invitations', Controllers\TeamInvitationController::class)->only('index', 'store', 'destroy');
     Route::apiResource('teams', Controllers\TeamController::class)->except('destroy');

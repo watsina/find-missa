@@ -5,8 +5,6 @@ use App\Models\User;
 use App\Models\Church;
 use App\Models\Parish;
 use App\Models\Diocese;
-use Laravel\Pennant\Feature;
-use App\Features\DataImportExport;
 use App\Services\DataExportService;
 
 beforeEach(function () {
@@ -15,13 +13,8 @@ beforeEach(function () {
         'is_super_admin' => true,
         'current_team_id' => $this->team->id,
     ]);
-    $this->regularUser = User::factory()->create([
-        'is_super_admin' => false,
-        'current_team_id' => $this->team->id,
-    ]);
-
-    // Enable the DataImportExport feature for the team
-    Feature::for($this->team)->activate(DataImportExport::class);
+    $this->teamOwner = User::factory()->create(['current_team_id' => $this->team->id]);
+    $this->team->update(['user_id' => $this->teamOwner->id]);
 });
 
 describe('Full Data Export Controller', function () {
@@ -30,20 +23,10 @@ describe('Full Data Export Controller', function () {
             ->assertUnauthorized();
     });
 
-    it('requires data.export permission', function () {
-        $this->actingAs($this->regularUser)
+    it('is for super admins only', function () {
+        $this->actingAs($this->teamOwner)
             ->getJson('/api/v1/full-export')
             ->assertForbidden();
-    });
-
-    it('returns 403 when feature is disabled', function () {
-        // Deactivate the feature for the team
-        Feature::for($this->team)->deactivate(DataImportExport::class);
-
-        $this->actingAs($this->adminUser)
-            ->getJson('/api/v1/full-export')
-            ->assertForbidden()
-            ->assertJson(['message' => 'This feature is not available.']);
     });
 
     it('allows admin users to export data', function () {
