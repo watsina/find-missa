@@ -7,7 +7,6 @@ use App\Models\Concerns\HasCodeName;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Concerns\ClearsDaySchedules;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -79,28 +78,5 @@ class Church extends BaseModel
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class);
-    }
-
-    public function activitySchedules(): HasMany
-    {
-        return $this->hasMany(ActivitySchedule::class);
-    }
-
-    public function liturgicalSchedules(): HasMany
-    {
-        return $this->hasMany(LiturgicalSchedule::class);
-    }
-
-    public function oneTimeActivities(): HasMany
-    {
-        return $this->hasMany(OneTimeActivity::class);
-    }
-
-    /**
-     * Get the adoration chapel for this church.
-     */
-    public function adorationChapel(): HasOne
-    {
-        return $this->hasOne(AdorationChapel::class);
     }
 }

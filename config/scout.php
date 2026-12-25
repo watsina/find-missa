@@ -36,13 +36,13 @@ return [
     | Queue Data Syncing
     |--------------------------------------------------------------------------
     |
-    | This option allows you to control if the operations that sync your data
-    | with your search engines are queued. When this is set to "true" then
-    | all automatic data syncing will get queued for better performance.
+    | The "database" driver searches the tables themselves and has no index to
+    | update. Turn this on, and run a queue worker, when you use a search
+    | engine such as Meilisearch.
     |
     */
 
-    'queue' => env('SCOUT_QUEUE', true),
+    'queue' => env('SCOUT_QUEUE', false),
 
     /*
     |--------------------------------------------------------------------------

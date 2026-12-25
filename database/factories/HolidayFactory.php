@@ -30,8 +30,6 @@ class HolidayFactory extends Factory
             'easter_offset_days' => null,
             'computation_rule' => null,
             'is_holy_day_of_obligation' => false,
-            'is_universal' => true,
-            'is_moveable' => false,
             'liturgical_color' => null,
             'team_id' => null,
         ];
@@ -48,59 +46,6 @@ class HolidayFactory extends Factory
             'fixed_day' => $day ?? $this->faker->numberBetween(1, 28),
             'easter_offset_days' => null,
             'computation_rule' => null,
-            'is_moveable' => false,
-        ]);
-    }
-
-    /**
-     * Create an Easter-relative holiday.
-     */
-    public function easterRelative(?int $offsetDays = null): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'type' => HolidayType::EasterRelative,
-            'fixed_month' => null,
-            'fixed_day' => null,
-            'easter_offset_days' => $offsetDays ?? $this->faker->numberBetween(-46, 60),
-            'computation_rule' => null,
-            'is_moveable' => true,
-        ]);
-    }
-
-    /**
-     * Create a computed holiday with a rule.
-     *
-     * @param  array<string, mixed>|null  $rule
-     */
-    public function computed(?array $rule = null): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'type' => HolidayType::Computed,
-            'fixed_month' => null,
-            'fixed_day' => null,
-            'easter_offset_days' => null,
-            'computation_rule' => $rule ?? ['nth' => 1, 'day' => 'sunday', 'month' => 1],
-            'is_moveable' => true,
-        ]);
-    }
-
-    /**
-     * Mark as a holy day of obligation.
-     */
-    public function holyDayOfObligation(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'is_holy_day_of_obligation' => true,
-        ]);
-    }
-
-    /**
-     * Mark as team-specific (not universal).
-     */
-    public function teamSpecific(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'is_universal' => false,
         ]);
     }
 
@@ -111,17 +56,6 @@ class HolidayFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'team_id' => $teamId,
-            'is_universal' => false,
-        ]);
-    }
-
-    /**
-     * Set liturgical color.
-     */
-    public function withColor(string $color): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'liturgical_color' => $color,
         ]);
     }
 
@@ -137,7 +71,6 @@ class HolidayFactory extends Factory
             'fixed_month' => 12,
             'fixed_day' => 25,
             'is_holy_day_of_obligation' => true,
-            'is_moveable' => false,
             'liturgical_color' => 'white',
         ]);
     }
@@ -155,44 +88,7 @@ class HolidayFactory extends Factory
             'fixed_day' => null,
             'easter_offset_days' => 0,
             'is_holy_day_of_obligation' => true,
-            'is_moveable' => true,
             'liturgical_color' => 'white',
-        ]);
-    }
-
-    /**
-     * Create Ash Wednesday holiday.
-     */
-    public function ashWednesday(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'name' => 'Ash Wednesday',
-            'slug' => 'ash-wednesday',
-            'type' => HolidayType::EasterRelative,
-            'fixed_month' => null,
-            'fixed_day' => null,
-            'easter_offset_days' => -46,
-            'is_holy_day_of_obligation' => false,
-            'is_moveable' => true,
-            'liturgical_color' => 'purple',
-        ]);
-    }
-
-    /**
-     * Create Pentecost holiday.
-     */
-    public function pentecost(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'name' => 'Pentecost Sunday',
-            'slug' => 'pentecost-sunday',
-            'type' => HolidayType::EasterRelative,
-            'fixed_month' => null,
-            'fixed_day' => null,
-            'easter_offset_days' => 49,
-            'is_holy_day_of_obligation' => false,
-            'is_moveable' => true,
-            'liturgical_color' => 'red',
         ]);
     }
 
@@ -209,47 +105,8 @@ class HolidayFactory extends Factory
             'fixed_day' => null,
             'easter_offset_days' => -2,
             'is_holy_day_of_obligation' => false,
-            'is_moveable' => true,
             'suppresses_regular_schedule' => true,
             'liturgical_color' => 'red',
-        ]);
-    }
-
-    /**
-     * Create Holy Thursday holiday.
-     */
-    public function holyThursday(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'name' => 'Holy Thursday',
-            'slug' => 'holy-thursday',
-            'type' => HolidayType::EasterRelative,
-            'fixed_month' => null,
-            'fixed_day' => null,
-            'easter_offset_days' => -3,
-            'is_holy_day_of_obligation' => false,
-            'is_moveable' => true,
-            'suppresses_regular_schedule' => true,
-            'liturgical_color' => 'white',
-        ]);
-    }
-
-    /**
-     * Create Holy Saturday holiday.
-     */
-    public function holySaturday(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'name' => 'Holy Saturday',
-            'slug' => 'holy-saturday',
-            'type' => HolidayType::EasterRelative,
-            'fixed_month' => null,
-            'fixed_day' => null,
-            'easter_offset_days' => -1,
-            'is_holy_day_of_obligation' => false,
-            'is_moveable' => true,
-            'suppresses_regular_schedule' => true,
-            'liturgical_color' => 'white',
         ]);
     }
 

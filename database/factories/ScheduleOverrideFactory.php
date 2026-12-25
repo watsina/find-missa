@@ -31,7 +31,6 @@ class ScheduleOverrideFactory extends Factory
             'team_id' => Team::factory(),
             'activity_type' => null,
             'target_times' => null,
-            'target_day_patterns' => null,
             'start_date' => now()->toDateString(),
             'end_date' => now()->addWeek()->toDateString(),
             'action' => ScheduleAction::Exclude->value,
@@ -61,62 +60,6 @@ class ScheduleOverrideFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'scope_type' => ScheduleScope::Diocese->value,
             'scope_id' => $dioceseId,
-        ]);
-    }
-
-    /**
-     * Set the date range.
-     */
-    public function forDateRange(string $startDate, string $endDate): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-        ]);
-    }
-
-    /**
-     * Target specific times.
-     *
-     * @param  array<string>  $times
-     */
-    public function targetingTimes(array $times): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'target_times' => $times,
-        ]);
-    }
-
-    /**
-     * Target specific day patterns.
-     *
-     * @param  array<string>  $patterns
-     */
-    public function targetingDayPatterns(array $patterns): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'target_day_patterns' => $patterns,
-        ]);
-    }
-
-    /**
-     * Target a specific activity type.
-     */
-    public function forActivityType(string $type): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'activity_type' => $type,
-        ]);
-    }
-
-    /**
-     * Set the action to exclude.
-     */
-    public function exclude(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'action' => ScheduleAction::Exclude->value,
-            'replacement_times' => null,
         ]);
     }
 

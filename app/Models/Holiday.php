@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Builder;
 use App\Models\Concerns\ClearsDaySchedules;
 use App\Models\Concerns\RecordsUserActions;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -67,8 +66,6 @@ class Holiday extends Model
         'easter_offset_days' => 'integer',
         'computation_rule' => 'array',
         'is_holy_day_of_obligation' => 'boolean',
-        'is_universal' => 'boolean',
-        'is_moveable' => 'boolean',
         'is_observed' => 'boolean',
         'closes_adoration_chapels' => 'boolean',
         'suppresses_regular_schedule' => 'boolean',
@@ -177,46 +174,5 @@ class Holiday extends Model
             ->withoutGlobalScopes()
             ->when(! $this->isShared(), fn (Builder $query) => $query->where('team_id', $this->team_id))
             ->exists());
-    }
-
-    // Everything below is used by the old schedule classes only.
-
-    /**
-     * Get computed instances of this holiday.
-     */
-    public function instances(): HasMany
-    {
-        return $this->hasMany(HolidayInstance::class);
-    }
-
-    /**
-     * Scope to get holidays available for a team (universal + team-specific).
-     */
-    public function scopeAvailableForTeam(Builder $query, ?int $teamId): void
-    {
-        $query->where(function (Builder $q) use ($teamId) {
-            $q->whereNull('team_id');
-            if ($teamId) {
-                $q->orWhere('team_id', $teamId);
-            }
-        });
-    }
-
-    /**
-     * Scope to get holidays that suppress regular schedules.
-     */
-    public function scopeSuppressesRegularSchedule(Builder $query): void
-    {
-        $query->where('suppresses_regular_schedule', true);
-    }
-
-    /**
-     * Get the instance for a specific year.
-     */
-    public function getInstanceForYear(int $year): ?HolidayInstance
-    {
-        return $this->instances()
-            ->where('year', $year)
-            ->first();
     }
 }

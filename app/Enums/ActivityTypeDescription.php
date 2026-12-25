@@ -39,15 +39,4 @@ enum ActivityTypeDescription: string
             default => ActivityType::Mass,
         };
     }
-
-    /**
-     * @return array<int, string>
-     */
-    public static function getValidDescriptionsForType(string $type): array
-    {
-        return array_values(array_map(
-            fn (self $description) => $description->value,
-            array_filter(self::cases(), fn (self $description) => $description->type()->value === $type)
-        ));
-    }
 }

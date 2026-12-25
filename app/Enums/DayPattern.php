@@ -141,16 +141,4 @@ enum DayPattern: string
             ? "{$days[0]} to ".end($days)
             : Arr::join($days, ', ', ' and ');
     }
-
-    /**
-     * Used by the old schedule classes only.
-     */
-    public function label(): string
-    {
-        return match ($this) {
-            self::Weekdays => 'Weekdays (Mon-Fri)',
-            self::Specific => 'Specific Days',
-            default => $this->name,
-        };
-    }
 }

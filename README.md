@@ -38,7 +38,7 @@ local-deploy init -e production                 # once per server
 local-deploy deploy -e production --setup-ssl   # later: without --setup-ssl
 ```
 
-*   **What runs:** the web app, a queue worker, the scheduler, the Nightwatch agent and Redis. See `docker-compose.deploy.yml`.
+*   **What runs:** the web app, the scheduler, the Nightwatch agent and Redis. See `docker-compose.deploy.yml`.
 *   **Where the data is:** on the server, in `/opt/deployments/<site>/data/storage`. That folder holds the SQLite database and the uploads, and outlives releases.
 *   **A first deploy** starts with an empty database. Add the Church's common feasts with `docker exec <site>-app-blue-1 php artisan db:seed --class=HolidaySeeder --force`.
 *   **Health check:** `/up` fails when the database or Redis doesn't answer.

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Starts a container. With a command, such as `php artisan queue:work`, it runs that
-# command. Without one, it starts the web server.
+# Starts a container. With a command, such as `php artisan schedule:work`, it runs
+# that command. Without one, it starts the web server.
 # Migrations don't run here: local-deploy runs them once per release.
 set -eu
 

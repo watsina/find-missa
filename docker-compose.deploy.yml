@@ -18,13 +18,6 @@ services:
     <<: *app
     build: .
 
-  queue:
-    <<: *app
-    image: ${APP_IMAGE}
-    command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
-    # Gives a running job time to finish.
-    stop_grace_period: 65s
-
   scheduler:
     <<: *app
     image: ${APP_IMAGE}
