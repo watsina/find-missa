@@ -14,7 +14,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(AclSeeder::class);
         $this->call(HolidaySeeder::class);
 
         if (App::environment('local')) {

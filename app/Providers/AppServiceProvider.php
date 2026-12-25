@@ -8,14 +8,18 @@ use App\Models\Permission;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 class AppServiceProvider extends ServiceProvider
@@ -56,6 +60,12 @@ class AppServiceProvider extends ServiceProvider
                 ]
             );
         }
+
+        // The health check at /up fails when the database or the cache doesn't answer.
+        Event::listen(DiagnosingHealth::class, function (): void {
+            DB::select('select 1');
+            Cache::get('health');
+        });
 
         Gate::before(function (User $user, string $ability) {
             if ($user->is_admin) {

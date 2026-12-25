@@ -28,15 +28,31 @@ Find Missa is a high-performance, full-stack web application designed to central
 *   **Testing:** PestPHP with Paratest (Parallel execution)
 *   **Monitoring:** PostHog Analytics & PHP Artisan Pail (Log monitoring)
 
-## 🏗 Infrastructure & Deployment
+## 🏗 Deployment
 
-The project includes a custom-engineered **Blue-Green Deployment** system for zero-downtime updates, managed via a suite of robust shell scripts and Docker orchestration.
+The app is deployed with [`local-deploy`](https://github.com/geneowak/local-deploy). It builds the Docker image on your machine, sends it to your server over SSH, runs the migrations, and switches visitors over once the new version is healthy.
 
-*   **Zero-Downtime Updates:** Automated Blue-Green switching logic using Nginx upstream reloads to ensure continuous availability during deployments.
-*   **Containerized Architecture:** Multi-stage Docker builds optimized for size and performance, running a supervised process stack (PHP-FPM, Nginx, Queue Workers, and Scheduler).
-*   **Automated Provisioning:** Custom server-initialization scripts that handle automated installation of Docker, Redis, Nginx, and Certbot/SSL on fresh Ubuntu instances.
-*   **Robust DevOps Workflow:** Integrated health checks, automated database migrations, and instant rollback capabilities to maintain platform stability.
-*   **Persistent Storage:** Optimized SQLite with WAL (Write-Ahead Logging) mode for reliability and zero-downtime slot switching; architected with Eloquent to support seamless migration to MySQL or PostgreSQL.
+```bash
+cp .env.deploy.example .env.deploy.production   # then fill it in
+local-deploy init -e production                 # once per server
+local-deploy deploy -e production --setup-ssl   # later: without --setup-ssl
+```
+
+*   **What runs:** the web app, a queue worker, the scheduler, the Nightwatch agent and Redis. See `docker-compose.deploy.yml`.
+*   **Where the data is:** on the server, in `/opt/deployments/<site>/data/storage`. That folder holds the SQLite database and the uploads, and outlives releases.
+*   **A first deploy** starts with an empty database. Add the Church's common feasts with `docker exec <site>-app-blue-1 php artisan db:seed --class=HolidaySeeder --force`.
+*   **Health check:** `/up` fails when the database or Redis doesn't answer.
+*   **Migrations** run while the previous version still serves visitors, so they must work with both. Drop old columns and tables one release later.
+
+### Backups
+
+Every night at 01:30, production uploads the database and the uploaded files to an S3 bucket. You get an email when a backup fails or is missing.
+
+To restore one, unzip it and make a database from the export:
+
+```bash
+sqlite3 database.sqlite < db-dumps/*.sql
+```
 
 ## 💡 Motivation
 

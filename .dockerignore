@@ -1,53 +1,35 @@
-# Dependencies (installed fresh in Docker build)
-/node_modules
-/vendor
+# Files that must not end up in the image. Env files hold secrets, and local-deploy
+# refuses to build when they aren't listed here.
+.env
+.env.*
+.git
+.github
+.husky
+.agents
+.ai
+.claude
+.opencode
+**/.DS_Store
+*.md
 
-# Build artifacts (generated during Docker build)
+# Made again inside the image
+/bootstrap/cache/*.php
+/node_modules
 /public/build
 /public/hot
 /public/storage
+/vendor
 
-# Cache files (regenerated in container at startup)
-/bootstrap/cache/*.php
-
-# Environment files (passed via Docker env vars)
-.env
-.env.*
-!.env.example
-
-# IDE and editor files
-/.idea
-/.vscode
-/.fleet
-.DS_Store
-
-# Testing
-/.phpunit.cache
-/.phpunit.result.cache
-*.testing
-
-# Development files
+# Local data
+/database/*.sqlite*
+/database/exports
+/storage/app/*
+/storage/debugbar
+/storage/exports
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/testing
+/storage/framework/views/*
 /storage/logs/*
 /storage/pail
-/storage/exports
-/database/exports
-/database/*.sqlite
-/database/*.sqlite-*
-
-# Deployment config (contains secrets)
-.env.deploy
-.env.deploy.*
-deploy/*.tar.gz
-/tmp/*.tar.gz
-
-# Git
-.git
-.gitignore
-.gitattributes
-
-# Documentation (not needed in production image)
-README.md
-AGENTS.md
-CLAUDE.md
-deploy/README.md
-deploy/DECISIONS.md
+/tests

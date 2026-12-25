@@ -1,0 +1,48 @@
+# What runs on the server. Deploy with local-deploy: https://github.com/geneowak/local-deploy
+# It reads the app's settings from .env.deploy.<env>.
+
+x-app: &app
+  volumes:
+    # Uploads, logs and the SQLite database. This folder outlives releases.
+    - ./data/storage:/var/www/html/storage
+  environment:
+    DB_CONNECTION: sqlite
+    DB_DATABASE: /var/www/html/storage/database/database.sqlite
+    REDIS_HOST: redis
+    NIGHTWATCH_INGEST_URI: nightwatch:2407
+  depends_on:
+    - redis
+
+services:
+  app:
+    <<: *app
+    build: .
+
+  queue:
+    <<: *app
+    image: ${APP_IMAGE}
+    command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
+    # Gives a running job time to finish.
+    stop_grace_period: 65s
+
+  scheduler:
+    <<: *app
+    image: ${APP_IMAGE}
+    command: ["php", "artisan", "schedule:work"]
+    stop_grace_period: 65s
+
+  # Sends monitoring data to https://nightwatch.laravel.com. Needs NIGHTWATCH_TOKEN,
+  # so remove this service if you don't use Nightwatch.
+  nightwatch:
+    <<: *app
+    image: ${APP_IMAGE}
+    command: ["php", "artisan", "nightwatch:agent", "--listen-on=0.0.0.0:2407"]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:

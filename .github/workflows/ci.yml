@@ -59,9 +59,17 @@ jobs:
       - name: Build
         run: npm run build
 
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the production image
+        run: docker build .
+
   dependabot:
     name: Approve and merge Dependabot updates
-    needs: [backend, frontend]
+    needs: [backend, frontend, image]
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-24.04
     permissions:

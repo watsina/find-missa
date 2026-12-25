@@ -2,7 +2,6 @@
 
 use Illuminate\Http\Request;
 use App\Providers\AppServiceProvider;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Application;
 use App\Http\Middleware\JsonMiddleware;
 use App\Http\Middleware\SetCurrentTeam;
@@ -14,16 +13,11 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        using: function () {
-            Route::middleware('api')
-                ->prefix('api/v1/')
-                ->group(base_path('routes/api.php'));
-
-            Route::middleware('web')
-                ->group(base_path('routes/web.php'));
-        }
+        apiPrefix: 'api/v1',
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware
@@ -45,9 +39,14 @@ return Application::configure(basePath: dirname(__DIR__))
             ]);
     })
     ->withSchedule(function (Schedule $schedule) {
-        $schedule->command('backup:clean')->daily()->at('01:00');
-        $schedule->command('backup:run')->daily()->at('01:30');
-        $schedule->command('backup:monitor')->daily()->at('03:00');
+        $heartbeatUrl = config('backup.backup.heartbeat_url');
+
+        $schedule->command('schedule-periods:generate')->monthly();
+
+        $schedule->command('backup:clean')->dailyAt('01:00')->environments('production');
+        $schedule->command('backup:run')->dailyAt('01:30')->environments('production')
+            ->pingOnSuccessIf((bool) $heartbeatUrl, $heartbeatUrl ?? '');
+        $schedule->command('backup:monitor')->dailyAt('03:00')->environments('production');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->dontFlash(['current_password', 'password', 'password_confirmation']);

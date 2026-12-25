@@ -7,9 +7,6 @@ use App\Models\SchedulePeriod;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\put;
-
-use Database\Seeders\AclSeeder;
-
 use function Pest\Laravel\post;
 use function Pest\Laravel\delete;
 use function Pest\Laravel\assertModelExists;
@@ -18,10 +15,6 @@ use function Pest\Laravel\assertModelMissing;
 use App\Http\Requests\StoreSchedulePeriodRequest;
 use App\Http\Controllers\SchedulePeriodController;
 use App\Http\Requests\UpdateSchedulePeriodRequest;
-
-beforeEach(function () {
-    $this->seed(AclSeeder::class);
-});
 
 // =============================================================================
 // INDEX TESTS

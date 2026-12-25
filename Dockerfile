@@ -1,132 +1,69 @@
-# Build Stage - Use Node.js for frontend build (Debian-slim for npm compatibility)
-FROM node:22-bookworm-slim AS frontend-builder
+# syntax=docker/dockerfile:1
 
-WORKDIR /build
+# The production image: nginx and PHP-FPM, listening on port 8080.
+# The queue, scheduler and Nightwatch containers run the same image with another
+# command. See docker-compose.deploy.yml.
 
-# Copy frontend dependencies and install
-COPY package.json package-lock.json ./
-RUN npm ci --prefer-offline --no-audit
+# --- Frontend -----------------------------------------------------------------
+FROM node:24-alpine AS assets
+WORKDIR /app
 
-# Copy only necessary files for Vite build
-COPY vite.config.js ./
-COPY ui ./ui
-COPY resources ./resources
-COPY public ./public
-
-# Vite statically replaces import.meta.env.VITE_* at build time.
-# These must be passed via --build-arg during docker build.
+# Vite puts these values into the public JavaScript files, so they can't be secrets.
+# Every VITE_* key in .env.deploy.<env> needs a line here.
 ARG VITE_APP_NAME
 ARG VITE_POSTHOG_ENABLED
 ARG VITE_POSTHOG_KEY
 ARG VITE_POSTHOG_HOST
 
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --ignore-scripts
+
+COPY vite.config.js jsconfig.json ./
+COPY public ./public
+COPY resources ./resources
+COPY ui ./ui
 RUN npm run build
 
-# PHP Dependencies Stage
-FROM composer:2 AS php-dependencies
-
-WORKDIR /app
-
-COPY composer.json composer.lock ./
-RUN composer install \
-    --no-dev \
-    --no-interaction \
-    --prefer-dist \
-    --no-scripts \
-    --no-autoloader \
-    --ignore-platform-reqs
-
-COPY . .
-RUN rm -f bootstrap/cache/*.php && \
-    composer dump-autoload --optimize --no-dev --no-scripts --ignore-platform-reqs
-
-# Final Production Stage - Minimal runtime
-FROM php:8.4-cli-alpine
-
-LABEL maintainer="Eugene Owak"
-
-ARG WWWGROUP=1000
-
+# --- PHP with the extensions the app needs ------------------------------------
+FROM php:8.4-fpm-alpine AS php
 WORKDIR /var/www/html
 
-ENV TZ=UTC
-ENV SUPERVISOR_PHP_COMMAND="/usr/local/bin/php -d variables_order=EGPCS /var/www/html/artisan serve --host=0.0.0.0 --port=80"
-ENV SUPERVISOR_PHP_USER="findMissa"
+COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
+RUN install-php-extensions gd intl opcache pcntl pdo_sqlite redis zip
 
-# Install system dependencies
-RUN apk add --no-cache \
-    supervisor \
-    dcron \
-    bash \
-    libcap \
-    shadow \
-    gosu \
-    sqlite \
-    sqlite-libs \
-    libpng \
-    libjpeg-turbo \
-    libzip \
-    icu-libs \
-    oniguruma \
-    curl
+# --- PHP packages -------------------------------------------------------------
+FROM php AS vendor
 
-# Install PHP extensions
-RUN apk add --no-cache --virtual .build-deps \
-    $PHPIZE_DEPS \
-    sqlite-dev \
-    libpng-dev \
-    libjpeg-turbo-dev \
-    libzip-dev \
-    icu-dev \
-    oniguruma-dev \
-    && docker-php-ext-configure gd --with-jpeg \
-    && docker-php-ext-install -j$(nproc) \
-        pdo_sqlite \
-        gd \
-        zip \
-        bcmath \
-        intl \
-        mbstring \
-        pcntl \
-    && pecl install redis \
-    && docker-php-ext-enable redis opcache \
-    && apk del .build-deps \
-    && rm -rf /tmp/* /var/cache/apk/*
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader --prefer-dist
 
-# Allow PHP to bind to port 80
-RUN setcap "cap_net_bind_service=+ep" /usr/local/bin/php
+COPY . .
+RUN composer dump-autoload --no-dev --no-scripts --optimize
 
-# Create application user and group
-RUN addgroup -g $WWWGROUP findMissa \
-    && adduser -D -u 1337 -G findMissa -s /bin/bash findMissa
+# --- The app ------------------------------------------------------------------
+FROM php
 
-# Copy application from build stages
-COPY --from=php-dependencies --chown=findMissa:findMissa /app /var/www/html
-COPY --from=frontend-builder --chown=findMissa:findMissa /build/public/ /var/www/html/public/
+# sqlite is the command-line tool that backups use to export the database.
+RUN apk add --no-cache nginx sqlite supervisor
 
-# Create necessary directories and set permissions
-RUN mkdir -p \
-    storage/framework/{sessions,views,cache} \
-    storage/logs \
-    bootstrap/cache \
-    /var/log/supervisor \
-    && chown -R findMissa:findMissa storage bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache
+# local-deploy gives the server's data folders to this user.
+RUN addgroup -g 1000 -S app \
+    && adduser -u 1337 -S app -G app \
+    && mkdir -p /run/nginx \
+    && chown -R app:app /run/nginx /var/lib/nginx /var/log/nginx /var/www/html
 
-# Configure Supervisor for PHP, Queue, and Cron
-COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/php.ini /usr/local/etc/php/conf.d/99-app.ini
+COPY docker/www.conf /usr/local/etc/php-fpm.d/zz-app.conf
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+COPY docker/supervisord.conf /etc/supervisord.conf
+COPY --chmod=0755 docker/start-container /usr/local/bin/
 
-# Configure cron for Laravel scheduler
-RUN echo "* * * * * cd /var/www/html && /usr/local/bin/php artisan schedule:run >> /dev/null 2>&1" > /etc/crontabs/findMissa \
-    && chown findMissa:findMissa /etc/crontabs/findMissa
+USER app
 
-# Copy and configure startup script
-COPY docker/start-container /usr/local/bin/start-container
-RUN chmod +x /usr/local/bin/start-container
+COPY --from=vendor --chown=app:app /var/www/html ./
+COPY --from=assets --chown=app:app /app/public/build ./public/build
+RUN php artisan package:discover && php artisan storage:link
 
-# Configure PHP for production
-COPY docker/php.ini /usr/local/etc/php/conf.d/99-findMissa.ini
-
-EXPOSE 80/tcp
-
+EXPOSE 8080
 ENTRYPOINT ["start-container"]

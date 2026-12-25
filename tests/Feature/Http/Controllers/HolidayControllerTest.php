@@ -10,7 +10,6 @@ use function Pest\Laravel\get;
 use function Pest\Laravel\put;
 
 use App\Models\HolidayInstance;
-use Database\Seeders\AclSeeder;
 
 use function Pest\Laravel\post;
 use function Pest\Laravel\delete;
@@ -22,10 +21,6 @@ use function Pest\Laravel\assertModelMissing;
 
 use App\Http\Requests\Holiday\StoreHolidayRequest;
 use App\Http\Requests\Holiday\UpdateHolidayRequest;
-
-beforeEach(function () {
-    $this->seed(AclSeeder::class);
-});
 
 // =============================================================================
 // INDEX TESTS
