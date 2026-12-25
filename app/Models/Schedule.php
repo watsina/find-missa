@@ -67,6 +67,18 @@ class Schedule extends BaseModel
     }
 
     /**
+     * Whether it will never happen again.
+     */
+    public function hasPassed(CarbonImmutable $today, CountryCalendar $calendar): bool
+    {
+        $lastDay = $this->date
+            ?? ($this->year ? $calendar->dateOf($this->holiday_slug, $this->year) : null)
+            ?? $this->effective_until;
+
+        return $lastDay !== null && $lastDay->lt($today);
+    }
+
+    /**
      * Describe when it happens, such as "Friday in Lent".
      */
     public function describeDays(CountryCalendar $calendar): string

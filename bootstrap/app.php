@@ -5,6 +5,7 @@ use App\Providers\AppServiceProvider;
 use Illuminate\Foundation\Application;
 use App\Http\Middleware\JsonMiddleware;
 use App\Http\Middleware\SetCurrentTeam;
+use App\Http\Middleware\AllowOnlyOurPages;
 use App\Http\Middleware\IsAdminMiddleware;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -36,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 'json' => JsonMiddleware::class,
                 'admin' => IsAdminMiddleware::class,
                 'team' => SetCurrentTeam::class,
+                'our-pages' => AllowOnlyOurPages::class,
             ]);
     })
     ->withSchedule(function (Schedule $schedule) {

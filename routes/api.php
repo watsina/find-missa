@@ -6,9 +6,11 @@ use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
 
-Route::get('/search-v2', AppUsers\SearchActivitiesV2Controller::class)->name('search.v2');
-Route::get('/church-details/{church}', AppUsers\GetChurchDetailsController::class)->name('church-details');
-Route::get('/holiday-info', AppUsers\HolidayInfoController::class)->name('holiday-info');
+// Only our own pages may use these. They have their own limits instead of the usual one.
+Route::middleware(['our-pages', 'throttle:public'])->withoutMiddleware('throttle:api')->group(function () {
+    Route::get('search', AppUsers\SearchActivitiesController::class)->name('search');
+    Route::get('church-details/{church}', AppUsers\ShowChurchController::class)->name('church-details');
+});
 
 Route::middleware('auth')->group(function () {
     // These work without a team, so people can always get to one.

@@ -83,14 +83,25 @@ enum DayPattern: string
             self::Weekdays => 'Weekdays',
             self::Saturday => 'Saturday',
             self::Sunday => 'Sunday',
-            self::Specific => $this->describeDays($schedule->days_of_week ?? []),
-            self::MonthlyNth => self::WEEKS[$schedule->week_of_month].' '.$this->describeDays($schedule->days_of_week ?? []).' of the month',
+            self::Specific => self::joinDays($schedule->days_of_week ?? []),
+            self::MonthlyNth => self::WEEKS[$schedule->week_of_month].' '.self::joinDays($schedule->days_of_week ?? []).' of the month',
             self::PublicHoliday => $schedule->days_of_week
-                ? "Public holidays ({$this->describeDays($schedule->days_of_week)})"
+                ? 'Public holidays ('.self::joinDays($schedule->days_of_week).')'
                 : 'Public holidays',
             self::Feast => $calendar->nameOf($schedule->holiday_slug).($schedule->year ? " {$schedule->year}" : ''),
             self::Date => $schedule->date->format('l j F Y'),
         };
+    }
+
+    /**
+     * The order in which a timetable lists them, from the start of the week.
+     */
+    public function order(): int
+    {
+        return array_search($this, [
+            self::Daily, self::Weekdays, self::Specific, self::Saturday, self::Sunday,
+            self::MonthlyNth, self::PublicHoliday, self::Feast, self::Date,
+        ]);
     }
 
     private function isInWeek(CarbonImmutable $date, int $week): bool
@@ -105,7 +116,7 @@ enum DayPattern: string
      *
      * @param  array<int, string>  $days
      */
-    private function describeDays(array $days): string
+    public static function joinDays(array $days): string
     {
         $days = self::sortDays($days);
         $firstDay = array_search($days[0] ?? null, self::DAYS);

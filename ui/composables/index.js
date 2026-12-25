@@ -1,4 +1,4 @@
 export { useActivityLogs } from './useActivityLogs';
-export { default as useActivitySchedule } from './useActivitySchedule';
+export { useActivitySearch } from './useActivitySearch';
 export { useRecordForm } from './useRecordForm';
 export { useRecordModal } from './useRecordModal';

@@ -71,6 +71,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Public API
+    |--------------------------------------------------------------------------
+    |
+    | The public API only answers our own pages. Turn this off to log requests
+    | from elsewhere without refusing them, for example on staging.
+    |
+    */
+
+    'block_other_sites' => env('BLOCK_OTHER_SITES', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

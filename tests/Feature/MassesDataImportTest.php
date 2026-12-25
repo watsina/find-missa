@@ -13,7 +13,6 @@ use App\Imports\MassesDataImport;
 use Illuminate\Http\UploadedFile;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\ParishChurchDataImport;
-use App\Http\Resources\ChurchDetailsResource;
 
 beforeEach(function () {
     $this->team = Team::factory()->create();
@@ -106,14 +105,6 @@ describe('MassesDataImport', function () {
             ->first();
         expect($dailySchedule)->not->toBeNull();
         expect($dailySchedule->type)->toBe('adoration');
-
-        // Verify Church Details Resource formats regular schedule
-        $mainChurch->load('activitySchedules');
-        $resource = (new ChurchDetailsResource($mainChurch))->toArray(request());
-        expect($resource['regular_schedule']['mass']['sunday'])->not->toBeEmpty();
-        expect($resource['regular_schedule']['mass']['saturday'])->not->toBeEmpty();
-        expect($resource['regular_schedule']['mass']['weekdays'])->not->toBeEmpty();
-        expect($resource['regular_schedule']['adoration']['daily'])->not->toBeEmpty();
     });
 
     it('is idempotent when re-importing the same rows', function () {

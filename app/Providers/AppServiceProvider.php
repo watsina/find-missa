@@ -84,6 +84,13 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        // People on one mobile network often share an IP address, so each visitor
+        // has a limit of their own and the one for the address is much higher.
+        RateLimiter::for('public', fn (Request $request) => [
+            Limit::perMinute(30)->by('visitor:'.($request->hasSession() ? $request->session()->getId() : $request->ip())),
+            Limit::perMinute(300)->by('address:'.$request->ip()),
+        ]);
+
         Password::defaults(function () {
             $rule = Password::min(8);
 

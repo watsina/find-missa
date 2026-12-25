@@ -38,6 +38,17 @@ class Team extends Model
     }
 
     /**
+     * Get the team that visitors see: the one they chose, or else the first one.
+     */
+    public static function forCountry(?string $country): self
+    {
+        return self::query()
+            ->when($country, fn ($query) => $query->where('country', $country))
+            ->oldest('id')
+            ->firstOrFail();
+    }
+
+    /**
      * @return BelongsToMany<User, $this, TeamMember>
      */
     public function members(): BelongsToMany

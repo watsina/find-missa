@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\DayPattern;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
 use App\Enums\ScheduleScope;
 use App\Enums\ScheduleAction;
 use Illuminate\Support\Carbon;
@@ -224,5 +226,33 @@ class ScheduleOverride extends BaseModel
             : null;
 
         return $schedule->fill(['start_time' => $newStart, 'end_time' => $end]);
+    }
+
+    /**
+     * Describe what changes, such as "No Mass at 07:00 and 09:00".
+     */
+    public function describeChange(): string
+    {
+        $activity = $this->activity_type ? ucfirst($this->activity_type) : 'regular activities';
+
+        if (! $this->cancels()) {
+            return collect($this->replacement_times)
+                ->map(fn (array $time) => ucfirst($activity)." moves from {$time['original']} to {$time['replacement']}")
+                ->join(', ', ' and ');
+        }
+
+        return "No {$activity}".($this->target_times ? ' at '.Arr::join($this->target_times, ', ', ' and ') : '');
+    }
+
+    /**
+     * Describe when it applies, such as "1 January 2027 to 14 January 2027".
+     */
+    public function describeDays(CountryCalendar $calendar): string
+    {
+        $days = $this->holiday_slugs
+            ? collect($this->holiday_slugs)->map($calendar->nameOf(...))->join(', ', ' and ')
+            : collect([$this->start_date?->format('j F Y'), $this->end_date?->format('j F Y')])->unique()->join(' to ');
+
+        return $days.($this->days_of_week ? ' ('.DayPattern::joinDays($this->days_of_week).')' : '');
     }
 }
