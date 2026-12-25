@@ -31,17 +31,14 @@ Route::middleware('auth', 'team')->group(function () {
     Route::apiResource('team-members', Controllers\TeamMemberController::class)->only('update', 'destroy');
     Route::apiResource('team-invitations', Controllers\TeamInvitationController::class)->only('store', 'destroy');
 
-    Route::get('import-templates/{type}', Controllers\DownloadImportTemplateController::class)->name('import-templates.download');
-    Route::post('import-data', Controllers\ImportDataController::class)->name('import-data');
-    Route::post('import-churches/{diocese}', Controllers\ImportDioceseChurchesController::class)->name('import-churches');
-    Route::post('import-activities/{diocese}', Controllers\ImportActivitiesController::class)->name('import-activities');
-    Route::post('export-data', Controllers\ExportDataController::class)->name('export-data');
+    Route::get('import-templates/{type}', [Controllers\ImportController::class, 'show'])->name('import-templates.show');
+    Route::post('imports/{type}', [Controllers\ImportController::class, 'store'])->name('imports.store');
+    Route::get('churches-export', Controllers\ExportChurchesController::class)->name('churches-export');
 
     // An import replaces a whole country's data, so only super admins may run one.
     Route::middleware('admin')->group(function () {
-        Route::get('full-export', Controllers\FullDataExportController::class)->name('full-export');
-        Route::post('full-import', Controllers\FullDataImportController::class)->name('full-import');
-        Route::get('import-status/{importId}', Controllers\ImportStatusController::class)->name('import-status');
+        Route::get('country-data', [Controllers\CountryDataController::class, 'show'])->name('country-data.show');
+        Route::post('country-data', [Controllers\CountryDataController::class, 'update'])->name('country-data.update');
     });
 
     // Sync Code Name Routes

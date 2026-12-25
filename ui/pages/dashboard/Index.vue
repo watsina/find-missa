@@ -1,10 +1,9 @@
 <script setup>
   import AppLayout from '@/layouts/AppLayout.vue';
   import NavLink from '@/components/NavLink.vue';
+  import ImportModal from '@/components/ImportModal.vue';
   import PrimaryButton from '@/components/PrimaryButton.vue';
   import ActionLogs from './ActionLogs.vue';
-  import ExportDataModal from './ExportDataModal.vue';
-  import ImportDataModal from './ImportDataModal.vue';
   import { ref, onMounted, computed } from 'vue';
   import { http } from '@/plugins';
   import useAuthStore from '@/stores/useAuthStore';
@@ -16,12 +15,11 @@
   const canViewLogs = computed(() => store.hasPermission('action-logs.read'));
 
   const isFetching = ref(false);
-  const showExportModal = ref(false);
-  const showUploadModal = ref(false);
+  const isImporting = ref(false);
 
   const stats = ref({});
 
-  onMounted(() => {
+  function load() {
     isFetching.value = true;
     http
       .get('/api/v1/dashboard')
@@ -29,7 +27,9 @@
         stats.value = data?.stats;
       })
       .finally(() => (isFetching.value = false));
-  });
+  }
+
+  onMounted(load);
 
   const CARDS = [
     { stat: 'dioceses', title: 'Dioceses', routeName: 'dioceses.index' },
@@ -50,19 +50,16 @@
       </h2>
     </template>
 
-    <export-data-modal v-if="canExport" v-model:show-modal="showExportModal" />
-    <import-data-modal v-if="canImport" v-model:show-modal="showUploadModal" />
+    <ImportModal v-if="isImporting" @close="isImporting = false" @imported="load" />
 
     <v-container>
       <v-row class="py-12">
         <v-col class="tw:flex tw:justify-between tw:items-center" cols="12">
           <div class="p-6 text-gray-900 dark:text-gray-100">Welcome to your dashboard</div>
           <div class="tw:flex tw:gap-2">
-            <PrimaryButton v-if="canImport" class="tw:mr-2" @click="showUploadModal = true">
-              Upload Data
-            </PrimaryButton>
-            <PrimaryButton v-if="canExport" @click="showExportModal = true">
-              Export Data
+            <PrimaryButton v-if="canImport" @click="isImporting = true">Import</PrimaryButton>
+            <PrimaryButton v-if="canExport" download href="/api/v1/churches-export">
+              Export to Excel
             </PrimaryButton>
           </div>
         </v-col>

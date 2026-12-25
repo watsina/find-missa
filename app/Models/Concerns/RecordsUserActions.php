@@ -24,7 +24,7 @@ trait RecordsUserActions
      * @param  array<string, mixed>  $before
      * @param  array<string, mixed>  $after
      */
-    private function recordAction(string $name, array $before = [], array $after = []): void
+    public function recordAction(string $name, array $before = [], array $after = []): void
     {
         // Hidden attributes are secrets, such as password hashes.
         $ignored = [...$this->getHidden(), 'created_at', 'updated_at'];

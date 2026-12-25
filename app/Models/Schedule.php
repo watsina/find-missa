@@ -107,6 +107,22 @@ class Schedule extends BaseModel
     }
 
     /**
+     * Whether another schedule of the same church would be a duplicate.
+     */
+    public function isSameAs(self $other): bool
+    {
+        $identity = fn (self $schedule) => [
+            ...$schedule->only(
+                'activity_type_description', 'start_time', 'language', 'day_pattern', 'week_of_month',
+                'date', 'holiday_slug', 'year', 'season', 'effective_from', 'effective_until',
+            ),
+            'days_of_week' => DayPattern::sortDays($schedule->days_of_week ?? []),
+        ];
+
+        return $identity($this) == $identity($other);
+    }
+
+    /**
      * Describe when it happens, such as "Friday in Lent".
      */
     public function describeDays(CountryCalendar $calendar): string

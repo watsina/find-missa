@@ -22,7 +22,6 @@ yarn-error.log
 /.vscode
 /.blueprint
 *.testing
-/storage/exports
 *.zip
 /database/exports
 

@@ -1,78 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contact_email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contact_phone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$district\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$google_maps_link\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$latitude\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$longitude\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$office_address\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$website_url\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:churches\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
-			message: '#^Variable \$subparishes in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Exports/ParishesExport.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\Auth\\GetUserBrowserSessionsController\:\:createAgent\(\) has invalid return type Laravel\\Jetstream\\Agent\.$#'
 			identifier: class.notFound
 			count: 1
@@ -475,18 +403,6 @@ parameters:
 			path: app/Http/Resources/UserResource.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Imports/MassesDataImport.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Imports/ParishChurchDataImport.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -655,12 +571,6 @@ parameters:
 			path: app/Models/BaseModel.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$diocese_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Church.php
-
-		-
 			message: '#^PHPDoc type array of property App\\Models\\Church\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -821,12 +731,6 @@ parameters:
 			identifier: phpDoc.parseError
 			count: 1
 			path: app/Rules/ValidateParishableId.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Services/DataImportService.php
 
 		-
 			message: '#^PHPDoc type string of property Database\\Factories\\ChurchFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'

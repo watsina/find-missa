@@ -5,82 +5,49 @@
 </script>
 
 <template>
-  <div class="doc-section">
-    <h2 class="tw:text-xl tw:font-semibold tw:text-gray-800 tw:mb-4">Data Management</h2>
+  <div class="doc-section tw:space-y-4 tw:text-gray-700">
+    <h2 class="tw:text-xl tw:font-semibold tw:text-gray-800">Data Management</h2>
 
-    <v-alert class="tw:mb-4" type="warning" variant="tonal">
-      Some features in this section are only available to administrators.
-    </v-alert>
-
-    <p class="tw:text-gray-700 tw:mb-4">
-      Find Missa provides tools for exporting, backing up, and managing your diocese data. These
-      features help ensure your data is safe and can be transferred or restored as needed.
+    <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800">Import from a spreadsheet</h3>
+    <p>
+      People with the “Import data” permission can add many churches or schedules at once, from a
+      CSV or Excel file. Use “Import” on the dashboard for the whole country, or on the page of a
+      diocese for that diocese only.
     </p>
-
-    <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800 tw:mt-6 tw:mb-3">Exporting Data</h3>
-
-    <p class="tw:text-gray-700 tw:mb-4">
-      Administrators can export all team data to a file. This is useful for:
-    </p>
-
-    <ul class="tw:list-disc tw:list-inside tw:text-gray-700 tw:space-y-2 tw:mb-4">
-      <li><strong>Backups</strong> - Regular exports ensure you have a copy of your data</li>
-      <li><strong>Migration</strong> - Moving data to a different system</li>
-      <li><strong>Reporting</strong> - Creating reports from exported data</li>
-      <li><strong>Archiving</strong> - Keeping historical records</li>
+    <ol class="tw:list-inside tw:list-decimal tw:space-y-1">
+      <li>Choose churches or schedules. Import the churches first.</li>
+      <li>Download the example file, and replace its rows with your own.</li>
+      <li>Choose your file and import it.</li>
+    </ol>
+    <ul class="tw:list-inside tw:list-disc tw:space-y-1">
+      <li>
+        If a row has a mistake, nothing is imported and you see the number of the row. Correct it
+        and import the file again.
+      </li>
+      <li>Records that exist already don't change, and aren't added twice.</li>
+      <li>
+        For days, write Daily, Weekdays, or a list such as “Monday, Friday”. Write times like 07:00.
+      </li>
     </ul>
 
-    <v-card class="tw:mb-4 tw:p-4" variant="outlined">
-      <h4 class="tw:font-semibold tw:text-gray-800 tw:mb-2">To export data:</h4>
-      <ol class="tw:list-decimal tw:list-inside tw:text-sm tw:text-gray-700 tw:space-y-1">
-        <li>Go to the Dashboard</li>
-        <li>Click "Export Data" button (admin only)</li>
-        <li>Select the data types you want to export</li>
-        <li>Choose the export format</li>
-        <li>Download the exported file</li>
-      </ol>
-    </v-card>
+    <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800">Export to Excel</h3>
+    <p>
+      “Export to Excel” on the dashboard downloads a list of all dioceses, and a sheet for each
+      diocese with its parishes, sub-parishes and churches. It needs the “Export data” permission.
+    </p>
 
+    <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800">Copy everything (administrators)</h3>
+    <p>
+      The team page has a download with all data of the team, to copy it to another installation of
+      Find Missa. Users and roles aren't included.
+    </p>
+    <DocWarning title="This can't be undone">
+      “Replace” deletes the data of the team before it adds the data from the file. Download the
+      current data first.
+    </DocWarning>
     <DocTip>
-      Export your data regularly as a backup. Store exports in a secure location separate from Find
-      Missa.
+      This isn't a replacement for backups. The server makes those by itself, for all teams.
     </DocTip>
-
-    <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800 tw:mt-6 tw:mb-3">Importing Data</h3>
-
-    <p class="tw:text-gray-700 tw:mb-4">
-      Data can be imported from properly formatted files. This is useful when setting up a new team
-      or restoring from a backup.
-    </p>
-
-    <DocWarning title="Import Caution">
-      Importing data may overwrite existing records. Always export your current data as a backup
-      before importing new data.
-    </DocWarning>
-
-    <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800 tw:mt-6 tw:mb-3">Clearing Data</h3>
-
-    <p class="tw:text-gray-700 tw:mb-4">
-      Administrators can clear all team data from the Dashboard. This permanently deletes all
-      dioceses, parishes, churches, schedules, and related data.
-    </p>
-
-    <DocWarning title="Irreversible Action">
-      Clearing data cannot be undone. All data will be permanently deleted. Always export your data
-      first if you need to preserve it.
-    </DocWarning>
-
-    <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800 tw:mt-6 tw:mb-3">Best Practices</h3>
-
-    <v-card class="tw:mb-4 tw:p-4" variant="outlined">
-      <ul class="tw:list-disc tw:list-inside tw:text-sm tw:text-gray-700 tw:space-y-2">
-        <li>Export data weekly or before making major changes</li>
-        <li>Store exports in multiple locations (cloud storage, local drive)</li>
-        <li>Test your exports periodically to ensure they're complete</li>
-        <li>Document your data management procedures for your team</li>
-        <li>Keep a change log of major data modifications</li>
-      </ul>
-    </v-card>
 
     <DocRelated :sections="['team-management']" />
   </div>

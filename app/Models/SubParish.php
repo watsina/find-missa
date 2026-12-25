@@ -36,11 +36,17 @@ class SubParish extends BaseModel
         return $this->only('name', 'city', 'district');
     }
 
+    /**
+     * @return BelongsTo<Parish, $this>
+     */
     public function parish(): BelongsTo
     {
         return $this->belongsTo(Parish::class);
     }
 
+    /**
+     * @return MorphMany<Church, $this>
+     */
     public function churches(): MorphMany
     {
         return $this->morphMany(Church::class, 'parishable');

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Laravel\Scout\Searchable;
 use App\Models\Concerns\HasCodeName;
+use Illuminate\Database\Eloquent\Model;
 use App\Models\Concerns\ClearsDaySchedules;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -26,8 +27,8 @@ class Church extends BaseModel
     protected $casts = [
         'id' => 'integer',
         'priest_id' => 'integer',
-        'latitude' => 'decimal:4',
-        'longitude' => 'decimal:4',
+        'latitude' => 'float',
+        'longitude' => 'float',
     ];
 
     /**
@@ -41,21 +42,31 @@ class Church extends BaseModel
     }
 
     /**
-     * Get the ID of the diocese it belongs to, through its parish or sub-parish.
+     * Get the parish it belongs to, directly or through its sub-parish.
      *
-     * @return Attribute<?int, never>
+     * @return Attribute<?Parish, never>
      */
-    protected function dioceseId(): Attribute
+    protected function parish(): Attribute
     {
-        return Attribute::get(function (): ?int {
-            $parish = $this->parishable instanceof SubParish ? $this->parishable->parish : $this->parishable;
-
-            return $parish?->diocese_id;
+        return Attribute::get(fn (): ?Parish => match (true) {
+            $this->parishable instanceof SubParish => $this->parishable->parish,
+            $this->parishable instanceof Parish => $this->parishable,
+            default => null,
         });
     }
 
     /**
-     * Get the parent parishable model (parish or sub-parish).
+     * @return Attribute<non-negative-int|null, never>
+     */
+    protected function dioceseId(): Attribute
+    {
+        return Attribute::get(fn (): ?int => $this->parish?->diocese_id);
+    }
+
+    /**
+     * Get the parish or sub-parish it belongs to.
+     *
+     * @return MorphTo<Model, $this>
      */
     public function parishable(): MorphTo
     {

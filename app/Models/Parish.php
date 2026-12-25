@@ -37,21 +37,33 @@ class Parish extends BaseModel
         return $this->only('name');
     }
 
+    /**
+     * @return HasMany<SubParish, $this>
+     */
     public function subParishes(): HasMany
     {
         return $this->hasMany(SubParish::class);
     }
 
+    /**
+     * @return BelongsTo<Diocese, $this>
+     */
     public function diocese(): BelongsTo
     {
         return $this->belongsTo(Diocese::class);
     }
 
+    /**
+     * @return MorphMany<Church, $this>
+     */
     public function churches(): MorphMany
     {
         return $this->morphMany(Church::class, 'parishable');
     }
 
+    /**
+     * @return HasMany<Priest, $this>
+     */
     public function priests(): HasMany
     {
         return $this->hasMany(Priest::class);

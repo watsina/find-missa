@@ -5,8 +5,7 @@
   import ParishesTable from '@/pages/parishes/ParishesTable.vue';
   import AppLayout from '@/layouts/AppLayout';
   import PrimaryButton from '@/components/PrimaryButton.vue';
-  // import DioceseDetails from './DioceseDetails.vue';
-  import ImportDataModal from '@/components/ImportDataModal';
+  import ImportModal from '@/components/ImportModal.vue';
   import DioceseModal from './DioceseModal.vue';
   import OverridesTable from '@/pages/schedules/OverridesTable.vue';
   import EntityDetails from '@/components/EntityDetails.vue';
@@ -20,30 +19,13 @@
 
   const store = useAuthStore();
 
-  const user = computed(() => store?.user);
-
   const diocese = ref(null);
   const isFetching = ref(false);
-  const showUploadModal = ref(false);
+  const isImporting = ref(false);
 
   onMounted(() => {
     fetchDioceseDetails();
   });
-  const importUrl = ref('');
-
-  const importData = (type) => {
-    if (!type) {
-      return;
-    }
-    if (type === 'parishes') {
-      importUrl.value = `/api/v1/import-churches/${props.dioceseId}`;
-    } else {
-      importUrl.value = `/api/v1/import-activities/${props.dioceseId}`;
-    }
-
-    showUploadModal.value = true;
-  };
-
   const fields = computed(() => {
     const data = diocese.value;
 
@@ -51,7 +33,6 @@
       { icon: mdiHomeCity, text: 'Type', value: data?.type },
       { icon: mdiWeb, text: 'Website', value: data?.website_url, is_link: true },
       { icon: mdiEmailFast, text: 'Contact Email', value: data?.contact_email },
-      // { icon: mdiPhoneClassic, text: 'Contact Phone', value: data?.contact_phone },
       { icon: mdiCity, text: 'Office Address', value: data?.office_address },
       { icon: mdiPostageStamp, text: 'Postal Address', value: data?.postal_address },
     ];
@@ -88,28 +69,22 @@
           @updated="diocese = { ...diocese, ...$event }"
         />
 
-        <import-data-modal
-          v-if="user.is_admin"
-          v-model:show-modal="showUploadModal"
-          :import-url="importUrl"
-        ></import-data-modal>
+        <ImportModal
+          v-if="isImporting"
+          :diocese="diocese"
+          @close="isImporting = false"
+          @imported="fetchDioceseDetails"
+        />
 
         <v-col cols="12">
           <EntityDetails :fields="fields" :title="diocese?.name">
             <template #action>
               <PrimaryButton
-                v-if="user.is_admin"
+                v-if="store.hasPermission('data.import')"
                 class="tw:mr-2"
-                @click="() => importData('parishes')"
+                @click="isImporting = true"
               >
-                Upload Parishes
-              </PrimaryButton>
-              <PrimaryButton
-                v-if="user.is_admin"
-                class="tw:mr-2"
-                @click="() => importData('activities')"
-              >
-                Upload Activities
+                Import
               </PrimaryButton>
               <PrimaryButton variant="outlined" @click="isEditing = true">
                 Update Diocese

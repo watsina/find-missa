@@ -32,6 +32,9 @@ class Diocese extends BaseModel
         return $this->only('name', 'code_name');
     }
 
+    /**
+     * @return HasMany<Parish, $this>
+     */
     public function parishes(): HasMany
     {
         return $this->hasMany(Parish::class);

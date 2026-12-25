@@ -1,0 +1,3 @@
+diocese_name,diocese_type,parish_name,sub_parish_name,church_name,church_type,town,district,office_address,contact_email,website_url,google_maps_link,church_contact_phone,postal_address,latitude,longitude
+Kampala,archdiocese,Ntinda Parish,,St Charles Church,parish,Ntinda,Kampala,Plot 123 Main Road,office@example.com,https://example.com,https://maps.google.com/?q=ntinda,+256700000000,P.O. Box 1234,0.35411234,32.61051234
+Kampala,archdiocese,Ntinda Parish,Bukoto,St Jude Church,sub-parish,Bukoto,Kampala,,,,,,,,
