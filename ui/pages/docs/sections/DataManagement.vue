@@ -24,7 +24,10 @@
         If a row has a mistake, nothing is imported and you see the number of the row. Correct it
         and import the file again.
       </li>
-      <li>Records that exist already don't change, and aren't added twice.</li>
+      <li>
+        Records that exist already aren't added twice. Churches stay as they are. A schedule gets
+        the end time from the file.
+      </li>
       <li>
         For days, write Daily, Weekdays, or a list such as “Monday, Friday”. Write times like 07:00.
       </li>

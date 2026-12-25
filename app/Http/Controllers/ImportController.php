@@ -28,6 +28,10 @@ class ImportController extends Controller
         $import = $type->importer(Diocese::find($request->validated('diocese_id')));
         $import->import($request->file('file'));
 
-        return response()->json(['added' => $import->added, 'existing' => $import->existing]);
+        return response()->json([
+            'added' => $import->added,
+            'updated' => $import->updated,
+            'existing' => $import->existing,
+        ]);
     }
 }

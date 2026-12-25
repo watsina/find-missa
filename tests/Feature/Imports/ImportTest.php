@@ -48,10 +48,10 @@ test('the templates can be imported as they are, more than once', function () {
         'file' => UploadedFile::fake()->createWithContent('import.csv', $this->get(route('import-templates.show', $type))->assertOk()->streamedContent()),
     ])->assertOk();
 
-    $import('churches')->assertExactJson(['added' => 2, 'existing' => 0]);
-    $import('schedules')->assertExactJson(['added' => 5, 'existing' => 0]);
-    $import('churches')->assertExactJson(['added' => 0, 'existing' => 2]);
-    $import('schedules')->assertExactJson(['added' => 0, 'existing' => 5]);
+    $import('churches')->assertExactJson(['added' => 2, 'updated' => 0, 'existing' => 0]);
+    $import('schedules')->assertExactJson(['added' => 5, 'updated' => 0, 'existing' => 0]);
+    $import('churches')->assertExactJson(['added' => 0, 'updated' => 0, 'existing' => 2]);
+    $import('schedules')->assertExactJson(['added' => 0, 'updated' => 0, 'existing' => 5]);
 
     expect([Diocese::count(), Parish::count(), SubParish::count()])->toBe([1, 1, 1]);
 });
@@ -89,6 +89,15 @@ test('it adds schedules', function () {
         ['daily', null, '07:00', '08:00', 'adoration', 'benediction'],
         ['saturday', null, '07:00', null, 'mass', 'anticipation-mass'],
     ]);
+});
+
+test('importing a schedule again updates only its end time', function () {
+    $church = addChurch();
+    importRows('schedules', [scheduleRow(['end_time' => '08:00'])])->assertJson(['added' => 1]);
+    importRows('schedules', [scheduleRow(['end_time' => '08:30'])])->assertJson(['added' => 0, 'updated' => 1]);
+    importRows('schedules', [scheduleRow(['end_time' => ''])])->assertJson(['updated' => 0, 'existing' => 1]);
+
+    expect($church->schedules()->sole()->end_time)->toBe('08:30');
 });
 
 test('it reads times from Excel cells', function () {

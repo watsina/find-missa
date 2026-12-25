@@ -19,8 +19,8 @@ use Maatwebsite\Excel\Validators\ValidationException as InvalidRows;
  * Imports a CSV or Excel file, for the whole country or for one diocese.
  *
  * Every row is checked first, and nothing is saved if one of them is wrong.
- * Records that already exist stay as they are, so a file can be imported again
- * after adding rows to it.
+ * Records that exist already aren't added twice, so a file can be imported again
+ * after changing it.
  *
  * The parent class reads every cell as text, which keeps the "+" and the zeros
  * at the start of phone numbers.
@@ -28,6 +28,8 @@ use Maatwebsite\Excel\Validators\ValidationException as InvalidRows;
 abstract class SheetImport extends StringValueBinder implements SkipsEmptyRows, ToCollection, WithCustomValueBinder, WithHeadingRow, WithValidation
 {
     public int $added = 0;
+
+    public int $updated = 0;
 
     public int $existing = 0;
 

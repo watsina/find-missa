@@ -16,7 +16,8 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
- * Imports the usual times of churches. The churches must exist, because adding
+ * Imports the usual times of churches. Importing one again with another end time
+ * updates it. The churches must exist, because adding
  * one for every misspelt name would leave duplicates on the public pages.
  */
 class SchedulesImport extends SheetImport
@@ -65,8 +66,10 @@ class SchedulesImport extends SheetImport
             ...$row->only('language', 'start_time', 'end_time'),
         ]);
 
-        if ($church->schedules->contains(fn (Schedule $existing) => $existing->isSameAs($schedule))) {
-            $this->existing++;
+        $existing = $church->schedules->first(fn (Schedule $existing) => $existing->isSameAs($schedule));
+
+        if ($existing) {
+            $this->updateEndTime($existing, $schedule->end_time);
 
             return;
         }
@@ -74,6 +77,21 @@ class SchedulesImport extends SheetImport
         $church->schedules()->save($schedule);
         $church->schedules->push($schedule);
         $this->added++;
+    }
+
+    /**
+     * An empty end time in the file keeps the current one.
+     */
+    private function updateEndTime(Schedule $schedule, ?string $endTime): void
+    {
+        if ($endTime === null || $endTime === $schedule->end_time) {
+            $this->existing++;
+
+            return;
+        }
+
+        $schedule->update(['end_time' => $endTime]);
+        $this->updated++;
     }
 
     /**

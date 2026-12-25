@@ -22,8 +22,8 @@
   const submit = () =>
     form.post(`/api/v1/imports/${form.type}`, {
       headers: { 'Content-Type': 'multipart/form-data' },
-      onSuccess: ({ added, existing }) => {
-        notify.success(`${added} added. ${existing} were already there and didn't change.`);
+      onSuccess: ({ added, updated, existing }) => {
+        notify.success(`${added} added, ${updated} updated, and ${existing} didn't change.`);
         emit('imported');
         emit('close');
       },
@@ -57,10 +57,9 @@
           >.
           {{
             form.type === 'schedules'
-              ? 'The churches must exist already.'
-              : 'Dioceses, parishes and sub-parishes are added if they are new.'
+              ? 'The churches must exist already. For a schedule that exists, only the end time is updated.'
+              : 'Dioceses, parishes and sub-parishes are added if they are new. Churches that exist already stay as they are.'
           }}
-          Records that exist already don't change.
         </p>
 
         <FileInput
