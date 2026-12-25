@@ -10,7 +10,6 @@
     "prepare": "husky install"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.1",
     "@eslint/js": "^10.0.1",
     "@mdi/font": "^7.3.67",
     "@mdi/js": "^7.4.47",

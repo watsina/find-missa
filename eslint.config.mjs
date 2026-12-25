@@ -1,61 +1,29 @@
-import { defineConfig } from 'eslint/config';
-import vue from 'eslint-plugin-vue';
-import unusedImports from 'eslint-plugin-unused-imports';
-import globals from 'globals';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
-import { FlatCompat } from '@eslint/eslintrc';
+import prettier from 'eslint-plugin-prettier/recommended';
+import unusedImports from 'eslint-plugin-unused-imports';
+import vue from 'eslint-plugin-vue';
+import vuetify from 'eslint-plugin-vuetify';
+import globals from 'globals';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all,
-});
-
-export default defineConfig([
+export default [
+  js.configs.recommended,
+  ...vue.configs['flat/essential'],
+  ...vuetify.configs['flat/base'],
+  prettier,
   {
-    extends: compat.extends(
-      'eslint:recommended',
-      'plugin:vue/essential',
-      'plugin:prettier/recommended',
-      'plugin:vuetify/base',
-    ),
-
     plugins: {
-      vue,
       'unused-imports': unusedImports,
     },
 
     languageOptions: {
-      globals: {
-        ...globals.node,
-      },
+      globals: globals.browser,
     },
 
     rules: {
-      'no-unused-vars': 'warn',
-      'vue/no-unused-vars': 'warn',
-      'unused-imports/no-unused-imports': 'warn',
-      'vue/max-attributes-per-line': 'off',
       'vue/multi-word-component-names': 'off',
-      'no-undef': 'warn',
-
-      'vue/attributes-order': [
-        'warn',
-        {
-          alphabetical: true,
-        },
-      ],
-
-      'vue/valid-v-slot': [
-        'warn',
-        {
-          allowModifiers: true,
-        },
-      ],
+      'unused-imports/no-unused-imports': 'error',
+      'vue/attributes-order': ['error', { alphabetical: true }],
+      'vue/valid-v-slot': ['error', { allowModifiers: true }],
     },
   },
-]);
+];

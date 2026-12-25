@@ -1,5 +1,6 @@
 <script setup>
   import { computed, onMounted, ref, watch } from 'vue';
+  import { omit } from 'lodash';
   import { useForm } from '@/plugins';
   import { notify } from '@/utils';
   import { http } from '@/plugins';
@@ -135,7 +136,7 @@
         const importedTimes = schedules
           .map((schedule) => resolveScheduleForDay(schedule, importDay.value))
           .filter((entry) => !entry.is_skipped)
-          .map(({ is_skipped, ...rest }) => rest)
+          .map((entry) => omit(entry, 'is_skipped'))
           .sort((a, b) => a.start_time.localeCompare(b.start_time));
 
         if (importedTimes.length === 0) {

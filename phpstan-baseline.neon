@@ -1,0 +1,3121 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Instanceof between App\\Models\\User and Illuminate\\Contracts\\Auth\\MustVerifyEmail will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Actions/Fortify/UpdateUserProfileInformation.php
+
+		-
+			message: '#^Method App\\Actions\\Teams\\CreateTeam\:\:handle\(\) should return App\\Models\\Team but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Actions/Teams/CreateTeam.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$input$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Actions/Teams/CreateTeam.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$input$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Actions/Teams/UpdateTeamName.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Console/Commands/GenerateSchedulePeriodsCommand.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/DataTransferObjects/ComputedActivity.php
+
+		-
+			message: '#^Parameter \$church of class App\\DataTransferObjects\\ComputedActivity constructor expects App\\Models\\Church\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 4
+			path: app/DataTransferObjects/ComputedActivity.php
+
+		-
+			message: '#^Parameter \$date of class App\\DataTransferObjects\\ComputedActivity constructor expects Illuminate\\Support\\Carbon, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/DataTransferObjects/ComputedActivity.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contact_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contact_phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$district\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$google_maps_link\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$latitude\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$longitude\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$office_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$website_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:churches\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Variable \$subparishes in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Exports/ParishesExport.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Acl/RolesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Acl/RolesController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:effectiveOn\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ActivityScheduleController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:forSchedulePeriod\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ActivityScheduleController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:matchesDayOfWeek\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ActivityScheduleController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:withoutSchedulePeriod\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ActivityScheduleController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:effectiveOn\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ActivityTimeController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:forSchedulePeriod\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ActivityTimeController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:withoutSchedulePeriod\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ActivityTimeController.php
+
+		-
+			message: '#^Variable \$activities might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/ActivityTimeController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$schedules\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AdorationChapelController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:exceptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/AdorationChapelController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:schedules\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/AdorationChapelController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/AdorationChapelExceptionController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:exceptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/AdorationChapelExceptionController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/AdorationChapelScheduleController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:schedules\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/AdorationChapelScheduleController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\HolidayInstance\>\:\:load\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/AppUsers/HolidayInfoController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/AppUsers/HolidayInfoController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/AppUsers/SearchActivitiesController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/AppUsers/SearchActivitiesV2Controller.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Auth\\GetUserBrowserSessionsController\:\:createAgent\(\) has invalid return type Laravel\\Jetstream\\Agent\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Auth/GetUserBrowserSessionsController.php
+
+		-
+			message: '#^PHPDoc tag @return with type Laravel\\Jetstream\\Agent is not subtype of native type Jenssegers\\Agent\\Agent\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: app/Http/Controllers/Auth/GetUserBrowserSessionsController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Auth\\OtherBrowserSessionsController\:\:destroy\(\) should return Illuminate\\Http\\RedirectResponse but returns Illuminate\\Http\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Auth/OtherBrowserSessionsController.php
+
+		-
+			message: '#^Parameter \#1 \$team of method App\\Services\\DataExportZipService\:\:exportParishesAsZip\(\) expects App\\Models\\Team, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ExportDataController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/HolidayController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\HolidayInstance\>\:\:load\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/HolidayController.php
+
+		-
+			message: '#^Parameter \#1 \$team of class App\\Imports\\MassesDataImport constructor expects App\\Models\\Team\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ImportDataController.php
+
+		-
+			message: '#^Parameter \#1 \$team of class App\\Imports\\ParishChurchDataImport constructor expects App\\Models\\Team\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ImportDataController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/SchedulePeriodController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:syncRoles\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/TeamMemberController.php
+
+		-
+			message: '#^Instanceof between App\\Models\\User and Illuminate\\Contracts\\Auth\\MustVerifyEmail will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Http/Middleware/EnsureEmailIsVerified.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Middleware/IsAdminMiddleware.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Requests/Holiday/UpdateHolidayRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/StoreRoleRequest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/StoreRoleRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/UpdateRoleRequest.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/UpdateRoleRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$activity_type_description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$church_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$day_of_week\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$day_pattern\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$days_of_week\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$effective_from\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$effective_until\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$end_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$has_day_variations\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$language\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$schedule_period_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$week_of_month\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$week_of_month_label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$activity_type_description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$church_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$day_of_week\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$end_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$language\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$occurrence\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeExceptionResource\:\:\$end_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeExceptionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeExceptionResource\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeExceptionResource\:\:\$start_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$activity_type_description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$bi_weekly_start_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$church_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$day_of_week\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$effective_from\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$effective_until\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$end_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$language\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$occurrence\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$schedule_period_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$week_of_month\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$week_of_month_label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ActivityTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$adoration_chapel_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$closes_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$day_pattern\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$days_of_week\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$end_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$is_closed\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$is_open_24_hours\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$opens_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$start_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelResource\:\:\$church_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelResource\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\AdorationChapelResource\:\:getFormattedHours\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\AdorationChapelResource\:\:relationLoaded\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleDetailResource\:\:\$adoration_chapel_schedule_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleDetailResource\:\:\$closes_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleDetailResource\:\:\$day_of_week\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleDetailResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleDetailResource\:\:\$is_closed\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleDetailResource\:\:\$is_open_24_hours\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleDetailResource\:\:\$opens_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleResource\:\:\$adoration_chapel_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleResource\:\:\$closes_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleResource\:\:\$day_pattern\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleResource\:\:\$days_of_week\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleResource\:\:\$is_closed\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleResource\:\:\$is_open_24_hours\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleResource\:\:\$opens_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelScheduleResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdorationChapelScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$adorationChapel\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$contact_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$contact_phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$district\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$google_maps_link\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$latitude\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$longitude\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$parishable\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$postal_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$street_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchDetailsResource\:\:\$website_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$diocese\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\ChurchDetailsResource\:\:relationLoaded\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Instanceof between string and App\\Enums\\DayPattern will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Http/Resources/ChurchDetailsResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$code_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$contact_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$contact_phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$district\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$google_maps_link\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$latitude\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$longitude\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$parishable_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$parishable_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$postal_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$priest_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$street_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$website_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$activityTypeDescription\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$church\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$churchId\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$endTime\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$holidayName\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$language\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$source\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$sourceId\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$startTime\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ComputedActivityResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/ComputedActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DioceseResource\:\:\$code_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DioceseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DioceseResource\:\:\$contact_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DioceseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DioceseResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DioceseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DioceseResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DioceseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DioceseResource\:\:\$office_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DioceseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DioceseResource\:\:\$postal_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DioceseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DioceseResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DioceseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\DioceseResource\:\:\$website_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DioceseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\GlobalActivityTimeExceptionResource\:\:\$end_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/GlobalActivityTimeExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\GlobalActivityTimeExceptionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/GlobalActivityTimeExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\GlobalActivityTimeExceptionResource\:\:\$message\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/GlobalActivityTimeExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\GlobalActivityTimeExceptionResource\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/GlobalActivityTimeExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\GlobalActivityTimeExceptionResource\:\:\$start_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/GlobalActivityTimeExceptionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayInstanceResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayInstanceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayInstanceResource\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayInstanceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayInstanceResource\:\:\$display_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayInstanceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayInstanceResource\:\:\$holiday_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayInstanceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayInstanceResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayInstanceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayInstanceResource\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayInstanceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayInstanceResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayInstanceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayInstanceResource\:\:\$year\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayInstanceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$computation_rule\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$easter_offset_days\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$fixed_day\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$fixed_month\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$is_holy_day_of_obligation\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$is_moveable\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$is_universal\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$liturgical_color\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$suppresses_regular_schedule\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/HolidayResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleResource\:\:\$church_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleResource\:\:\$holiday_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleResource\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleResource\:\:\$replaces_regular_schedule\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleResource\:\:\$year\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleTimeResource\:\:\$activity_type_description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleTimeResource\:\:\$end_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleTimeResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleTimeResource\:\:\$language\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleTimeResource\:\:\$liturgical_schedule_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleTimeResource\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LiturgicalScheduleTimeResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LiturgicalScheduleTimeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$activity_type_description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$church_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$end_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$language\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OneTimeActivityResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OneTimeActivityResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ParishResource\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ParishResource\:\:\$code_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ParishResource\:\:\$contact_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ParishResource\:\:\$diocese_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ParishResource\:\:\$district\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ParishResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ParishResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ParishResource\:\:\$office_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ParishResource\:\:\$website_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PermissionResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PermissionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PriestResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PriestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PriestResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PriestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PriestResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PriestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PriestResource\:\:\$parish_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PriestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PriestResource\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PriestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$code_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$contact_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$contact_phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$district\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$google_maps_link\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$latitude\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$longitude\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$parishable\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$postal_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$street_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PublicChurchResource\:\:\$website_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$diocese\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/PublicChurchResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RoleResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RoleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RoleResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RoleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RoleResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RoleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleDayDetailResource\:\:\$activity_schedule_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleDayDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleDayDetailResource\:\:\$activity_type_description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleDayDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleDayDetailResource\:\:\$day_of_week\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleDayDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleDayDetailResource\:\:\$end_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleDayDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleDayDetailResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleDayDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleDayDetailResource\:\:\$is_skipped\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleDayDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleDayDetailResource\:\:\$language\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleDayDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleDayDetailResource\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleDayDetailResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$action\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$activity_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$end_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$replacement_times\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$scope_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$scope_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$start_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$target_day_patterns\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$target_times\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleOverrideResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleOverrideResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$duration_in_days\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$end_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$formatted_date_range\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$is_recurring\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$start_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$team_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SchedulePeriodResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\SchedulePeriodResource\:\:isCurrent\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\SchedulePeriodResource\:\:isUniversal\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/SchedulePeriodResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$action\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$activity_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$condition_holidays\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$condition_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$priority\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$scope_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$scope_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$target_day_patterns\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$target_times\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ScheduleRuleResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ScheduleRuleResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SubParishResource\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SubParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SubParishResource\:\:\$code_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SubParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SubParishResource\:\:\$contact_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SubParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SubParishResource\:\:\$district\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SubParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SubParishResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SubParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SubParishResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SubParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SubParishResource\:\:\$office_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SubParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SubParishResource\:\:\$parish_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SubParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SubParishResource\:\:\$website_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SubParishResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TeamInvitationResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TeamInvitationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TeamInvitationResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TeamInvitationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TeamInvitationResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TeamInvitationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TeamMemberResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TeamMemberResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TeamResource\:\:\$country\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TeamResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TeamResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TeamResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TeamResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TeamResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$email_verified_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$profile_photo_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$profile_photo_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$two_factor_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Imports/MassesDataImport.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Imports/ParishChurchDataImport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Listeners/RecordLogin.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Listeners/SetCurrentTeamOnLogin.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Mail/TeamInvitationEmail.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$activity_type_description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$end_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_skipped\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$language\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Instanceof between string and App\\Enums\\DayPattern will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>activity_type_description" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>end_time" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_skipped" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>language" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>start_time" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/ActivitySchedule.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/ActivityTime.php
+
+		-
+			message: '#^Cannot call method isSameDay\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/ActivityTime.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/ActivityTime.php
+
+		-
+			message: '#^Instanceof between string and App\\Enums\\ActivityOccurrence will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Models/ActivityTime.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\ActivityTimeException\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/ActivityTimeException.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getFormattedSchedule\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/AdorationChapel.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:matchesDayPattern\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/AdorationChapel.php
+
+		-
+			message: '#^Method App\\Models\\AdorationChapel\:\:getApplicableException\(\) should return App\\Models\\AdorationChapelException\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/AdorationChapel.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:first\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\AdorationChapelException\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/AdorationChapel.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/AdorationChapelException.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/AdorationChapelException.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/AdorationChapelException.php
+
+		-
+			message: '#^Instanceof between string and App\\Enums\\DayPattern will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 2
+			path: app/Models/AdorationChapelException.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\AdorationChapelException\:\:\$guarded is not covariant with PHPDoc type array\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$guarded\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/AdorationChapelException.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Models/AdorationChapelException.php
+
+		-
+			message: '#^Instanceof between string and App\\Enums\\DayPattern will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 3
+			path: app/Models/AdorationChapelSchedule.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\AdorationChapelSchedule\:\:\$guarded is not covariant with PHPDoc type array\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$guarded\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/AdorationChapelSchedule.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\AdorationChapelScheduleDetail\:\:\$guarded is not covariant with PHPDoc type array\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$guarded\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/AdorationChapelScheduleDetail.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\BaseModel\:\:\$guarded is not covariant with PHPDoc type array\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$guarded\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/BaseModel.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$diocese_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Church.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\Church\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Church.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\Diocese\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Diocese.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\GlobalActivityTimeException\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/GlobalActivityTimeException.php
+
+		-
+			message: '#^Method App\\Models\\Holiday\:\:getInstanceForYear\(\) should return App\\Models\\HolidayInstance\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Holiday.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\HolidayType\:\:Computed will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Holiday.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\HolidayType\:\:EasterRelative will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Holiday.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\HolidayType\:\:Fixed will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Holiday.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/HolidayInstance.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:forYear\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/LiturgicalSchedule.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\LiturgicalScheduleTime\:\:\$guarded is not covariant with PHPDoc type array\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$guarded\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/LiturgicalScheduleTime.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\Login\:\:\$guarded is not covariant with PHPDoc type array\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$guarded\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Login.php
+
+		-
+			message: '#^Cannot call method isSameDay\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/OneTimeActivity.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Parish\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Parish.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\Parish\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Parish.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\Priest\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Priest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(App\\Models\\User\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Role.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\ScheduleDayDetail\:\:\$guarded is not covariant with PHPDoc type array\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$guarded\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/ScheduleDayDetail.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Models/ScheduleOverride.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: app/Models/ScheduleOverride.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\ScheduleAction\:\:Modify will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/ScheduleOverride.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Models/ScheduleOverride.php
+
+		-
+			message: '#^Cannot call method diffInDays\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/SchedulePeriod.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/SchedulePeriod.php
+
+		-
+			message: '#^Cannot call method gte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/SchedulePeriod.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/SchedulePeriod.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Models/ScheduleRule.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\ScheduleRuleCondition\:\:LiturgicalDay will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/ScheduleRule.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Models/ScheduleRule.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SubParish\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/SubParish.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\SubParish\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/SubParish.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\:\:hasTeamPermission\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Team.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/TeamInvitation.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:members\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/TeamInvitation.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\User\:\:\$appends is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$appends\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:flatMap\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: \(array\<mixed\>\|Illuminate\\Support\\Collection\<int\|string, mixed\>\), Closure\(App\\Models\\Role\)\: Illuminate\\Support\\Collection\<int\|string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Property ''is_admin'' does not exist in model\.$#'
+			identifier: rules.modelAppends
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Property ''profile_photo_url'' does not exist in model\.$#'
+			identifier: rules.modelAppends
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Property ''two_factor_enabled'' does not exist in model\.$#'
+			identifier: rules.modelAppends
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array of property App\\Models\\UserActionLog\:\:\$guarded is not covariant with PHPDoc type array\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$guarded\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/UserActionLog.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/ActivitySchedulePolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/ActivityTimeExceptionPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/ActivityTimePolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/AdorationChapelPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/ChurchPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/DiocesePolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/GlobalActivityTimeExceptionPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Policies/HolidayPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/LiturgicalSchedulePolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/OneTimeActivityPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/ParishPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/PriestPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/ScheduleOverridePolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Policies/SchedulePeriodPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/SchedulePeriodPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/ScheduleRulePolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/SubParishPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/TeamMemberPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/TeamPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\ConnectionInterface\:\:getDriverName\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Providers/DatabaseServiceProvider.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\\Closure\(string, \?string \= null\)\: \\Illuminate\\Translation\\PotentiallyTranslatedString  \$fail\)\: Unexpected token "\(", expected variable at offset 66 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/Rules/ValidateParishableId.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ActivityScheduleService.php
+
+		-
+			message: '#^Parameter \#1 \$relations of method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:with\(\) expects array\<TEagerLoad of int\|string, array\<mixed\>\|\(Closure\(relation\-of\<Illuminate\\Database\\Eloquent\\Model, TEagerLoad\>\)\: mixed\)\|string\>\|TRelation of string, array\{parishable\: Closure\(Illuminate\\Database\\Eloquent\\Relations\\MorphTo\)\: void\} given\.$#'
+			identifier: argument.type
+			count: 4
+			path: app/Services/ActivityScheduleService.php
+
+		-
+			message: '#^Parameter \#1 \$time of static method App\\DataTransferObjects\\ComputedActivity\:\:fromLiturgicalTime\(\) expects App\\Models\\LiturgicalScheduleTime, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ActivityScheduleService.php
+
+		-
+			message: '#^Parameter \#4 \$church of static method App\\DataTransferObjects\\ComputedActivity\:\:fromAdorationChapel\(\) expects App\\Models\\Church\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ActivityScheduleService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$church_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$day_of_week\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$end_time\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$exceptions\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$start_time\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Parameter \#1 \$dayActivities of method App\\Services\\ActivityTimeMigrationService\:\:splitByDayType\(\) expects array\<string, App\\Models\\ActivityTime\>, array\<Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Property App\\Models\\ActivitySchedule\:\:\$day_pattern \(string\) does not accept App\\Enums\\DayPattern\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Property App\\Models\\ActivitySchedule\:\:\$day_pattern \(string\) does not accept App\\Enums\\DayPattern\:\:Daily\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Property App\\Models\\ActivitySchedule\:\:\$day_pattern \(string\) does not accept App\\Enums\\DayPattern\:\:MonthlyNth\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Property App\\Models\\ActivitySchedule\:\:\$days_of_week \(string\|null\) does not accept array\<string\>\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Property App\\Models\\ScheduleOverride\:\:\$action \(string\) does not accept App\\Enums\\ScheduleAction\:\:Exclude\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Property App\\Models\\ScheduleOverride\:\:\$scope_type \(string\) does not accept App\\Enums\\ScheduleScope\:\:Church\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Property App\\Models\\ScheduleOverride\:\:\$target_times \(string\|null\) does not accept array\<int, string\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/ActivityTimeMigrationService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/DataImportService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:availableForTeam\(\)\.$#'
+			identifier: method.notFound
+			count: 5
+			path: app/Services/HolidayService.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\HolidayType\:\:Computed is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/HolidayService.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\HolidayType\:\:EasterRelative is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/HolidayService.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\HolidayType\:\:Fixed is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/HolidayService.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/HolidayService.php
+
+		-
+			message: '#^Offset ''month'' on non\-falsy\-string in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/HolidayService.php
+
+		-
+			message: '#^Offset ''special'' on non\-falsy\-string in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/HolidayService.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$rule$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Services/HolidayService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Services/HolidayService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Church\:\:\$diocese_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ScheduleRuleEvaluator.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ScheduleRuleEvaluator.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ScheduleRuleEvaluator.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\ScheduleRuleCondition\:\:LiturgicalDay is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/ScheduleRuleEvaluator.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\ScheduleRuleCondition\:\:PublicHoliday is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/ScheduleRuleEvaluator.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/ScheduleRuleEvaluator.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\HolidayInstance\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/ScheduleRuleEvaluator.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ScheduleRuleEvaluator.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ScheduleAction\:\:Exclude will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Services/ScheduleRuleEvaluator.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ScheduleAction\:\:Modify will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Services/ScheduleRuleEvaluator.php
+
+		-
+			message: '#^Type App\\Models\\Permission in generic type Illuminate\\Database\\Eloquent\\Factories\\Factory\<App\\Models\\Permission\> in PHPDoc tag @extends is not subtype of template type TModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Factories\\Factory\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: database/factories/AbilityFactory.php
+
+		-
+			message: '#^PHPDoc type string of property Database\\Factories\\ActivityTimeExceptionFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: database/factories/ActivityTimeExceptionFactory.php
+
+		-
+			message: '#^PHPDoc type string of property Database\\Factories\\ActivityTimeFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: database/factories/ActivityTimeFactory.php
+
+		-
+			message: '#^PHPDoc type string of property Database\\Factories\\ChurchFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: database/factories/ChurchFactory.php
+
+		-
+			message: '#^PHPDoc type string of property Database\\Factories\\DioceseFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: database/factories/DioceseFactory.php
+
+		-
+			message: '#^PHPDoc type string of property Database\\Factories\\ParishFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: database/factories/ParishFactory.php
+
+		-
+			message: '#^PHPDoc type string of property Database\\Factories\\PriestFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: database/factories/PriestFactory.php
+
+		-
+			message: '#^PHPDoc type string of property Database\\Factories\\SubParishFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: database/factories/SubParishFactory.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 3
+			path: database/migrations/2023_06_07_000001_create_pulse_tables.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:members\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: database/seeders/LocalSeeder.php
+
+		-
+			message: '#^Static method Illuminate\\Routing\\RouteRegistrar\:\:middleware\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 3
+			path: routes/api.php
+
+		-
+			message: '#^Calling the helper function ''with\(\)'' with only one argument simply returns the value itself\. If you want to chain methods on a construct, use ''\(new ClassName\(\)\)\-\>foo\(\)'' instead$#'
+			identifier: larastan.uselessConstructs.with
+			count: 1
+			path: routes/web.php

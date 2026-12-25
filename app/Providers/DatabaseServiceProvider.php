@@ -17,7 +17,6 @@ class DatabaseServiceProvider extends ServiceProvider
 
     protected function registerQueryMacros(): void
     {
-        /** @phpstan-ignore-next-line */
         Builder::macro('whereLikeInsensitive', function (string $column, string $value) {
             /** @var Builder $this */
             $driver = $this->getConnection()->getDriverName();
@@ -29,7 +28,6 @@ class DatabaseServiceProvider extends ServiceProvider
             return $this->where($column, 'like', "%{$value}%");
         });
 
-        /** @phpstan-ignore-next-line */
         Builder::macro('orWhereLikeInsensitive', function (string $column, string $value) {
             /** @var Builder $this */
             $driver = $this->getConnection()->getDriverName();

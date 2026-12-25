@@ -14,7 +14,6 @@
   const user = computed(() => store?.user);
 
   const isFetching = ref(false);
-  const isDeleting = ref(false);
   const showExportModal = ref(false);
   const showUploadModal = ref(false);
 

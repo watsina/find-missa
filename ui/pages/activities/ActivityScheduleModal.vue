@@ -1,4 +1,5 @@
 <script setup>
+  import { useDate } from 'vuetify';
   import { computed, onMounted, ref, watch } from 'vue';
   import { useForm } from '@/plugins';
   import { notify, useDayjs } from '@/utils';
@@ -9,7 +10,6 @@
   import TextInput from '@/components/TextInput.vue';
   import TimeInput from '@/components/TimeInput.vue';
   import DateInput from '@/components/DateInput.vue';
-  import { useDate } from 'vuetify/lib/framework.mjs';
   import { http } from '@/plugins';
 
   const props = defineProps({
@@ -20,8 +20,6 @@
   const showModal = defineModel('showModal', { type: Boolean });
   const emit = defineEmits(['created', 'updated']);
   const parser = useDate();
-  const currentDate = new Date().toLocaleDateString('en-US');
-  const date = ref(parser.date(currentDate));
 
   // Schedule periods
   const schedulePeriods = ref([]);
@@ -100,10 +98,6 @@
 
   const requiresEndTime = computed(() => {
     return ['confession', 'adoration'].includes(form.type);
-  });
-
-  const hasDayVariations = computed(() => {
-    return form.has_day_variations;
   });
 
   // Generate helpful label for the occurrence pattern
