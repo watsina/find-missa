@@ -1,34 +1,61 @@
-# Find Missa — Liturgical Schedule Management Platform
+# Find Missa
 
-Built and maintained by [Eugene Owak](https://github.com/geneowak)
+Find Missa tells people when there is Mass, confession and adoration in the Catholic churches of their country. It's live for Uganda at [findmissa.org](https://findmissa.org).
 
-Find Missa is a high-performance, full-stack web application designed to centralize and simplify the discovery of **Mass, Confession, and Adoration** schedules. Built with a modern Laravel 13 backend and a Vue 3 + Vuetify 3 Single Page Application (SPA) frontend, it provides a seamless experience for both the public and church administrators.
+Built and maintained by [Eugene Owak](https://github.com/geneowak).
 
-## 🌟 Key Features
+- **Visitors** search by day, time, district and church, without an account. The results take feasts, public holidays, seasons and cancellations into account.
+- **Editors** manage dioceses, parishes, churches and their schedules in the back office. Each country has its own team, and roles decide what someone can see and change.
 
-### For the Public
-*   **Intelligent Search:** Full-text search powered by Laravel Scout to find activities by type, date, location, or church name.
-*   **Interactive Maps:** Visual discovery of churches using Leaflet and Google Maps integration.
-*   **Comprehensive Schedules:** Detailed weekly views of liturgical services, including one-time events and recurring schedules.
-*   **Social Sharing:** Easy sharing of service times to community networks.
+It's a [Laravel 13](https://laravel.com) API with a [Vue 3](https://vuejs.org) and [Vuetify 3](https://vuetifyjs.com) frontend. **[How the app works](docs/ARCHITECTURE.md)** explains where everything lives, and is the best place to start before you change the code.
 
-### For Administrators (Backoffice)
-*   **Multi-Tenant Architecture:** Team-based scoping where each team represents a country, allowing for global scalability.
-*   **Hierarchical Management:** Robust management of Dioceses, Parishes, Sub-Parishes, and individual Churches.
-*   **Advanced Scheduling Engine:** Support for daily/weekly recurring patterns, priest assignments, and global/per-activity exceptions.
-*   **Security & Audit:** Secure authentication via Laravel Fortify (2FA supported) and granular RBAC (Role-Based Access Control) using Spatie Permissions. Includes full audit logging of all data changes.
-*   **Data Operations:** Bulk import/export capabilities via Excel and CSV for managing large liturgical datasets.
+## Run it on your machine
 
-## 🛠 Tech Stack
+You need PHP 8.4 with Composer, and Node.js 24. The database is one SQLite file, so there's nothing else to install.
 
-*   **Backend:** PHP 8.4, Laravel 13 (Service Layers, Action Classes, Eloquent API Resources)
-*   **Frontend:** Vue 3 (Composition API), Vuetify 3, Pinia, Vite
-*   **Database & Cache:** SQLite (Production) / Agnostic (MySQL/PostgreSQL supported), Redis (User activity tracking & Caching)
-*   **Search Engine:** Laravel Scout
-*   **Testing:** PestPHP with Paratest (Parallel execution)
-*   **Monitoring:** PostHog Analytics & PHP Artisan Pail (Log monitoring)
+```bash
+git clone https://github.com/watsina/find-missa.git
+cd find-missa
 
-## 🏗 Deployment
+composer install
+npm install
+
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+
+composer run dev
+```
+
+Open <http://localhost:8000>. The seeders add real churches in Uganda, and two people who can log in at <http://localhost:8000/backoffice>:
+
+| Email | Password | |
+|---|---|---|
+| `admin@example.com` | `password` | Super admin, and owner of the team |
+| `test@example.com` | `password` | Member without a role, to see what permissions do |
+
+Emails, such as invitations, are written to `storage/logs/laravel.log`.
+
+### Use the data of a live site
+
+A super admin can choose **Team Settings → Download all data** on the live site, and **Replace all data** with that file on their own machine. Users and roles aren't included.
+
+## Check your changes
+
+```bash
+composer run test       # PHP tests
+composer run analyse    # finds mistakes in PHP code (Larastan)
+composer run lint:fix   # formats PHP code (Pint)
+
+npm test                # JavaScript tests
+npm run lint:fix        # checks and formats JavaScript and Vue code
+npm run build           # builds the frontend
+```
+
+GitHub runs the same checks for every push. The code style of staged files is fixed when you commit.
+
+## Deployment
 
 The app is deployed with [`local-deploy`](https://github.com/geneowak/local-deploy). It builds the Docker image on your machine, sends it to your server over SSH, runs the migrations, and switches visitors over once the new version is healthy.
 
@@ -54,66 +81,11 @@ To restore one, unzip it and make a database from the export:
 sqlite3 database.sqlite < db-dumps/*.sql
 ```
 
-## 💡 Motivation
-
-Finding accurate and up-to-date sacramental schedules across different parishes often involves navigating fragmented and outdated websites. **Find Missa** was created to bridge this gap, providing a unified, user-friendly platform for the faithful while offering church administrators a sophisticated tool to manage complex liturgical data. 
-
-The project demonstrates a professional implementation of multi-tenancy, complex scheduling logic, and modern frontend-backend separation, showcasing the ability to build scalable, real-world enterprise applications.
-
-## 🚀 Quick Start
-
-### Prerequisites
-*   PHP 8.4+ & Composer
-*   Node.js & NPM
-*   MySQL, PostgreSQL or SQLite
-
-### Installation
-
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/yourusername/find-missa.git
-    cd find-missa
-    ```
-
-2.  **Install dependencies:**
-    ```bash
-    composer install
-    npm install
-    ```
-
-3.  **Environment Setup:**
-    ```bash
-    cp .env.example .env
-    php artisan key:generate
-    ```
-
-4.  **Database Migration & Seeding:**
-    ```bash
-    php artisan migrate --seed
-    ```
-
-5.  **Run Development Environment:**
-    ```bash
-    composer run dev
-    ```
-
-## 📖 Usage
-
-### Public Interface
-Simply navigate to the homepage to search for nearby churches or specific service times. No registration is required for public discovery.
-
-### Administrative Access
-Admin users can log in to the backoffice to:
-1.  **Switch Teams:** Manage data for different countries via the team switcher.
-2.  **Manage Hierarchy:** Create and link Dioceses down to individual Churches.
-3.  **Update Schedules:** Use the scheduling dashboard to set Mass or Confession times.
-4.  **Monitor Activity:** View audit logs and user activity via the admin dashboard.
-
-## 🤝 Contributing
+## Contributing
 
 Thank you for your interest in Find Missa! At this time, the project is **not open to public contributions** as it is currently under active private development. This repository serves as a showcase of technical implementation and architectural patterns.
 
-## ⚖️ License & Copyright
+## License & Copyright
 
 Copyright © 2024–2026 Eugene Owak (Watsina). All rights reserved.
 

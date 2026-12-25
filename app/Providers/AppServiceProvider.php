@@ -5,9 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use PostHog\PostHog;
 use App\Models\Permission;
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Gate;
@@ -25,25 +23,10 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * The path to your application's "home" route.
-     *
-     * Typically, users are redirected here after authentication.
-     *
-     * @var string
+     * Where people go after they log in.
      */
     final public const HOME = '/backoffice/dashboard';
 
-    /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
-
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
@@ -97,18 +80,6 @@ class AppServiceProvider extends ServiceProvider
             return App::isProduction()
                 ? $rule->mixedCase()->numbers()->uncompromised()
                 : $rule;
-        });
-
-        $this->defineMacros();
-    }
-
-    protected function defineMacros()
-    {
-        Collection::macro('toLower', function () {
-            /** @var \Illuminate\Support\Collection $this */
-            return $this->map(function (string $value) {
-                return Str::lower($value);
-            });
         });
     }
 }
