@@ -5,7 +5,6 @@ namespace Tests\Feature\Http\Controllers;
 use App\Models\Church;
 use App\Models\Parish;
 use App\Models\SubParish;
-use App\Models\ActivityTime;
 
 use function Pest\Faker\fake;
 use function Pest\Laravel\get;
@@ -117,12 +116,12 @@ test('sub-parish is properly validated when creating a churches.', function (): 
     expect($churches)->toHaveCount(1);
 });
 
-test('it shows the church with its activities', function (): void {
-    $church = Church::factory()->has(ActivityTime::factory(3), 'activities')->create();
+test('it shows the church', function (): void {
+    $church = Church::factory()->create();
 
     get(route('churches.show', $church))
         ->assertOk()
-        ->assertJsonCount(3, 'data.activities');
+        ->assertJsonPath('data.name', $church->name);
 });
 
 test('update uses form request validation')

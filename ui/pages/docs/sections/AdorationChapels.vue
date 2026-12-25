@@ -77,6 +77,6 @@
       Use schedule exceptions to indicate temporary closures without affecting the regular schedule.
     </p>
 
-    <DocRelated :sections="['regular-schedules', 'schedule-periods', 'schedule-exceptions']" />
+    <DocRelated :sections="['regular-schedules', 'schedule-periods']" />
   </div>
 </template>

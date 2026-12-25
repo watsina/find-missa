@@ -4,5 +4,5 @@ namespace App\Policies;
 
 class OneTimeActivityPolicy extends TeamResourcePolicy
 {
-    protected string $permission = 'activity-times';
+    protected string $permission = 'schedules';
 }

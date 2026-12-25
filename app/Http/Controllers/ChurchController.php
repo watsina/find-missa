@@ -35,7 +35,7 @@ class ChurchController extends Controller
 
         $church->parishable()->associate($parish)->save();
 
-        $church->loadMissing('activities', 'parishable:id,name,city');
+        $church->loadMissing('parishable:id,name,city');
 
         return new ChurchResource($church);
     }
@@ -43,7 +43,7 @@ class ChurchController extends Controller
     #[Authorize('view', 'church')]
     public function show(Request $request, Church $church): ChurchResource
     {
-        $church->loadMissing('activities', 'parishable:id,name,city');
+        $church->loadMissing('parishable:id,name,city');
 
         return new ChurchResource($church);
     }
@@ -62,7 +62,7 @@ class ChurchController extends Controller
             $church->parishable()->associate($parish)->save();
         }
 
-        $church->loadMissing('activities', 'parishable:id,name,city');
+        $church->loadMissing('parishable:id,name,city');
 
         return new ChurchResource($church);
     }

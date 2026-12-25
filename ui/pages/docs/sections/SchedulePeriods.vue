@@ -111,6 +111,6 @@
       your date ranges don't conflict.
     </DocWarning>
 
-    <DocRelated :sections="['regular-schedules', 'holidays', 'schedule-exceptions']" />
+    <DocRelated :sections="['regular-schedules', 'holidays']" />
   </div>
 </template>

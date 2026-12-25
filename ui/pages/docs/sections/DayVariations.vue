@@ -90,6 +90,6 @@
       for that day.
     </DocWarning>
 
-    <DocRelated :sections="['regular-schedules', 'schedule-exceptions', 'churches']" />
+    <DocRelated :sections="['regular-schedules', 'churches']" />
   </div>
 </template>

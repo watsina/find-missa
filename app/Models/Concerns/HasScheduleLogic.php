@@ -7,7 +7,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Shared schedule logic for ActivityTime (v1) and ActivitySchedule (v2).
+ * Shared schedule logic.
  *
  * Provides week-of-month constants, effective date scoping, schedule period
  * scoping, and monthly-nth occurrence checking.

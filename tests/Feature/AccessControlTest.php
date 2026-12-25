@@ -11,21 +11,18 @@ use Illuminate\Support\Facades\Context;
  * same way. Add new resources to this list.
  */
 dataset('team resources', [
-    'activity schedules' => ['activity-schedules', Models\ActivitySchedule::class, 'activity-times'],
-    'activity times' => ['activity-times', Models\ActivityTime::class, 'activity-times'],
-    'activity time exceptions' => ['activity-time-exceptions', Models\ActivityTimeException::class, 'activity-times'],
+    'activity schedules' => ['activity-schedules', Models\ActivitySchedule::class, 'schedules'],
     'churches' => ['churches', Models\Church::class, 'churches'],
     'dioceses' => ['dioceses', Models\Diocese::class, 'dioceses'],
-    'global exceptions' => ['global-activity-time-exceptions', Models\GlobalActivityTimeException::class, 'global-exceptions'],
     'holidays' => ['holidays', Models\Holiday::class, 'holidays'],
-    'liturgical schedules' => ['liturgical-schedules', Models\LiturgicalSchedule::class, 'activity-times'],
-    'one-time activities' => ['one-time-activities', Models\OneTimeActivity::class, 'activity-times'],
+    'liturgical schedules' => ['liturgical-schedules', Models\LiturgicalSchedule::class, 'schedules'],
+    'one-time activities' => ['one-time-activities', Models\OneTimeActivity::class, 'schedules'],
     'parishes' => ['parishes', Models\Parish::class, 'parishes'],
     'priests' => ['priests', Models\Priest::class, 'priests'],
     'roles' => ['roles', Models\Role::class, 'roles'],
-    'schedule overrides' => ['schedule-overrides', Models\ScheduleOverride::class, 'activity-times'],
+    'schedule overrides' => ['schedule-overrides', Models\ScheduleOverride::class, 'schedules'],
     'schedule periods' => ['schedule-periods', Models\SchedulePeriod::class, 'schedule-periods'],
-    'schedule rules' => ['schedule-rules', Models\ScheduleRule::class, 'activity-times'],
+    'schedule rules' => ['schedule-rules', Models\ScheduleRule::class, 'schedules'],
     'sub-parishes' => ['sub-parishes', Models\SubParish::class, 'sub-parishes'],
     'team invitations' => ['team-invitations', Models\TeamInvitation::class, 'team-members'],
 ]);

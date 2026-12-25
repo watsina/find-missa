@@ -113,6 +113,6 @@
       ensure they're working as intended.
     </DocWarning>
 
-    <DocRelated :sections="['schedule-exceptions', 'holidays', 'regular-schedules']" />
+    <DocRelated :sections="['holidays', 'regular-schedules']" />
   </div>
 </template>

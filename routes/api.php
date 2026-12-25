@@ -53,9 +53,6 @@ Route::middleware('auth', 'team')->group(function () {
     Route::apiResource('parishes', Controllers\ParishController::class)->except('destroy');
     Route::apiResource('priests', Controllers\PriestController::class)->except('show', 'destroy');
     Route::apiResource('sub-parishes', Controllers\SubParishController::class)->except('destroy');
-    Route::apiResource('activity-times', Controllers\ActivityTimeController::class);
-    Route::apiResource('activity-time-exceptions', Controllers\ActivityTimeExceptionController::class);
-    Route::apiResource('global-activity-time-exceptions', Controllers\GlobalActivityTimeExceptionController::class);
 
     // Holidays - custom routes must come before apiResource to avoid route conflicts
     Route::get('holidays/instances/{year}', [Controllers\HolidayController::class, 'instances'])->name('holidays.instances');

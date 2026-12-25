@@ -82,6 +82,6 @@
       </ul>
     </v-card>
 
-    <DocRelated :sections="['team-management', 'global-exceptions']" />
+    <DocRelated :sections="['team-management']" />
   </div>
 </template>

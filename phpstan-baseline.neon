@@ -121,30 +121,6 @@ parameters:
 			path: app/Http/Controllers/ActivityScheduleController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:effectiveOn\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/ActivityTimeController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:forSchedulePeriod\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/ActivityTimeController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:withoutSchedulePeriod\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/ActivityTimeController.php
-
-		-
-			message: '#^Variable \$activities might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: app/Http/Controllers/ActivityTimeController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$schedules\.$#'
 			identifier: property.notFound
 			count: 1
@@ -323,126 +299,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/ActivityScheduleResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeExceptionResource\:\:\$end_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeExceptionResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeExceptionResource\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeExceptionResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeExceptionResource\:\:\$reason\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeExceptionResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeExceptionResource\:\:\$start_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeExceptionResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$activity_type_description\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$bi_weekly_start_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$church_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$day_of_week\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$effective_from\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$effective_until\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$end_time\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$language\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$occurrence\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$schedule_period_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$start_time\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$type\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$week_of_month\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeResource\:\:\$week_of_month_label\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeResource.php
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\AdorationChapelExceptionResource\:\:\$adoration_chapel_id\.$#'
@@ -1007,36 +863,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/DioceseResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\GlobalActivityTimeExceptionResource\:\:\$end_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/GlobalActivityTimeExceptionResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\GlobalActivityTimeExceptionResource\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/GlobalActivityTimeExceptionResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\GlobalActivityTimeExceptionResource\:\:\$message\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/GlobalActivityTimeExceptionResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\GlobalActivityTimeExceptionResource\:\:\$reason\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/GlobalActivityTimeExceptionResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\GlobalActivityTimeExceptionResource\:\:\$start_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/GlobalActivityTimeExceptionResource.php
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\HolidayInstanceResource\:\:\$created_at\.$#'
@@ -2095,36 +1921,6 @@ parameters:
 			path: app/Models/ActivitySchedule.php
 
 		-
-			message: '#^Cannot call method gt\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/ActivityTime.php
-
-		-
-			message: '#^Cannot call method isSameDay\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/ActivityTime.php
-
-		-
-			message: '#^Cannot call method lt\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/ActivityTime.php
-
-		-
-			message: '#^Instanceof between string and App\\Enums\\ActivityOccurrence will always evaluate to false\.$#'
-			identifier: instanceof.alwaysFalse
-			count: 1
-			path: app/Models/ActivityTime.php
-
-		-
-			message: '#^PHPDoc type array of property App\\Models\\ActivityTimeException\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/ActivityTimeException.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getFormattedSchedule\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -2225,12 +2021,6 @@ parameters:
 			identifier: property.phpDocType
 			count: 1
 			path: app/Models/Diocese.php
-
-		-
-			message: '#^PHPDoc type array of property App\\Models\\GlobalActivityTimeException\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Models/GlobalActivityTimeException.php
 
 		-
 			message: '#^Method App\\Models\\Holiday\:\:getInstanceForYear\(\) should return App\\Models\\HolidayInstance\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
@@ -2431,90 +2221,6 @@ parameters:
 			path: app/Services/ActivityScheduleService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$church_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$day_of_week\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$end_time\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$exceptions\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$start_time\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$type\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Parameter \#1 \$dayActivities of method App\\Services\\ActivityTimeMigrationService\:\:splitByDayType\(\) expects array\<string, App\\Models\\ActivityTime\>, array\<Illuminate\\Database\\Eloquent\\Model\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Property App\\Models\\ActivitySchedule\:\:\$day_pattern \(string\) does not accept App\\Enums\\DayPattern\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Property App\\Models\\ActivitySchedule\:\:\$day_pattern \(string\) does not accept App\\Enums\\DayPattern\:\:Daily\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Property App\\Models\\ActivitySchedule\:\:\$day_pattern \(string\) does not accept App\\Enums\\DayPattern\:\:MonthlyNth\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Property App\\Models\\ActivitySchedule\:\:\$days_of_week \(string\|null\) does not accept array\<string\>\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Property App\\Models\\ScheduleOverride\:\:\$action \(string\) does not accept App\\Enums\\ScheduleAction\:\:Exclude\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Property App\\Models\\ScheduleOverride\:\:\$scope_type \(string\) does not accept App\\Enums\\ScheduleScope\:\:Church\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
-			message: '#^Property App\\Models\\ScheduleOverride\:\:\$target_times \(string\|null\) does not accept array\<int, string\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Services/ActivityTimeMigrationService.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -2609,18 +2315,6 @@ parameters:
 			identifier: identical.alwaysFalse
 			count: 2
 			path: app/Services/ScheduleRuleEvaluator.php
-
-		-
-			message: '#^PHPDoc type string of property Database\\Factories\\ActivityTimeExceptionFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: database/factories/ActivityTimeExceptionFactory.php
-
-		-
-			message: '#^PHPDoc type string of property Database\\Factories\\ActivityTimeFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: database/factories/ActivityTimeFactory.php
 
 		-
 			message: '#^PHPDoc type string of property Database\\Factories\\ChurchFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'

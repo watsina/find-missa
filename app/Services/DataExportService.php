@@ -8,7 +8,6 @@ use App\Models\Priest;
 use App\Models\Diocese;
 use App\Models\Holiday;
 use App\Models\SubParish;
-use App\Models\ActivityTime;
 use App\Models\ScheduleRule;
 use App\Models\SchedulePeriod;
 use App\Models\AdorationChapel;
@@ -17,13 +16,11 @@ use App\Models\OneTimeActivity;
 use App\Models\ActivitySchedule;
 use App\Models\ScheduleOverride;
 use App\Models\LiturgicalSchedule;
-use App\Models\ActivityTimeException;
 use App\Models\LiturgicalScheduleTime;
 use App\Models\AdorationChapelSchedule;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\AdorationChapelException;
 use Illuminate\Database\Eloquent\Builder;
-use App\Models\GlobalActivityTimeException;
 use App\Models\AdorationChapelScheduleDetail;
 
 class DataExportService
@@ -41,15 +38,12 @@ class DataExportService
         'priests' => Priest::class,
         'churches' => Church::class,
         'schedule_periods' => SchedulePeriod::class,
-        'activity_times' => ActivityTime::class,
         'activity_schedules' => ActivitySchedule::class,
-        'activity_time_exceptions' => ActivityTimeException::class,
         'holidays' => Holiday::class,
         'holiday_instances' => HolidayInstance::class,
         'liturgical_schedules' => LiturgicalSchedule::class,
         'liturgical_schedule_times' => LiturgicalScheduleTime::class,
         'one_time_activities' => OneTimeActivity::class,
-        'global_activity_time_exceptions' => GlobalActivityTimeException::class,
         'schedule_rules' => ScheduleRule::class,
         'schedule_overrides' => ScheduleOverride::class,
         'adoration_chapels' => AdorationChapel::class,
@@ -113,13 +107,10 @@ class DataExportService
             Priest::class,
             Church::class,
             SchedulePeriod::class,
-            ActivityTime::class,
             ActivitySchedule::class,
-            ActivityTimeException::class,
             Holiday::class,
             LiturgicalSchedule::class,
             OneTimeActivity::class,
-            GlobalActivityTimeException::class,
             ScheduleRule::class,
             ScheduleOverride::class,
             AdorationChapel::class,

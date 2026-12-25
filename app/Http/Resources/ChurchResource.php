@@ -32,7 +32,6 @@ class ChurchResource extends JsonResource
             'parishable_type' => $this->parishable_type,
             'parish' => $this->whenLoaded('parishable'),
             'priest_id' => $this->priest_id,
-            'activities' => ActivityTimeResource::collection($this->whenLoaded('activities')),
         ];
     }
 }

@@ -7,7 +7,6 @@ use App\Models\Parish;
 use App\Models\Diocese;
 use App\Enums\DayPattern;
 use App\Models\SubParish;
-use App\Models\ActivityTime;
 use App\Models\ActivitySchedule;
 use App\Imports\ActivitiesImport;
 use App\Imports\MassesDataImport;
@@ -30,7 +29,7 @@ beforeEach(function () {
 });
 
 describe('MassesDataImport', function () {
-    it('imports diocese, parishes, churches, and creates v2 activity schedules alongside legacy activity times', function () {
+    it('imports diocese, parishes, churches, and creates v2 activity schedules', function () {
         $csvContent = implode("\n", [
             'diocese_name,parish_name,parish_town,parish_district,sub_parish_name,sub_parish_town,sub_parish_district,church_name,city,day_of_week,language,start_time,end_time,activity_type',
             'Kampala Archdiocese,Ntinda Parish,Ntinda,Kampala,,, ,St Charles Church,Ntinda,Sunday,English,07:00,08:30,Mass',
@@ -108,13 +107,6 @@ describe('MassesDataImport', function () {
         expect($dailySchedule)->not->toBeNull();
         expect($dailySchedule->type)->toBe('adoration');
 
-        // Verify Legacy ActivityTime records were also created
-        expect(ActivityTime::where('church_id', $mainChurch->id)->count())->toBeGreaterThan(0);
-        expect(ActivityTime::where('church_id', $mainChurch->id)->where('day_of_week', 'Sunday')->exists())->toBeTrue();
-        expect(ActivityTime::where('church_id', $subChurch->id)->where('day_of_week', 'Monday')->exists())->toBeTrue();
-        expect(ActivityTime::where('church_id', $subChurch->id)->where('day_of_week', 'Wednesday')->exists())->toBeTrue();
-        expect(ActivityTime::where('church_id', $subChurch->id)->where('day_of_week', 'Friday')->exists())->toBeTrue();
-
         // Verify Church Details Resource formats regular schedule
         $mainChurch->load('activitySchedules');
         $resource = (new ChurchDetailsResource($mainChurch))->toArray(request());
@@ -134,18 +126,16 @@ describe('MassesDataImport', function () {
         Excel::import(new MassesDataImport($this->team), $file1);
 
         $initialSchedulesCount = ActivitySchedule::count();
-        $initialActivityTimesCount = ActivityTime::count();
 
         $file2 = UploadedFile::fake()->createWithContent('masses_repeat.csv', $csvContent);
         Excel::import(new MassesDataImport($this->team), $file2);
 
         expect(ActivitySchedule::count())->toBe($initialSchedulesCount);
-        expect(ActivityTime::count())->toBe($initialActivityTimesCount);
     });
 });
 
 describe('ActivitiesImport', function () {
-    it('imports activities for an existing diocese into v2 schedules and legacy times', function () {
+    it('imports activities for an existing diocese into v2 schedules', function () {
         $diocese = Diocese::factory()->create(['name' => 'Gulu Archdiocese', 'team_id' => $this->team->id]);
         $parish = Parish::factory()->create(['name' => 'Holy Rosary Parish', 'diocese_id' => $diocese->id, 'team_id' => $this->team->id]);
         $church = Church::factory()->create([
@@ -168,7 +158,6 @@ describe('ActivitiesImport', function () {
         expect(ActivitySchedule::where('church_id', $church->id)->where('type', 'mass')->where('day_pattern', DayPattern::Sunday)->exists())->toBeTrue();
         expect(ActivitySchedule::where('church_id', $church->id)->where('type', 'confession')->where('day_pattern', DayPattern::Saturday)->exists())->toBeTrue();
 
-        expect(ActivityTime::where('church_id', $church->id)->count())->toBe(2);
     });
 });
 

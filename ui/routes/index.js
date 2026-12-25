@@ -6,8 +6,6 @@ import teams from './teams';
 import acl from './acl';
 import parishes from './parishes';
 import churches from './churches';
-import activities from './activities';
-import globalExceptions from './global-activity-exceptions';
 import holidays from './holidays';
 import schedulePeriods from './schedule-periods';
 import subParishes from './sub-parishes';
@@ -29,8 +27,6 @@ export default [
       ...teams,
       ...acl,
       ...dioceses,
-      ...activities,
-      ...globalExceptions,
       ...holidays,
       ...schedulePeriods,
       ...parishes,

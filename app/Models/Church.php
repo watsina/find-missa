@@ -66,11 +66,6 @@ class Church extends BaseModel
         return $this->morphTo();
     }
 
-    public function activities(): HasMany
-    {
-        return $this->hasMany(ActivityTime::class);
-    }
-
     public function activitySchedules(): HasMany
     {
         return $this->hasMany(ActivitySchedule::class);

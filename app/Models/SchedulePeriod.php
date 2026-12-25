@@ -7,7 +7,6 @@ use Laravel\Scout\Searchable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Concerns\RecordsUserActions;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -59,14 +58,6 @@ class SchedulePeriod extends Model
             'is_active' => 'boolean',
             'is_recurring' => 'boolean',
         ];
-    }
-
-    /**
-     * Get the activity times associated with this schedule period.
-     */
-    public function activityTimes(): HasMany
-    {
-        return $this->hasMany(ActivityTime::class);
     }
 
     /**

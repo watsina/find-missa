@@ -9,7 +9,6 @@ use App\Models\Diocese;
 use App\Enums\DayPattern;
 use App\Models\SubParish;
 use Illuminate\Support\Str;
-use App\Models\ActivityTime;
 use App\Models\ActivitySchedule;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
@@ -111,7 +110,6 @@ class MassesDataImport extends DefaultValueBinder implements SkipsEmptyRows, ToC
             $dayOfWeek = $patternInfo['day_of_week'];
             $individualDays = $patternInfo['individual_days'];
 
-            // 1. Create or find ActivitySchedule (v2)
             $scheduleQuery = ActivitySchedule::where('church_id', $church->id)
                 ->where('type', $type)
                 ->where('start_time', $startTime)
@@ -145,24 +143,6 @@ class MassesDataImport extends DefaultValueBinder implements SkipsEmptyRows, ToC
                     'days_of_week' => $daysOfWeek,
                     'day_of_week' => $dayOfWeek,
                 ]);
-            }
-
-            // 2. Create legacy ActivityTime records for backward compatibility
-            foreach ($individualDays as $day) {
-                ActivityTime::firstOrCreate(
-                    [
-                        'occurrence' => 'weekly',
-                        'church_id' => $church->id,
-                        'type' => $kebabType,
-                        'start_time' => $startTime,
-                        'day_of_week' => $day,
-                    ],
-                    [
-                        'team_id' => $church->team_id ?? $teamId,
-                        'language' => $language,
-                        'end_time' => $endTime,
-                    ]
-                );
             }
         }
     }
