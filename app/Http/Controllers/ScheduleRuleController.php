@@ -5,19 +5,18 @@ namespace App\Http\Controllers;
 use App\Models\ScheduleRule;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use App\Http\Resources\ScheduleRuleResource;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use App\Http\Requests\ScheduleRule\StoreScheduleRuleRequest;
 use App\Http\Requests\ScheduleRule\UpdateScheduleRuleRequest;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ScheduleRuleController extends Controller
 {
+    #[Authorize('viewAny', ScheduleRule::class)]
     public function index(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', ScheduleRule::class);
-
         $scheduleRules = ScheduleRule::query()
             ->when($request->has('scope_type'), function (Builder $query) use ($request) {
                 $query->where('scope_type', $request->input('scope_type'));
@@ -43,35 +42,31 @@ class ScheduleRuleController extends Controller
         return ScheduleRuleResource::collection($scheduleRules);
     }
 
+    #[Authorize('create', ScheduleRule::class)]
     public function store(StoreScheduleRuleRequest $request): ScheduleRuleResource
     {
-        Gate::authorize('create', ScheduleRule::class);
-
         $scheduleRule = ScheduleRule::create($request->validated());
 
         return new ScheduleRuleResource($scheduleRule);
     }
 
+    #[Authorize('view', 'schedule_rule')]
     public function show(Request $request, ScheduleRule $scheduleRule): ScheduleRuleResource
     {
-        Gate::authorize('view', $scheduleRule);
-
         return new ScheduleRuleResource($scheduleRule);
     }
 
+    #[Authorize('update', 'schedule_rule')]
     public function update(UpdateScheduleRuleRequest $request, ScheduleRule $scheduleRule): ScheduleRuleResource
     {
-        Gate::authorize('update', $scheduleRule);
-
         $scheduleRule->update($request->validated());
 
         return new ScheduleRuleResource($scheduleRule);
     }
 
+    #[Authorize('delete', 'schedule_rule')]
     public function destroy(Request $request, ScheduleRule $scheduleRule): Response
     {
-        Gate::authorize('delete', $scheduleRule);
-
         $scheduleRule->delete();
 
         return response()->noContent();

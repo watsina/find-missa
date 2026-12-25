@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\AcceptInvitationController;
 use App\Http\Controllers\Auth\ProfilePhotoController;
 use Laravel\Fortify\Http\Controllers\NewPasswordController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
@@ -28,6 +29,12 @@ Route::middleware('guest')->group(function () {
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
     Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.update');
+});
+
+// The link in an invitation email is signed. Its signature covers both requests.
+Route::middleware('signed:relative')->controller(AcceptInvitationController::class)->group(function () {
+    Route::get('invitations/{invitation}', 'show')->name('invitations.show');
+    Route::post('invitations/{invitation}', 'store')->name('invitations.accept');
 });
 
 Route::middleware('auth')->group(function () {

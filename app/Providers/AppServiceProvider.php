@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Vite;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -59,19 +58,12 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Gate::before(function (User $user, string $ability) {
-            // Super admin bypass — always allow
             if ($user->is_admin) {
                 return true;
             }
 
-            // Only resolve known permission slugs (from config/acl.php).
-            // Unknown abilities (e.g. policy method names) return null
-            // so Laravel can resolve them through the normal policy chain.
-            if (Permission::exists($ability)) {
-                return $user->hasPermissionTo($ability) ?: null;
-            }
-
-            return null;
+            // Returning null leaves every other ability to its policy.
+            return Permission::exists($ability) ? $user->hasPermissionTo($ability) : null;
         });
 
         Gate::define('viewPulse', fn (User $user) => $user->is_admin);
@@ -100,20 +92,6 @@ class AppServiceProvider extends ServiceProvider
             return $this->map(function (string $value) {
                 return Str::lower($value);
             });
-        });
-
-        Builder::macro('getCacheKey', function (string $prefix = 'model') {
-            /** @var \Illuminate\Database\Eloquent\Builder $this */
-            /** @var \Illuminate\Database\Eloquent\Model $model */
-            $model = $this->getModel();
-
-            return vsprintf('%s-%s:%s:%s:%s', [
-                $prefix,
-                $model->getConnectionName(),
-                $model->getTable(),
-                $model->getKey(),
-                $model->getAttribute('updated_at'),
-            ]);
         });
     }
 }

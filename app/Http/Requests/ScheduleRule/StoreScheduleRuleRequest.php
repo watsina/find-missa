@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\ScheduleRule;
 
+use App\Models\Holiday;
 use App\Enums\DayPattern;
 use App\Enums\ActivityType;
+use App\Rules\ExistsInTeam;
 use App\Enums\ScheduleScope;
 use App\Enums\ScheduleAction;
 use Illuminate\Validation\Rule;
@@ -27,9 +29,11 @@ class StoreScheduleRuleRequest extends FormRequest
      */
     public function rules(): array
     {
+        $scope = ScheduleScope::tryFrom($this->input('scope_type')) ?? ScheduleScope::Church;
+
         return [
             'scope_type' => ['required', Rule::enum(ScheduleScope::class)],
-            'scope_id' => ['required', 'integer'],
+            'scope_id' => ['required', 'integer', new ExistsInTeam($scope->modelClass())],
             'name' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'condition_type' => ['required', Rule::enum(ScheduleRuleCondition::class)],
@@ -38,7 +42,7 @@ class StoreScheduleRuleRequest extends FormRequest
                 'nullable',
                 'array',
             ],
-            'condition_holidays.*' => ['string', 'exists:holidays,slug'],
+            'condition_holidays.*' => ['string', new ExistsInTeam(Holiday::class, 'slug')],
             'action' => ['required', Rule::enum(ScheduleAction::class)],
             'activity_type' => ['nullable', Rule::enum(ActivityType::class)],
             'target_times' => ['nullable', 'array'],

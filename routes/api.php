@@ -10,19 +10,25 @@ Route::get('/search-v2', AppUsers\SearchActivitiesV2Controller::class)->name('se
 Route::get('/church-details/{church}', AppUsers\GetChurchDetailsController::class)->name('church-details');
 Route::get('/holiday-info', AppUsers\HolidayInfoController::class)->name('holiday-info');
 
-// ACL - Permission categories (must be defined before apiResource to avoid route conflict)
-Route::middleware(['auth', 'userWithTeam'])
-    ->get('permissions/categories', [Controllers\Acl\PermissionsController::class, 'categories'])
-    ->name('permissions.categories');
+Route::middleware('auth')->group(function () {
+    // These work without a team, so people can always get to one.
+    Route::post('teams', [Controllers\TeamController::class, 'store'])->name('teams.store');
+    Route::put('switch-team', Controllers\SwitchTeamController::class)->name('switch-team');
 
-// Super-admin-only routes (hard abort(403) for non-admins)
-Route::middleware('auth', 'admin')->group(function () {
-    Route::apiResource('users', Controllers\UserController::class)->except('destroy');
+    Route::middleware('admin')->group(function () {
+        Route::apiResource('users', Controllers\UserController::class)->only('index', 'store', 'update');
+    });
 });
 
-// Authenticated routes that require a team context and use permission-based authorization
-Route::middleware('auth', 'userWithTeam')->group(function () {
-    // Data import/export (authorized via Gate checks in controllers)
+// Everything below is limited to the user's current team.
+Route::middleware('auth', 'team')->group(function () {
+    Route::get('dashboard', Controllers\DashboardController::class)->name('dashboard.index');
+    Route::get('action-logs', Controllers\UserActionLogController::class)->name('action-logs.index');
+
+    Route::singleton('team', Controllers\TeamController::class)->only('show', 'update');
+    Route::apiResource('team-members', Controllers\TeamMemberController::class)->only('update', 'destroy');
+    Route::apiResource('team-invitations', Controllers\TeamInvitationController::class)->only('store', 'destroy');
+
     Route::get('import-templates/{type}', Controllers\DownloadImportTemplateController::class)->name('import-templates.download');
     Route::post('import-data', Controllers\ImportDataController::class)->name('import-data');
     Route::post('import-churches/{diocese}', Controllers\ImportDioceseChurchesController::class)->name('import-churches');
@@ -36,30 +42,16 @@ Route::middleware('auth', 'userWithTeam')->group(function () {
         Route::get('import-status/{importId}', Controllers\ImportStatusController::class)->name('import-status');
     });
 
-    Route::apiResource('team.invitations', Controllers\TeamInvitationController::class)->only('index', 'store', 'destroy');
-    Route::apiResource('teams', Controllers\TeamController::class)->except('destroy');
-
-    Route::get('action-logs', Controllers\UserActionLogController::class);
-
-    // ACL - Viewing permissions/roles (authorized via Gate checks in controllers)
-});
-
-Route::middleware('auth', 'userWithTeam')->group(function () {
-
-    Route::get('dashboard', Controllers\DashboardController::class)->name('dashboard.index');
-    Route::put('switch-team', Controllers\SwitchTeamController::class);
-    Route::apiResource('team.members', Controllers\TeamMemberController::class)->only('index', 'show', 'update', 'destroy');
-
     // Sync Code Name Routes
     Route::post('churches/{church}/sync-codename', [Controllers\ChurchController::class, 'syncCodeName'])->name('churches.sync-codename');
     Route::post('parishes/{parish}/sync-codename', [Controllers\ParishController::class, 'syncCodeName'])->name('parishes.sync-codename');
-    Route::post('sub-parishes/{subParish}/sync-codename', [Controllers\SubParishController::class, 'syncCodeName'])->name('sub-parishes.sync-codename');
+    Route::post('sub-parishes/{sub_parish}/sync-codename', [Controllers\SubParishController::class, 'syncCodeName'])->name('sub-parishes.sync-codename');
     Route::post('dioceses/{diocese}/sync-codename', [Controllers\DioceseController::class, 'syncCodeName'])->name('dioceses.sync-codename');
 
     Route::apiResource('churches', Controllers\ChurchController::class)->except('destroy');
     Route::apiResource('dioceses', Controllers\DioceseController::class)->except('destroy');
     Route::apiResource('parishes', Controllers\ParishController::class)->except('destroy');
-    Route::apiResource('priests', Controllers\PriestController::class)->except('destroy');
+    Route::apiResource('priests', Controllers\PriestController::class)->except('show', 'destroy');
     Route::apiResource('sub-parishes', Controllers\SubParishController::class)->except('destroy');
     Route::apiResource('activity-times', Controllers\ActivityTimeController::class);
     Route::apiResource('activity-time-exceptions', Controllers\ActivityTimeExceptionController::class);
@@ -98,7 +90,6 @@ Route::middleware('auth', 'userWithTeam')->group(function () {
     Route::put('churches/{church}/adoration-chapel/exceptions/{exception}', [Controllers\AdorationChapelExceptionController::class, 'update'])->name('churches.adoration-chapel.exceptions.update');
     Route::delete('churches/{church}/adoration-chapel/exceptions/{exception}', [Controllers\AdorationChapelExceptionController::class, 'destroy'])->name('churches.adoration-chapel.exceptions.destroy');
 
-    // ACL - Team-scoped roles (authorization handled in form requests)
-    Route::apiResource('roles', Controllers\Acl\RolesController::class)->only('index', 'show', 'store', 'update', 'destroy');
-    Route::apiResource('user.roles', Controllers\Acl\UserRolesController::class)->only('index', 'store');
+    Route::apiResource('roles', Controllers\Acl\RolesController::class)->except('show');
+    Route::get('permissions/categories', [Controllers\Acl\PermissionsController::class, 'categories'])->name('permissions.categories');
 });

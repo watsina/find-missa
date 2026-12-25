@@ -4,117 +4,68 @@ namespace App\Models\Concerns;
 
 use App\Models\Team;
 use App\Models\TeamMember;
+use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 trait HasTeams
 {
     /**
-     * Get the current team of the user's context.
+     * The team the user is working in.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo<Team, $this>
      */
-    public function currentTeam()
+    public function currentTeam(): BelongsTo
     {
         return $this->belongsTo(Team::class, 'current_team_id');
     }
 
     /**
-     * Switch the user's context to the given team.
-     *
-     * @param  mixed  $team
-     * @return bool
+     * @return BelongsToMany<Team, $this, TeamMember>
      */
-    public function switchTeam($team, $isLoggedInUser = true)
+    public function teams(): BelongsToMany
     {
-        if (! $this->belongsToTeam($team)) {
-            return false;
-        }
-
-        $this->update(['current_team_id' => $team->id]);
-
-        $this->setRelation('currentTeam', $team);
-
-        if ($isLoggedInUser) {
-            session()->put('current_team_id', $team->id);
-        }
-
-        return true;
+        return $this->belongsToMany(Team::class, TeamMember::class)->withTimestamps();
     }
 
     /**
-     * Get all of the teams the user owns or belongs to.
-     *
-     * @return \Illuminate\Support\Collection
+     * @return HasMany<Team, $this>
      */
-    public function allTeams()
-    {
-        return $this->ownedTeams->merge($this->teams)->sortBy('name');
-    }
-
-    /**
-     * Determine if the user owns the given team.
-     *
-     * @param  mixed  $team
-     * @return bool
-     */
-    public function ownsTeam($team)
-    {
-        if (is_null($team)) {
-            return false;
-        }
-
-        return $this->id == $team->user_id;
-    }
-
-    /**
-     * Get all of the teams the user belongs to.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
-     */
-    public function teams()
-    {
-        return $this->belongsToMany(Team::class, TeamMember::class)
-            ->withTimestamps()
-            ->as('membership');
-    }
-
-    /**
-     * Get all of the teams the user owns.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
-    public function ownedTeams()
+    public function ownedTeams(): HasMany
     {
         return $this->hasMany(Team::class);
     }
 
     /**
-     * Determine if the user belongs to the given team.
+     * Get every team the user can work in. Super admins can work in all of them.
      *
-     * @param  mixed  $team
-     * @return bool
+     * @return Collection<int, Team>
      */
-    public function belongsToTeam($team)
+    public function allTeams(): Collection
     {
-        if (is_null($team)) {
-            return false;
-        }
+        $teams = $this->is_admin
+            ? Team::all()
+            : $this->ownedTeams()->get()->merge($this->teams()->get());
 
-        return $this->ownsTeam($team) || $this->teams->contains(function ($t) use ($team) {
-            return $t->id === $team->id;
-        });
+        return $teams->sortBy('name')->values();
     }
 
-    /**
-     * Determine if the user belongs to the same team as the logged in user
-     */
-    public function hasAuthUserTeam()
+    public function ownsTeam(Team $team): bool
     {
-        if (! session()->has('current_team_id')) {
-            return false;
-        }
+        return $this->id === $team->user_id;
+    }
 
-        return $this->allTeams()->contains(function ($team) {
-            return $team->id === session()->get('current_team_id');
-        });
+    public function canAccessTeam(Team $team): bool
+    {
+        return $this->is_admin
+            || $this->ownsTeam($team)
+            || $this->teams()->whereKey($team->id)->exists();
+    }
+
+    public function switchTeam(?Team $team): void
+    {
+        $this->update(['current_team_id' => $team?->id]);
+        $this->setRelation('currentTeam', $team);
     }
 }

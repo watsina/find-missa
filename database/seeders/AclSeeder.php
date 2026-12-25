@@ -48,16 +48,11 @@ class AclSeeder extends Seeder
      *
      * Renames any legacy permission slugs in role_permissions, then removes
      * any role_permissions entries that no longer match a valid config permission.
-     * Finally flushes the application cache to bust User::info() cached payloads.
      */
     public function run(): void
     {
         $this->renameLegacyPermissions();
         $this->pruneInvalidPermissions();
-
-        // Flush the application cache to bust User::info() cached payloads
-        // which contain permission names and are cached for 5 minutes.
-        cache()->flush();
 
         $this->command->info('ACL permissions synchronized successfully.');
     }

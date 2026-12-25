@@ -15,6 +15,12 @@ export default [
     component: () => import('@/pages/auth/ResetPassword'),
   },
   {
+    path: '/invitations/:id',
+    name: 'invitations.accept',
+    props: true,
+    component: () => import('@/pages/auth/AcceptInvitation'),
+  },
+  {
     path: '/auth/two-factor-challenge',
     name: 'auth.two-factor-challenge',
     component: () => import('@/pages/auth/TwoFactorChallenge'),

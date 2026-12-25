@@ -16,18 +16,18 @@
   const selectedRole = ref(null);
 
   const authStore = useAuthStore();
-  const authUser = computed(() => authStore?.user);
-  const currentTeam = computed(() => authStore?.currentTeam);
+  const currentTeam = computed(() => authStore.current_team);
+  const canViewRoles = computed(() => authStore.hasPermission('roles.read'));
+  const canManageRoles = computed(() => authStore.hasPermission('roles.write'));
 
-  const canManageRoles = computed(
-    () =>
-      authUser.value?.is_admin ||
-      authUser.value?.owns_current_team ||
-      authUser.value?.permissions?.includes('roles.write'),
-  );
-
-  const canDeleteRoles = computed(
-    () => authUser.value?.is_admin || authUser.value?.owns_current_team,
+  // The API refuses permissions that the user doesn't have, so don't offer them.
+  const grantableCategories = computed(() =>
+    permissionCategories.value
+      .map((category) => ({
+        ...category,
+        permissions: category.permissions.filter(({ name }) => authStore.hasPermission(name)),
+      }))
+      .filter((category) => category.permissions.length > 0),
   );
 
   onMounted(() => {
@@ -106,11 +106,11 @@
         type="list-item-three-line@3"
       ></v-skeleton-loader>
 
-      <template v-else-if="!canManageRoles">
+      <template v-else-if="!canViewRoles">
         <v-card class="tw:text-center tw:py-8">
           <v-card-text>
             <v-icon class="tw:mb-4" color="grey" :icon="mdiShieldAccount" size="64" />
-            <p class="tw:text-lg">You don't have permission to manage roles.</p>
+            <p class="tw:text-lg">You don't have permission to see roles.</p>
           </v-card-text>
         </v-card>
       </template>
@@ -124,7 +124,12 @@
               Create roles to manage permissions for
               {{ currentTeam?.name || 'your team' }}.
             </p>
-            <v-btn color="primary" :prepend-icon="mdiPlus" @click="openCreateModal">
+            <v-btn
+              v-if="canManageRoles"
+              color="primary"
+              :prepend-icon="mdiPlus"
+              @click="openCreateModal"
+            >
               Create Your First Role
             </v-btn>
           </v-card-text>
@@ -137,7 +142,7 @@
             <role-expansion-panel
               v-for="role in roles"
               :key="role.id"
-              :can-delete="canDeleteRoles"
+              :can-delete="canManageRoles"
               :can-edit="canManageRoles"
               :data-role="role"
               :permission-categories="permissionCategories"
@@ -151,7 +156,7 @@
 
     <RoleModal
       v-model="showRoleModal"
-      :permission-categories="permissionCategories"
+      :permission-categories="grantableCategories"
       :role="selectedRole"
       @created="onRoleCreated"
       @updated="onRoleUpdated"

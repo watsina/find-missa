@@ -3,9 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Context;
 use App\Models\Concerns\RecordsUserActions;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * A team manages the churches of one country.
+ */
 class Team extends Model
 {
     /** @use HasFactory<\Database\Factories\TeamFactory> */
@@ -16,23 +22,41 @@ class Team extends Model
     protected $guarded = [];
 
     /**
-     * Get all of the members that belong to the team.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     * Get the ID of the team this request works in, or null on public pages.
      */
-    public function members()
+    public static function currentId(): ?int
     {
-        return $this->belongsToMany(User::class, TeamMember::class)
-            ->withTimestamps()
-            ->as('membership');
+        return Context::get('team_id');
     }
 
     /**
-     * Get all of the pending member invitations for the team.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * Limit every team-owned model to this team for the rest of the request.
      */
-    public function invitations()
+    public function makeCurrent(): void
+    {
+        Context::add('team_id', $this->id);
+    }
+
+    /**
+     * @return BelongsToMany<User, $this, TeamMember>
+     */
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, TeamMember::class)->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<TeamMember, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(TeamMember::class);
+    }
+
+    /**
+     * @return HasMany<TeamInvitation, $this>
+     */
+    public function invitations(): HasMany
     {
         return $this->hasMany(TeamInvitation::class);
     }

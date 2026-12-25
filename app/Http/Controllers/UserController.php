@@ -4,10 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\UserCollection;
-use App\Http\Requests\UserStoreRequest;
-use App\Http\Requests\UserUpdateRequest;
 
 class UserController extends Controller
 {
@@ -19,19 +18,14 @@ class UserController extends Controller
         return new UserCollection($users);
     }
 
-    public function store(UserStoreRequest $request): UserResource
+    public function store(UserRequest $request): UserResource
     {
         $user = User::create($request->validated());
 
         return new UserResource($user);
     }
 
-    public function show(Request $request, User $user): UserResource
-    {
-        return new UserResource($user);
-    }
-
-    public function update(UserUpdateRequest $request, User $user): UserResource
+    public function update(UserRequest $request, User $user): UserResource
     {
         $user->update($request->validated());
 

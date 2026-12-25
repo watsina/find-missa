@@ -43,7 +43,8 @@ class StoreSchedulePeriodRequest extends FormRequest
             'end_date' => ['required', 'date', 'after:start_date'],
             'is_active' => ['sometimes', 'boolean'],
             'is_recurring' => ['sometimes', 'boolean'],
-            'is_universal' => ['sometimes', 'boolean'],
+            // Universal periods apply to every team, so only super admins add them.
+            'is_universal' => ['sometimes', $this->user()->is_admin ? 'boolean' : 'declined'],
         ];
     }
 

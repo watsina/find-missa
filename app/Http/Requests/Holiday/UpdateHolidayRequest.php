@@ -49,7 +49,6 @@ class UpdateHolidayRequest extends FormRequest
 
             // Categorization
             'is_holy_day_of_obligation' => ['boolean'],
-            'is_universal' => ['boolean'],
             'is_moveable' => ['boolean'],
             'suppresses_regular_schedule' => ['boolean'],
 

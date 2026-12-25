@@ -3,43 +3,39 @@
 namespace App\Rules;
 
 use Closure;
+use App\Models\Team;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
- * Validates that a model exists within the current team's scope.
- *
- * This rule uses Eloquent to check existence, which automatically applies
- * the TeamScope global scope for models that use the BelongsToTeam trait.
- * This ensures users cannot reference records from other teams.
+ * Checks that a record exists and that the current team may use it. Laravel's
+ * own "exists" rule doesn't know about teams, so it would accept a record that
+ * belongs to another one.
  */
 class ExistsInTeam implements ValidationRule
 {
     /**
-     * Create a new rule instance.
-     *
-     * @param  class-string<Model>  $modelClass  The fully qualified model class name
-     * @param  string  $column  The column to check against (default: 'id')
+     * @param  class-string<Model>  $modelClass
      */
     public function __construct(
         protected string $modelClass,
         protected string $column = 'id'
     ) {}
 
-    /**
-     * Run the validation rule.
-     *
-     * @param  \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString  $fail
-     */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if ($value === null) {
             return;
         }
 
-        // Using Eloquent query applies the TeamScope automatically
-        // for models that extend BaseModel (which uses BelongsToTeam trait)
+        // TeamScope limits team-owned models to the current team. Models that
+        // also have universal records offer a scope for both.
         $exists = $this->modelClass::query()
+            ->when(
+                method_exists($this->modelClass, 'scopeAvailableForTeam'),
+                fn (Builder $query) => $query->scopes(['availableForTeam' => Team::currentId()])
+            )
             ->where($this->column, $value)
             ->exists();
 

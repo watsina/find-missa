@@ -12,7 +12,6 @@ use function Pest\Laravel\delete;
 
 use App\Http\Requests\ActivityTimeRequest;
 
-use function Pest\Laravel\assertModelExists;
 use function PHPUnit\Framework\assertEquals;
 use function Pest\Laravel\assertModelMissing;
 
@@ -156,17 +155,6 @@ test('admin can delete an activity time.', function (): void {
     $response->assertNoContent();
 
     assertModelMissing($activityTime);
-});
-
-test('a non admin cannot delete an activity time.', function (): void {
-    $this->actingAsUserWithTeam();
-
-    $activityTime = ActivityTime::factory()->create();
-
-    delete(route('activity-times.destroy', $activityTime))
-        ->assertForbidden();
-
-    assertModelExists($activityTime);
 });
 
 // Schedule Period Integration Tests

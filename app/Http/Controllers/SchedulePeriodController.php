@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\SchedulePeriod;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Gate;
 use App\Http\Resources\SchedulePeriodResource;
 use App\Http\Requests\StoreSchedulePeriodRequest;
 use App\Http\Requests\UpdateSchedulePeriodRequest;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class SchedulePeriodController extends Controller
@@ -16,10 +16,9 @@ class SchedulePeriodController extends Controller
     /**
      * Display a listing of the resource.
      */
+    #[Authorize('viewAny', SchedulePeriod::class)]
     public function index(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', SchedulePeriod::class);
-
         $teamId = $request->user()->currentTeam?->id;
 
         $periods = SchedulePeriod::search($request->search)
@@ -80,10 +79,9 @@ class SchedulePeriodController extends Controller
     /**
      * Display the specified resource.
      */
+    #[Authorize('view', 'schedule_period')]
     public function show(SchedulePeriod $schedulePeriod): SchedulePeriodResource
     {
-        Gate::authorize('view', $schedulePeriod);
-
         return new SchedulePeriodResource($schedulePeriod);
     }
 
@@ -102,10 +100,9 @@ class SchedulePeriodController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+    #[Authorize('delete', 'schedule_period')]
     public function destroy(SchedulePeriod $schedulePeriod): JsonResponse
     {
-        Gate::authorize('delete', $schedulePeriod);
-
         $schedulePeriod->delete();
 
         return response()->json(null, 204);
@@ -114,10 +111,9 @@ class SchedulePeriodController extends Controller
     /**
      * Get schedule periods that are currently active.
      */
+    #[Authorize('viewAny', SchedulePeriod::class)]
     public function current(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', SchedulePeriod::class);
-
         $teamId = $request->user()->currentTeam?->id;
 
         $periods = SchedulePeriod::query()
@@ -133,10 +129,9 @@ class SchedulePeriodController extends Controller
     /**
      * Get upcoming schedule periods.
      */
+    #[Authorize('viewAny', SchedulePeriod::class)]
     public function upcoming(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', SchedulePeriod::class);
-
         $teamId = $request->user()->currentTeam?->id;
 
         $periods = SchedulePeriod::query()
@@ -152,10 +147,9 @@ class SchedulePeriodController extends Controller
     /**
      * Check for overlapping schedule periods with a given date range.
      */
+    #[Authorize('viewAny', SchedulePeriod::class)]
     public function checkOverlap(Request $request): JsonResponse
     {
-        Gate::authorize('viewAny', SchedulePeriod::class);
-
         $request->validate([
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after:start_date'],

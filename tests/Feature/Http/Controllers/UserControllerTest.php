@@ -1,100 +1,46 @@
 <?php
 
-namespace Tests\Feature\Http\Controllers;
-
 use App\Models\User;
 
-use function Pest\Faker\fake;
-use function Pest\Laravel\get;
-use function Pest\Laravel\put;
-use function Pest\Laravel\post;
-use function Pest\Laravel\delete;
-
-use App\Http\Requests\UserStoreRequest;
-use App\Http\Controllers\UserController;
-use App\Http\Requests\UserUpdateRequest;
-
-use function Pest\Laravel\assertSoftDeleted;
-
-beforeEach(fn () => $this->actingAsSuperAdmin());
-
-test('index behaves as expected', function (): void {
-    $users = User::factory()->count(3)->create();
-
-    $response = get(route('users.index'));
-
-    $response->assertOk();
-    $response->assertJsonStructure([]);
-});
-
-test('store uses form request validation')
-    ->assertActionUsesFormRequest(
-        UserController::class,
-        'store',
-        UserStoreRequest::class
-    );
-
-test('store saves', function (): void {
-    $name = fake()->name();
-    $email = fake()->safeEmail();
-
-    $response = post(route('users.store'), [
-        'name' => $name,
-        'email' => $email,
-    ]);
-
-    $users = User::query()
-        ->where('name', $name)
-        ->where('email', $email)
-        ->get();
-    expect($users)->toHaveCount(1);
-    $user = $users->first();
-
-    $response->assertCreated();
-    $response->assertJsonStructure([]);
-});
-
-test('show behaves as expected', function (): void {
+test('only super admins manage users', function () {
     $user = User::factory()->create();
+    $this->actingAsUserWithTeam();
 
-    $response = get(route('users.show', $user));
-
-    $response->assertOk();
-    $response->assertJsonStructure([]);
+    $this->getJson(route('users.index'))->assertForbidden();
+    $this->postJson(route('users.store'), ['name' => 'Jane', 'email' => 'jane@example.com'])->assertForbidden();
+    $this->putJson(route('users.update', $user), ['name' => 'Jane', 'email' => 'jane@example.com'])->assertForbidden();
 });
 
-test('update uses form request validation')
-    ->assertActionUsesFormRequest(
-        UserController::class,
-        'update',
-        UserUpdateRequest::class
-    );
+test('a super admin sees every user', function () {
+    User::factory(3)->create();
+    $this->actingAsSuperAdmin();
 
-test('update behaves as expected', function (): void {
-    $user = User::factory()->create();
-    $name = fake()->name();
-    $email = fake()->safeEmail();
-
-    $response = put(route('users.update', $user), [
-        'name' => $name,
-        'email' => $email,
-    ]);
-
-    $user->refresh();
-
-    $response->assertOk();
-    $response->assertJsonStructure([]);
-
-    expect($name)->toEqual($user->name);
-    expect($email)->toEqual($user->email);
+    $this->getJson(route('users.index'))->assertOk()->assertJsonCount(4, 'data');
 });
 
-test('destroy deletes and responds with', function (): void {
+test('a super admin adds a user', function () {
+    $this->actingAsSuperAdmin();
+
+    $this->postJson(route('users.store'), ['name' => 'Jane', 'email' => 'jane@example.com', 'is_super_admin' => true])
+        ->assertCreated()
+        ->assertJsonPath('data.is_admin', false);
+
+    $this->assertDatabaseHas('users', ['name' => 'Jane', 'email' => 'jane@example.com']);
+});
+
+test('a super admin updates a user', function () {
     $user = User::factory()->create();
+    $this->actingAsSuperAdmin();
 
-    $response = delete(route('users.destroy', $user));
+    $this->putJson(route('users.update', $user), ['name' => 'Jane', 'email' => 'jane@example.com'])->assertOk();
 
-    $response->assertNoContent();
+    expect($user->fresh())->name->toBe('Jane')->email->toBe('jane@example.com');
+});
 
-    assertSoftDeleted($user);
-})->todo('not suppported at the moment');
+test('two users cannot share an email address', function () {
+    [$jane, $john] = User::factory(2)->create();
+    $this->actingAsSuperAdmin();
+
+    $this->putJson(route('users.update', $jane), ['name' => 'Jane', 'email' => $john->email])->assertJsonValidationErrors('email');
+    $this->putJson(route('users.update', $jane), ['name' => 'Jane', 'email' => $jane->email])->assertOk();
+});

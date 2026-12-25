@@ -4,6 +4,7 @@ namespace App\Http\Requests\ScheduleOverride;
 
 use App\Enums\DayPattern;
 use App\Enums\ActivityType;
+use App\Rules\ExistsInTeam;
 use App\Enums\ScheduleScope;
 use App\Enums\ScheduleAction;
 use Illuminate\Validation\Rule;
@@ -26,9 +27,11 @@ class StoreScheduleOverrideRequest extends FormRequest
      */
     public function rules(): array
     {
+        $scope = ScheduleScope::tryFrom($this->input('scope_type')) ?? ScheduleScope::Church;
+
         return [
             'scope_type' => ['required', Rule::enum(ScheduleScope::class)],
-            'scope_id' => ['required', 'integer'],
+            'scope_id' => ['required', 'integer', new ExistsInTeam($scope->modelClass())],
             'name' => ['nullable', 'string', 'max:255'],
             'reason' => ['nullable', 'string', 'max:1000'],
             'start_date' => ['required', 'date'],

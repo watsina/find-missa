@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Str;
@@ -51,5 +52,23 @@ class UserFactory extends Factory
             $team->members()->attach($user);
             $user->update(['current_team_id' => $team->id]);
         });
+    }
+
+    /**
+     * Make the user a member of the team, with a role that has the given permissions.
+     *
+     * @param  array<int, string>  $permissions
+     */
+    public function memberOf(Team $team, array $permissions = []): static
+    {
+        return $this
+            ->state(['current_team_id' => $team->id])
+            ->afterCreating(function (User $user) use ($team, $permissions) {
+                $team->members()->attach($user);
+
+                $role = Role::factory()->forTeam($team)->create();
+                $role->syncPermissions($permissions);
+                $user->roles()->attach($role);
+            });
     }
 }

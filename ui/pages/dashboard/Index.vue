@@ -11,7 +11,9 @@
 
   const store = useAuthStore();
 
-  const user = computed(() => store?.user);
+  const canImport = computed(() => store.hasPermission('data.import'));
+  const canExport = computed(() => store.hasPermission('data.export'));
+  const canViewLogs = computed(() => store.hasPermission('action-logs.read'));
 
   const isFetching = ref(false);
   const showExportModal = ref(false);
@@ -50,18 +52,20 @@
       </h2>
     </template>
 
-    <export-data-modal v-if="user?.is_admin" v-model:show-modal="showExportModal" />
-    <import-data-modal v-if="user?.is_admin" v-model:show-modal="showUploadModal" />
+    <export-data-modal v-if="canExport" v-model:show-modal="showExportModal" />
+    <import-data-modal v-if="canImport" v-model:show-modal="showUploadModal" />
 
     <v-container>
       <v-row class="py-12">
         <v-col class="tw:flex tw:justify-between tw:items-center" cols="12">
           <div class="p-6 text-gray-900 dark:text-gray-100">Welcome to your dashboard</div>
-          <div v-if="user?.is_admin" class="tw:flex tw:gap-2">
-            <PrimaryButton class="tw:mr-2" @click="showUploadModal = true">
+          <div class="tw:flex tw:gap-2">
+            <PrimaryButton v-if="canImport" class="tw:mr-2" @click="showUploadModal = true">
               Upload Data
             </PrimaryButton>
-            <PrimaryButton @click="showExportModal = true"> Export Data </PrimaryButton>
+            <PrimaryButton v-if="canExport" @click="showExportModal = true">
+              Export Data
+            </PrimaryButton>
           </div>
         </v-col>
         <template v-if="isFetching">
@@ -104,7 +108,7 @@
             </v-card-actions>
           </v-card>
         </v-col>
-        <v-col v-if="user?.is_admin" cols="12">
+        <v-col v-if="canViewLogs" cols="12">
           <action-logs />
         </v-col>
       </v-row>

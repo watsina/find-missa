@@ -10,7 +10,7 @@
   import useAuthStore from '@/stores/useAuthStore';
   import { notify } from '@/utils';
 
-  const props = defineProps({
+  defineProps({
     availableRoles: { type: Array, required: true },
   });
 
@@ -35,11 +35,15 @@
   };
 
   const addTeamMember = () => {
-    form.post(`/api/v1/team/${props.team?.id}/invitations`, {
+    form.post('/api/v1/team-invitations', {
       onSuccess: ({ data }) => {
         form.reset();
-        team.value.invitations?.push(data?.data || data);
-        notify.success('Team member was added successfully.');
+        // Inviting someone again replaces their first invitation.
+        team.value.invitations = [
+          ...team.value.invitations.filter(({ id }) => id !== data.id),
+          data,
+        ];
+        notify.success(`We sent an invitation to ${data.email}.`);
       },
       onError: () => notify.error('Something went wrong.'),
     });
@@ -50,12 +54,13 @@
   <div v-if="canAddTeamMembers">
     <SectionBorder />
 
-    <!-- Add Team Member -->
+    <!-- Invite Team Member -->
     <FormSection @submitted="addTeamMember">
-      <template #title> Add Team Member </template>
+      <template #title> Invite Team Member </template>
 
       <template #description>
-        Add a new team member to your team, allowing them to collaborate with you.
+        Invite someone to your team, allowing them to collaborate with you. They get an email with a
+        link that works for 7 days. If it expires, invite them again.
       </template>
 
       <template #form>

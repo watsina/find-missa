@@ -4,19 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Team;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class SwitchTeamController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
-    public function __invoke(Request $request)
+    public function __invoke(Request $request): Response
     {
-        $team = Team::findOrFail($request->team_id);
+        $team = Team::findOrFail($request->integer('team_id'));
 
-        if (! $request->user()->switchTeam($team)) {
-            abort(404);
-        }
+        abort_unless($request->user()->canAccessTeam($team), 404);
+
+        $request->user()->switchTeam($team);
 
         return response()->noContent();
     }

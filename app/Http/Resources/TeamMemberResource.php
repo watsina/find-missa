@@ -17,7 +17,6 @@ class TeamMemberResource extends JsonResource
         return [
             'id' => $this->id,
             'user' => new UserResource($this->whenLoaded('user')),
-            'team' => new TeamResource($this->whenLoaded('team')),
         ];
     }
 }

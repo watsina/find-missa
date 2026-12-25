@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Gate;
 use App\Models\GlobalActivityTimeException;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use App\Http\Requests\GlobalActivityTimeExceptionRequest;
 
 class GlobalActivityTimeExceptionController extends Controller
@@ -11,20 +11,18 @@ class GlobalActivityTimeExceptionController extends Controller
     /**
      * Display a listing of the resource.
      */
+    #[Authorize('viewAny', GlobalActivityTimeException::class)]
     public function index()
     {
-        Gate::authorize('viewAny', GlobalActivityTimeException::class);
-
         return GlobalActivityTimeException::paginate(10)->toResourceCollection();
     }
 
     /**
      * Store a newly created resource in storage.
      */
+    #[Authorize('create', GlobalActivityTimeException::class)]
     public function store(GlobalActivityTimeExceptionRequest $request)
     {
-        Gate::authorize('create', GlobalActivityTimeException::class);
-
         $activityTimeException = GlobalActivityTimeException::create($request->validated());
 
         return $activityTimeException->toResource();
@@ -33,20 +31,18 @@ class GlobalActivityTimeExceptionController extends Controller
     /**
      * Display the specified resource.
      */
+    #[Authorize('view', 'global_activity_time_exception')]
     public function show(GlobalActivityTimeException $globalActivityTimeException)
     {
-        Gate::authorize('view', $globalActivityTimeException);
-
         return $globalActivityTimeException->toResource();
     }
 
     /**
      * Update the specified resource in storage.
      */
+    #[Authorize('update', 'global_activity_time_exception')]
     public function update(GlobalActivityTimeExceptionRequest $request, GlobalActivityTimeException $globalActivityTimeException)
     {
-        Gate::authorize('update', $globalActivityTimeException);
-
         $globalActivityTimeException->update($request->validated());
 
         return $globalActivityTimeException->toResource();
@@ -55,10 +51,9 @@ class GlobalActivityTimeExceptionController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+    #[Authorize('delete', 'global_activity_time_exception')]
     public function destroy(GlobalActivityTimeException $globalActivityTimeException)
     {
-        Gate::authorize('delete', $globalActivityTimeException);
-
         $globalActivityTimeException->delete();
 
         return response()->noContent();

@@ -4,59 +4,46 @@ namespace App\Http\Controllers;
 
 use App\Models\Team;
 use Illuminate\Http\Request;
-use App\Actions\Teams\CreateTeam;
+use App\Http\Requests\TeamRequest;
 use App\Http\Resources\TeamResource;
 use Illuminate\Support\Facades\Gate;
-use App\Actions\Teams\UpdateTeamName;
-use App\Http\Resources\TeamCollection;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 
 class TeamController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Create a team for a new country, and start working in it.
      */
-    public function index()
+    #[Authorize('create', Team::class)]
+    public function store(TeamRequest $request): TeamResource
     {
-        Gate::authorize('viewAny', Team::class);
+        $team = $request->user()->ownedTeams()->create($request->validated());
 
-        $teams = Team::all();
-
-        return new TeamCollection($teams);
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(CreateTeam $createTeam, Request $request)
-    {
-        Gate::authorize('create', Team::class);
-
-        $team = $createTeam->handle($request);
+        $request->user()->switchTeam($team);
 
         return new TeamResource($team);
     }
 
     /**
-     * Display the specified resource.
+     * Show the current team with its members and pending invitations.
      */
-    public function show(Team $team)
+    public function show(Request $request): TeamResource
     {
+        $team = $request->user()->currentTeam;
+
         Gate::authorize('view', $team);
 
-        $team->loadMissing('members.roles', 'invitations');
-
-        return new TeamResource($team);
+        return new TeamResource($team->load('memberships.user.roles', 'invitations.role'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateTeamName $updateTeamName, Request $request, Team $team)
+    public function update(TeamRequest $request): TeamResource
     {
+        $team = $request->user()->currentTeam;
+
         Gate::authorize('update', $team);
 
-        $updateTeamName->handle($request, $team);
+        $team->update($request->validated());
 
-        return response()->noContent();
+        return new TeamResource($team);
     }
 }

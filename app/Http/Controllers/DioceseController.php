@@ -4,17 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Diocese;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\DioceseRequest;
 use App\Http\Resources\DioceseResource;
 use App\Http\Resources\DioceseCollection;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 
 class DioceseController extends Controller
 {
+    #[Authorize('viewAny', Diocese::class)]
     public function index(Request $request): DioceseCollection
     {
-        Gate::authorize('viewAny', Diocese::class);
-
         $dioceses = Diocese::search($request->search)
             ->query(fn ($q) => $q->withCount('parishes'))
             ->paginate($perPage = $this->getItemsPerPage($request), $pageName = 'page', $page = $request->page ?? 1);
@@ -22,10 +21,9 @@ class DioceseController extends Controller
         return new DioceseCollection($dioceses);
     }
 
+    #[Authorize('create', Diocese::class)]
     public function store(DioceseRequest $request): DioceseResource
     {
-        Gate::authorize('create', Diocese::class);
-
         $diocese = Diocese::create($request->validated());
 
         $diocese->loadMissing('parishes');
@@ -33,19 +31,17 @@ class DioceseController extends Controller
         return new DioceseResource($diocese);
     }
 
+    #[Authorize('view', 'diocese')]
     public function show(Request $request, Diocese $diocese): DioceseResource
     {
-        Gate::authorize('view', $diocese);
-
         $diocese->loadMissing('parishes');
 
         return new DioceseResource($diocese);
     }
 
+    #[Authorize('update', 'diocese')]
     public function update(DioceseRequest $request, Diocese $diocese): DioceseResource
     {
-        Gate::authorize('update', $diocese);
-
         $diocese->update($request->validated());
 
         $diocese->loadMissing('parishes');
@@ -53,10 +49,9 @@ class DioceseController extends Controller
         return new DioceseResource($diocese);
     }
 
+    #[Authorize('update', 'diocese')]
     public function syncCodeName(Request $request, Diocese $diocese): DioceseResource
     {
-        Gate::authorize('update', $diocese);
-
         $diocese->generateCodeName();
         $diocese->save();
 

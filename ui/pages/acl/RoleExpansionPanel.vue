@@ -4,6 +4,8 @@
   import { notify } from '@/utils';
   import { mdiDelete, mdiPencil } from '@mdi/js';
   import ConfirmationModal from '@/components/ConfirmationModal.vue';
+  import DangerButton from '@/components/DangerButton.vue';
+  import SecondaryButton from '@/components/SecondaryButton.vue';
 
   const props = defineProps({
     dataRole: { type: Object, required: true },
@@ -127,19 +129,19 @@
     </v-expansion-panel-text>
   </v-expansion-panel>
 
-  <ConfirmationModal
-    v-model="showDeleteConfirmation"
-    :loading="isDeleting"
-    title="Delete Role"
-    @confirm="deleteRole"
-  >
-    <p>
-      Are you sure you want to delete the role
-      <strong>{{ role.name }}</strong>
-      ? This action cannot be undone.
-    </p>
-    <p class="tw:mt-2 tw:text-sm tw:text-gray-500">
-      Users assigned to this role will lose all permissions associated with it.
-    </p>
+  <ConfirmationModal :show="showDeleteConfirmation" @close="showDeleteConfirmation = false">
+    <template #title>Delete Role</template>
+
+    <template #content>
+      Are you sure you want to delete the role <strong>{{ role.name }}</strong
+      >? Members who have it will lose its permissions.
+    </template>
+
+    <template #footer>
+      <SecondaryButton @click="showDeleteConfirmation = false">Cancel</SecondaryButton>
+      <DangerButton class="ms-3" :disabled="isDeleting" :loading="isDeleting" @click="deleteRole">
+        Delete
+      </DangerButton>
+    </template>
   </ConfirmationModal>
 </template>

@@ -5,6 +5,9 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin \App\Models\Team
+ */
 class TeamResource extends JsonResource
 {
     /**
@@ -14,13 +17,13 @@ class TeamResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-
         return [
             'id' => $this->id,
             'name' => $this->name,
             'country' => $this->country,
+            'owner_id' => $this->user_id,
             'invitations' => TeamInvitationResource::collection($this->whenLoaded('invitations')),
-            'members' => UserResource::collection($this->whenLoaded('members')),
+            'members' => TeamMemberResource::collection($this->whenLoaded('memberships')),
         ];
     }
 }

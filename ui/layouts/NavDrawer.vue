@@ -96,7 +96,7 @@
       routeName: 'global-activity-exceptions.index',
       icon: mdiTimerStopOutline,
       current: true,
-      show: authUser.value.is_admin,
+      show: authStore.hasPermission('global-exceptions.read'),
     },
     {
       name: 'holidays',

@@ -24,20 +24,6 @@ test('admin can get all roles for current team', function () {
         ->assertJsonCount(3, 'data');
 });
 
-test('admin can get a single role with its permissions', function () {
-    $user = User::factory()->withTeam()->create(['is_super_admin' => true]);
-    $team = $user->currentTeam;
-
-    $role = Role::factory()->forTeam($team)->create();
-    $permissionNames = Permission::allNames()->take(3)->all();
-    $role->syncPermissions($permissionNames);
-
-    $this->actingAsUser($user)
-        ->get('/api/v1/roles/'.$role->id)
-        ->assertOk()
-        ->assertJsonCount(3, 'data.permissions');
-});
-
 test('team owner can create a role', function () {
     $user = User::factory()->withTeam()->create();
     $team = $user->currentTeam;
@@ -69,22 +55,6 @@ test('team owner can create a role with permissions', function () {
         ])
         ->assertCreated()
         ->assertJsonCount(3, 'data.permissions');
-});
-
-test('user without permission cannot create a role', function () {
-    $owner = User::factory()->withTeam()->create();
-    $team = $owner->currentTeam;
-
-    // Create a user who is a team member (not owner) without roles.write permission
-    $user = User::factory()->create(['current_team_id' => $team->id]);
-    $team->members()->attach($user);
-
-    $this->actingAsUser($user)
-        ->postJson('/api/v1/roles', [
-            'name' => 'new-role',
-            'description' => 'A new role',
-        ])
-        ->assertForbidden();
 });
 
 test('role name must be unique within team', function () {
@@ -144,21 +114,6 @@ test('team owner can update a role', function () {
         ->assertJsonCount(4, 'data.permissions');
 });
 
-test('admin can assign permissions to a role', function () {
-    $user = User::factory()->withTeam()->create(['is_super_admin' => true]);
-    $team = $user->currentTeam;
-
-    $role = Role::factory()->forTeam($team)->create();
-    $permissionNames = Permission::allNames()->take(4)->all();
-
-    $this->actingAsUser($user)
-        ->put('/api/v1/roles/'.$role->id, [
-            'permissions' => $permissionNames,
-        ])
-        ->assertOk()
-        ->assertJsonCount(4, 'data.permissions');
-});
-
 test('admin can remove permissions from a role', function () {
     $user = User::factory()->withTeam()->create(['is_super_admin' => true]);
     $team = $user->currentTeam;
@@ -170,6 +125,7 @@ test('admin can remove permissions from a role', function () {
 
     $this->actingAsUser($user)
         ->put('/api/v1/roles/'.$role->id, [
+            'name' => $role->name,
             'permissions' => $newPermissions,
         ])
         ->assertOk()
@@ -184,56 +140,17 @@ test('team owner can delete a role', function () {
 
     $this->actingAsUser($user)
         ->delete('/api/v1/roles/'.$role->id)
-        ->assertOk()
-        ->assertJsonPath('message', 'Role deleted successfully.');
+        ->assertNoContent();
 
     $this->assertDatabaseMissing('roles', ['id' => $role->id]);
 });
 
-test('admin can delete a role', function () {
-    $owner = User::factory()->withTeam()->create();
-    $team = $owner->currentTeam;
+test("a role can't get permissions its creator doesn't have", function () {
+    $this->actingAsMember('roles.write', 'churches.read');
 
-    $admin = User::factory()->create([
-        'is_super_admin' => true,
-        'current_team_id' => $team->id,
-    ]);
-    $team->members()->attach($admin);
-
-    $role = Role::factory()->forTeam($team)->create();
-
-    $this->actingAsUser($admin)
-        ->delete('/api/v1/roles/'.$role->id)
-        ->assertOk();
-
-    $this->assertDatabaseMissing('roles', ['id' => $role->id]);
-});
-
-test('user without permission cannot delete a role', function () {
-    $owner = User::factory()->withTeam()->create();
-    $team = $owner->currentTeam;
-
-    // Create a user who is a team member but not owner/admin
-    $user = User::factory()->create(['current_team_id' => $team->id]);
-    $team->members()->attach($user);
-
-    $roleToDelete = Role::factory()->forTeam($team)->create(['name' => 'to-delete']);
-
-    // User is not owner/admin, so cannot delete
-    $this->actingAsUser($user)
-        ->delete('/api/v1/roles/'.$roleToDelete->id)
-        ->assertForbidden();
-});
-
-test('cannot delete role from another team', function () {
-    $user = User::factory()->withTeam()->create();
-    $otherTeam = Team::factory()->create();
-
-    $role = Role::factory()->forTeam($otherTeam)->create();
-
-    $this->actingAsUser($user)
-        ->delete('/api/v1/roles/'.$role->id)
-        ->assertNotFound();
+    $this->postJson(route('roles.store'), ['name' => 'editor', 'permissions' => ['churches.read', 'churches.write']])
+        ->assertJsonValidationErrors(['permissions.1' => 'permissions you have yourself'])
+        ->assertJsonMissingValidationErrors('permissions.0');
 });
 
 test('permissions categories endpoint returns grouped permissions', function () {

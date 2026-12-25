@@ -5,19 +5,18 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use App\Models\ScheduleOverride;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use App\Http\Resources\ScheduleOverrideResource;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Requests\ScheduleOverride\StoreScheduleOverrideRequest;
 use App\Http\Requests\ScheduleOverride\UpdateScheduleOverrideRequest;
 
 class ScheduleOverrideController extends Controller
 {
+    #[Authorize('viewAny', ScheduleOverride::class)]
     public function index(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', ScheduleOverride::class);
-
         $scheduleOverrides = ScheduleOverride::query()
             ->when($request->has('scope_type'), function (Builder $query) use ($request) {
                 $query->where('scope_type', $request->input('scope_type'));
@@ -43,35 +42,31 @@ class ScheduleOverrideController extends Controller
         return ScheduleOverrideResource::collection($scheduleOverrides);
     }
 
+    #[Authorize('create', ScheduleOverride::class)]
     public function store(StoreScheduleOverrideRequest $request): ScheduleOverrideResource
     {
-        Gate::authorize('create', ScheduleOverride::class);
-
         $scheduleOverride = ScheduleOverride::create($request->validated());
 
         return new ScheduleOverrideResource($scheduleOverride);
     }
 
+    #[Authorize('view', 'schedule_override')]
     public function show(Request $request, ScheduleOverride $scheduleOverride): ScheduleOverrideResource
     {
-        Gate::authorize('view', $scheduleOverride);
-
         return new ScheduleOverrideResource($scheduleOverride);
     }
 
+    #[Authorize('update', 'schedule_override')]
     public function update(UpdateScheduleOverrideRequest $request, ScheduleOverride $scheduleOverride): ScheduleOverrideResource
     {
-        Gate::authorize('update', $scheduleOverride);
-
         $scheduleOverride->update($request->validated());
 
         return new ScheduleOverrideResource($scheduleOverride);
     }
 
+    #[Authorize('delete', 'schedule_override')]
     public function destroy(Request $request, ScheduleOverride $scheduleOverride): Response
     {
-        Gate::authorize('delete', $scheduleOverride);
-
         $scheduleOverride->delete();
 
         return response()->noContent();

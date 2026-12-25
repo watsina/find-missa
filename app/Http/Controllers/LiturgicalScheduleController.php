@@ -6,19 +6,18 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use App\Models\LiturgicalSchedule;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use App\Http\Resources\LiturgicalScheduleResource;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Requests\LiturgicalSchedule\StoreLiturgicalScheduleRequest;
 use App\Http\Requests\LiturgicalSchedule\UpdateLiturgicalScheduleRequest;
 
 class LiturgicalScheduleController extends Controller
 {
+    #[Authorize('viewAny', LiturgicalSchedule::class)]
     public function index(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', LiturgicalSchedule::class);
-
         $liturgicalSchedules = LiturgicalSchedule::query()
             ->with('church:id,name', 'holiday:id,name,slug,type', 'times')
             ->when($request->has('church_id'), function (Builder $query) use ($request) {
@@ -36,10 +35,9 @@ class LiturgicalScheduleController extends Controller
         return LiturgicalScheduleResource::collection($liturgicalSchedules);
     }
 
+    #[Authorize('create', LiturgicalSchedule::class)]
     public function store(StoreLiturgicalScheduleRequest $request): LiturgicalScheduleResource
     {
-        Gate::authorize('create', LiturgicalSchedule::class);
-
         $data = $request->validated();
         $times = $data['times'] ?? [];
 
@@ -60,19 +58,17 @@ class LiturgicalScheduleController extends Controller
         return new LiturgicalScheduleResource($liturgicalSchedule);
     }
 
+    #[Authorize('view', 'liturgical_schedule')]
     public function show(Request $request, LiturgicalSchedule $liturgicalSchedule): LiturgicalScheduleResource
     {
-        Gate::authorize('view', $liturgicalSchedule);
-
         $liturgicalSchedule->loadMissing('church', 'holiday', 'times');
 
         return new LiturgicalScheduleResource($liturgicalSchedule);
     }
 
+    #[Authorize('update', 'liturgical_schedule')]
     public function update(UpdateLiturgicalScheduleRequest $request, LiturgicalSchedule $liturgicalSchedule): LiturgicalScheduleResource
     {
-        Gate::authorize('update', $liturgicalSchedule);
-
         $data = $request->validated();
         $times = $data['times'] ?? null;
 
@@ -98,10 +94,9 @@ class LiturgicalScheduleController extends Controller
         return new LiturgicalScheduleResource($liturgicalSchedule);
     }
 
+    #[Authorize('delete', 'liturgical_schedule')]
     public function destroy(Request $request, LiturgicalSchedule $liturgicalSchedule): Response
     {
-        Gate::authorize('delete', $liturgicalSchedule);
-
         DB::transaction(function () use ($liturgicalSchedule) {
             $liturgicalSchedule->times()->delete();
             $liturgicalSchedule->delete();

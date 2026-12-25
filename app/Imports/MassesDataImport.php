@@ -31,7 +31,7 @@ class MassesDataImport extends DefaultValueBinder implements SkipsEmptyRows, ToC
 
     public function collection(Collection $rows)
     {
-        $teamId = $this->team?->id ?? session('current_team_id') ?? auth()->user()?->current_team_id;
+        $teamId = $this->team?->id ?? Team::currentId();
 
         foreach ($rows as $row) {
             $dioceseName = trim($row['diocese_name']);

@@ -3,93 +3,49 @@
 namespace App\Http\Controllers\Acl;
 
 use App\Models\Role;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+use App\Http\Requests\RoleRequest;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RoleResource;
-use App\Http\Resources\RoleCollection;
-use App\Http\Requests\StoreRoleRequest;
-use App\Http\Requests\UpdateRoleRequest;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class RolesController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(): RoleCollection
+    #[Authorize('viewAny', Role::class)]
+    public function index(): AnonymousResourceCollection
     {
-        $roles = Role::query()
-            ->with('permissions')
-            ->paginate(20);
-
-        return new RoleCollection($roles);
+        return RoleResource::collection(Role::with('permissions')->orderBy('name')->get());
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreRoleRequest $request): RoleResource
+    #[Authorize('create', Role::class)]
+    public function store(RoleRequest $request): RoleResource
     {
-        $role = Role::create([
-            'name' => $request->validated('name'),
-            'description' => $request->validated('description'),
-            'team_id' => $request->user()->currentTeam->id,
-        ]);
-
-        if ($request->validated('permissions')) {
-            $role->syncPermissions($request->validated('permissions'));
-        }
-
-        $role->loadMissing('permissions');
-
-        return new RoleResource($role);
+        return $this->save(new Role, $request);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Role $role): RoleResource
+    #[Authorize('update', 'role')]
+    public function update(RoleRequest $request, Role $role): RoleResource
     {
-        $role->loadMissing('permissions');
-
-        return new RoleResource($role);
+        return $this->save($role, $request);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateRoleRequest $request, Role $role): RoleResource
+    #[Authorize('delete', 'role')]
+    public function destroy(Role $role): Response
     {
-        $role->update($request->safe()->only(['name', 'description']));
-
-        if ($request->has('permissions')) {
-            $role->syncPermissions($request->validated('permissions') ?? []);
-        }
-
-        $role->loadMissing('permissions');
-
-        return new RoleResource($role);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Role $role): JsonResponse
-    {
-        $user = request()->user();
-        $team = $user->currentTeam;
-
-        // Ensure role belongs to current team
-        if ($role->team_id !== $team->id) {
-            abort(403, 'This role does not belong to your team.');
-        }
-
-        // Only admins or team owners can delete roles
-        if (! $user->is_admin && ! $user->ownsTeam($team)) {
-            abort(403, 'You do not have permission to delete roles.');
-        }
-
         $role->delete();
 
-        return response()->json(['message' => 'Role deleted successfully.']);
+        return response()->noContent();
+    }
+
+    private function save(Role $role, RoleRequest $request): RoleResource
+    {
+        DB::transaction(function () use ($role, $request) {
+            $role->fill($request->safe()->only('name', 'description'))->save();
+            $role->syncPermissions($request->validated('permissions', []));
+        });
+
+        return new RoleResource($role->load('permissions'));
     }
 }

@@ -1,5 +1,5 @@
 <script setup>
-  import { computed, onMounted, ref, watch } from 'vue';
+  import { computed, onMounted, ref } from 'vue';
   import AppLayout from '@/layouts/AppLayout.vue';
   import UpdateTeamNameForm from './partials/UpdateTeamNameForm.vue';
   import TeamMembers from './partials/TeamMembers.vue';
@@ -10,52 +10,31 @@
   import { notify } from '@/utils';
   import useAuthStore from '@/stores/useAuthStore';
 
-  const props = defineProps({
-    teamId: { type: [String, Number], required: true },
-  });
-
   const authStore = useAuthStore();
 
-  const canUpdateTeam = computed(() => authStore.hasPermission('teams.write'));
+  const team = ref(null);
+  const roles = ref([]);
+  const isFetching = ref(true);
+
   const isAdmin = computed(() => authStore.user?.is_admin);
+  const canManageMembers = computed(() => authStore.hasPermission('team-members.write'));
+  const isOwner = computed(() => team.value?.owner_id === authStore.user?.id);
 
-  const team = ref('');
-  const fetchingTeam = ref(false);
-  const fetchingRoles = ref(false);
-  const availableRoles = ref([]);
+  onMounted(async () => {
+    try {
+      const [teamResponse, rolesResponse] = await Promise.all([
+        http.get('/api/v1/team'),
+        canManageMembers.value ? http.get('/api/v1/roles') : null,
+      ]);
 
-  function fetchRolesAndPermissions() {
-    fetchingRoles.value = true;
-    http
-      .get('/api/v1/roles')
-      .then(({ data }) => {
-        availableRoles.value = data?.data || [];
-      })
-      .catch(() => notify.error('Something went wrong fetching roles and permissions.'))
-      .finally(() => (fetchingRoles.value = false));
-  }
-
-  function fetchTeam() {
-    if (!props.teamId) return;
-    fetchingTeam.value = true;
-    http
-      .get(`/api/v1/teams/${props.teamId}`)
-      .then(({ data }) => {
-        team.value = data?.data;
-      })
-      .catch(() => notify.error('Something went wrong fetching team details.'))
-      .finally(() => (fetchingTeam.value = false));
-  }
-
-  onMounted(() => {
-    fetchTeam();
-    fetchRolesAndPermissions();
+      team.value = teamResponse.data.data;
+      roles.value = rolesResponse?.data.data ?? [];
+    } catch (error) {
+      notify.error(http.getErrorMessageFromResponse(error));
+    } finally {
+      isFetching.value = false;
+    }
   });
-
-  watch(
-    () => props.teamId,
-    () => fetchTeam(),
-  );
 </script>
 
 <template>
@@ -66,23 +45,23 @@
 
     <v-container>
       <v-row class="tw:max-w-7xl tw:mx-auto tw:py-10 tw:sm:px-6 tw:lg:px-8">
-        <v-col v-if="fetchingRoles || fetchingTeam" cols="12">
+        <v-col v-if="isFetching" cols="12">
           <v-skeleton-loader type="card-avatar"></v-skeleton-loader>
         </v-col>
 
-        <v-col v-else-if="!teamId || !team" cols="12">
+        <v-col v-else-if="!team" cols="12">
           <v-card>
             <v-card-text> No team found </v-card-text>
           </v-card>
         </v-col>
         <v-col v-else cols="12">
-          <UpdateTeamNameForm :can-update-team="canUpdateTeam" :team="team" />
+          <UpdateTeamNameForm :can-update-team="isAdmin || isOwner" :team="team" />
 
-          <AddTeamMember v-model:team="team" :available-roles="availableRoles" class="tw:mt-10" />
+          <AddTeamMember v-model:team="team" :available-roles="roles" class="tw:mt-10" />
 
-          <TeamInvitations v-model:team="team" :available-roles="availableRoles" class="tw:mt-10" />
+          <TeamInvitations v-model:team="team" class="tw:mt-10" />
 
-          <TeamMembers v-model:team="team" :available-roles="availableRoles" class="tw:mt-10" />
+          <TeamMembers v-model:team="team" :available-roles="roles" class="tw:mt-10" />
 
           <!-- Data Management (Admin only) -->
           <DataManagement v-if="isAdmin" class="tw:mt-10" :team="team" />

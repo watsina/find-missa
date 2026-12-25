@@ -5,19 +5,18 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use App\Models\OneTimeActivity;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use App\Http\Resources\OneTimeActivityResource;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Requests\OneTimeActivity\StoreOneTimeActivityRequest;
 use App\Http\Requests\OneTimeActivity\UpdateOneTimeActivityRequest;
 
 class OneTimeActivityController extends Controller
 {
+    #[Authorize('viewAny', OneTimeActivity::class)]
     public function index(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', OneTimeActivity::class);
-
         $oneTimeActivities = OneTimeActivity::query()
             ->with('church:id,name')
             ->when($request->has('church_id'), function (Builder $query) use ($request) {
@@ -42,37 +41,33 @@ class OneTimeActivityController extends Controller
         return OneTimeActivityResource::collection($oneTimeActivities);
     }
 
+    #[Authorize('create', OneTimeActivity::class)]
     public function store(StoreOneTimeActivityRequest $request): OneTimeActivityResource
     {
-        Gate::authorize('create', OneTimeActivity::class);
-
         $oneTimeActivity = OneTimeActivity::create($request->validated());
 
         return new OneTimeActivityResource($oneTimeActivity);
     }
 
+    #[Authorize('view', 'one_time_activity')]
     public function show(Request $request, OneTimeActivity $oneTimeActivity): OneTimeActivityResource
     {
-        Gate::authorize('view', $oneTimeActivity);
-
         $oneTimeActivity->loadMissing('church');
 
         return new OneTimeActivityResource($oneTimeActivity);
     }
 
+    #[Authorize('update', 'one_time_activity')]
     public function update(UpdateOneTimeActivityRequest $request, OneTimeActivity $oneTimeActivity): OneTimeActivityResource
     {
-        Gate::authorize('update', $oneTimeActivity);
-
         $oneTimeActivity->update($request->validated());
 
         return new OneTimeActivityResource($oneTimeActivity);
     }
 
+    #[Authorize('delete', 'one_time_activity')]
     public function destroy(Request $request, OneTimeActivity $oneTimeActivity): Response
     {
-        Gate::authorize('delete', $oneTimeActivity);
-
         $oneTimeActivity->delete();
 
         return response()->noContent();

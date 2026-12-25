@@ -16,7 +16,7 @@
   });
 
   const updateTeamName = () => {
-    form.put(`/api/v1/teams/${props.team?.id}`, {
+    form.put('/api/v1/team', {
       onSuccess: () => {
         notify.success('Team updated successfully.');
         window.location.reload();

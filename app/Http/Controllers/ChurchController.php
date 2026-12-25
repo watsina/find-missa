@@ -7,16 +7,15 @@ use App\Models\Parish;
 use App\Models\SubParish;
 use Illuminate\Http\Request;
 use App\Http\Requests\ChurchRequest;
-use Illuminate\Support\Facades\Gate;
 use App\Http\Resources\ChurchResource;
 use App\Http\Resources\ChurchCollection;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 
 class ChurchController extends Controller
 {
+    #[Authorize('viewAny', Church::class)]
     public function index(Request $request): ChurchCollection
     {
-        Gate::authorize('viewAny', Church::class);
-
         $churches = Church::search($request->search)
             ->query(fn ($q) => $q->with('parishable:id,name,city'))
             ->paginate($perPage = $this->getItemsPerPage($request), $pageName = 'page', $page = $request->page ?? 1);
@@ -24,10 +23,9 @@ class ChurchController extends Controller
         return new ChurchCollection($churches);
     }
 
+    #[Authorize('create', Church::class)]
     public function store(ChurchRequest $request): ChurchResource
     {
-        Gate::authorize('create', Church::class);
-
         $church = Church::create($request->safe()->except('parishable_id'));
         $data = $request->validated();
 
@@ -42,19 +40,17 @@ class ChurchController extends Controller
         return new ChurchResource($church);
     }
 
+    #[Authorize('view', 'church')]
     public function show(Request $request, Church $church): ChurchResource
     {
-        Gate::authorize('view', $church);
-
         $church->loadMissing('activities', 'parishable:id,name,city');
 
         return new ChurchResource($church);
     }
 
+    #[Authorize('update', 'church')]
     public function update(ChurchRequest $request, Church $church): ChurchResource
     {
-        Gate::authorize('update', $church);
-
         $church->update($request->safe()->except('parishable_id'));
         $data = $request->validated();
 
@@ -71,10 +67,9 @@ class ChurchController extends Controller
         return new ChurchResource($church);
     }
 
+    #[Authorize('update', 'church')]
     public function syncCodeName(Request $request, Church $church): ChurchResource
     {
-        Gate::authorize('update', $church);
-
         $church->generateCodeName();
         $church->save();
 

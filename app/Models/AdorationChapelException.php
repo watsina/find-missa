@@ -5,12 +5,14 @@ namespace App\Models;
 use App\Casts\Timecast;
 use App\Enums\DayPattern;
 use Illuminate\Support\Carbon;
+use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class AdorationChapelException extends Model
 {
+    use BelongsToTeam;
     use HasFactory;
 
     /**

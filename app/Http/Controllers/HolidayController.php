@@ -8,11 +8,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use App\Models\HolidayInstance;
 use App\Services\HolidayService;
-use Illuminate\Support\Facades\Gate;
 use App\Http\Resources\HolidayResource;
 use App\Http\Resources\HolidayInstanceResource;
 use App\Http\Requests\Holiday\StoreHolidayRequest;
 use App\Http\Requests\Holiday\UpdateHolidayRequest;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class HolidayController extends Controller
@@ -24,10 +24,9 @@ class HolidayController extends Controller
     /**
      * Display a listing of the resource.
      */
+    #[Authorize('viewAny', Holiday::class)]
     public function index(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', Holiday::class);
-
         $teamId = $request->user()->currentTeam?->id;
 
         $holidays = Holiday::search($request->search)
@@ -73,10 +72,9 @@ class HolidayController extends Controller
     /**
      * Store a newly created resource in storage.
      */
+    #[Authorize('create', Holiday::class)]
     public function store(StoreHolidayRequest $request): HolidayResource
     {
-        Gate::authorize('create', Holiday::class);
-
         $data = $request->validated();
 
         // Team-specific holidays get the current team's ID
@@ -92,20 +90,18 @@ class HolidayController extends Controller
     /**
      * Display the specified resource.
      */
+    #[Authorize('view', 'holiday')]
     public function show(Holiday $holiday): HolidayResource
     {
-        Gate::authorize('view', $holiday);
-
         return new HolidayResource($holiday);
     }
 
     /**
      * Update the specified resource in storage.
      */
+    #[Authorize('update', 'holiday')]
     public function update(UpdateHolidayRequest $request, Holiday $holiday): HolidayResource
     {
-        Gate::authorize('update', $holiday);
-
         $holiday->update($request->validated());
 
         // Clear cached instances since the definition changed
@@ -117,10 +113,9 @@ class HolidayController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+    #[Authorize('delete', 'holiday')]
     public function destroy(Holiday $holiday): Response
     {
-        Gate::authorize('delete', $holiday);
-
         // Instances are cascaded via foreign key
         $holiday->delete();
 
@@ -130,10 +125,9 @@ class HolidayController extends Controller
     /**
      * Get holiday instances for a specific year.
      */
+    #[Authorize('viewAny', Holiday::class)]
     public function instances(Request $request, int $year): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', Holiday::class);
-
         $teamId = $request->user()->currentTeam?->id;
         $instances = $this->holidayService->computeInstancesForYear($year, $teamId);
 

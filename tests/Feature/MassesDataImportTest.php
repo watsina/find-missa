@@ -26,7 +26,7 @@ beforeEach(function () {
         'is_super_admin' => false,
         'current_team_id' => $this->team->id,
     ]);
-    session()->put('current_team_id', $this->team->id);
+    $this->team->makeCurrent();
 });
 
 describe('MassesDataImport', function () {

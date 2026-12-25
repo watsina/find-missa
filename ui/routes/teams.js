@@ -1,14 +1,12 @@
 export default [
   {
-    path: 'teams/:teamId',
+    path: 'team',
     name: 'teams.show',
-    props: true,
     component: () => import('@/pages/teams/Show'),
   },
   {
     path: 'teams/create',
     name: 'teams.create',
-    props: true,
     component: () => import('@/pages/teams/Create'),
   },
 ];

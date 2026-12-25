@@ -1,14 +1,16 @@
 <?php
 
-use App\Http\Middleware\UserWithTeam;
+use Illuminate\Http\Request;
 use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Application;
 use App\Http\Middleware\JsonMiddleware;
+use App\Http\Middleware\SetCurrentTeam;
 use App\Http\Middleware\IsAdminMiddleware;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,15 +27,21 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware
-            ->trustProxies(at: '*')
+            // The app only receives traffic through our own nginx. X-Forwarded-Host
+            // stays untrusted, because links in emails are built from the host.
+            ->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO)
+            // Health checks call the app on localhost.
+            ->trustHosts(at: ['^localhost$', '^127\.0\.0\.1$'])
             ->statefulApi()
             ->throttleApi()
             ->api(['auth.session', 'json'])
+            // The team has to be known before records are looked up by their ID.
+            ->prependToPriorityList(before: SubstituteBindings::class, prepend: SetCurrentTeam::class)
             ->redirectUsersTo(AppServiceProvider::HOME)
             ->alias([
                 'json' => JsonMiddleware::class,
                 'admin' => IsAdminMiddleware::class,
-                'userWithTeam' => UserWithTeam::class,
+                'team' => SetCurrentTeam::class,
             ]);
     })
     ->withSchedule(function (Schedule $schedule) {

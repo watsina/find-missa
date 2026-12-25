@@ -1,24 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Method App\\Actions\\Teams\\CreateTeam\:\:handle\(\) should return App\\Models\\Team but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Actions/Teams/CreateTeam.php
-
-		-
-			message: '#^PHPDoc tag @param references unknown parameter\: \$input$#'
-			identifier: parameter.notFound
-			count: 1
-			path: app/Actions/Teams/CreateTeam.php
-
-		-
-			message: '#^PHPDoc tag @param references unknown parameter\: \$input$#'
-			identifier: parameter.notFound
-			count: 1
-			path: app/Actions/Teams/UpdateTeamName.php
-
-		-
 			message: '#^Right side of && is always true\.$#'
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
@@ -115,18 +97,6 @@ parameters:
 			path: app/Exports/ParishesExport.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Acl/RolesController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Acl/RolesController.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:effectiveOn\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -193,22 +163,10 @@ parameters:
 			path: app/Http/Controllers/AdorationChapelController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/AdorationChapelExceptionController.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:exceptions\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Http/Controllers/AdorationChapelExceptionController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/AdorationChapelScheduleController.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:schedules\(\)\.$#'
@@ -253,76 +211,10 @@ parameters:
 			path: app/Http/Controllers/Auth/OtherBrowserSessionsController.php
 
 		-
-			message: '#^Parameter \#1 \$team of method App\\Services\\DataExportZipService\:\:exportParishesAsZip\(\) expects App\\Models\\Team, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/ExportDataController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/HolidayController.php
-
-		-
-			message: '#^Parameter \#1 \$team of class App\\Imports\\MassesDataImport constructor expects App\\Models\\Team\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/ImportDataController.php
-
-		-
-			message: '#^Parameter \#1 \$team of class App\\Imports\\ParishChurchDataImport constructor expects App\\Models\\Team\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/ImportDataController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Http/Controllers/SchedulePeriodController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:syncRoles\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/TeamMemberController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Middleware/IsAdminMiddleware.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Requests/Holiday/UpdateHolidayRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/StoreRoleRequest.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/StoreRoleRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/UpdateRoleRequest.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/UpdateRoleRequest.php
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityScheduleResource\:\:\$activity_type_description\.$#'
@@ -2059,24 +1951,6 @@ parameters:
 			path: app/Http/Resources/TeamMemberResource.php
 
 		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\TeamResource\:\:\$country\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/TeamResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\TeamResource\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/TeamResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\TeamResource\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/TeamResource.php
-
-		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$email\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2141,18 +2015,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Listeners/RecordLogin.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Listeners/SetCurrentTeamOnLogin.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Mail/TeamInvitationEmail.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$activity_type_description\.$#'
@@ -2425,12 +2287,6 @@ parameters:
 			path: app/Models/Priest.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(App\\Models\\User\)\: void given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/Role.php
-
-		-
 			message: '#^PHPDoc type array of property App\\Models\\ScheduleDayDetail\:\:\$guarded is not covariant with PHPDoc type array\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$guarded\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -2515,30 +2371,6 @@ parameters:
 			path: app/Models/SubParish.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/TeamInvitation.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:members\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Models/TeamInvitation.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$updated_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/User.php
-
-		-
 			message: '#^PHPDoc type array of property App\\Models\\User\:\:\$appends is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$appends\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -2551,25 +2383,7 @@ parameters:
 			path: app/Models/User.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:flatMap\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: \(array\<mixed\>\|Illuminate\\Support\\Collection\<int\|string, mixed\>\), Closure\(App\\Models\\Role\)\: Illuminate\\Support\\Collection\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Property ''is_admin'' does not exist in model\.$#'
-			identifier: rules.modelAppends
-			count: 1
-			path: app/Models/User.php
-
-		-
 			message: '#^Property ''profile_photo_url'' does not exist in model\.$#'
-			identifier: rules.modelAppends
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Property ''two_factor_enabled'' does not exist in model\.$#'
 			identifier: rules.modelAppends
 			count: 1
 			path: app/Models/User.php
@@ -2579,126 +2393,6 @@ parameters:
 			identifier: property.phpDocType
 			count: 1
 			path: app/Models/UserActionLog.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/ActivitySchedulePolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/ActivityTimeExceptionPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/ActivityTimePolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/AdorationChapelPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/ChurchPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Policies/DiocesePolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/GlobalActivityTimeExceptionPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Policies/HolidayPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/LiturgicalSchedulePolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/OneTimeActivityPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/ParishPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/PriestPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/ScheduleOverridePolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Policies/SchedulePeriodPolicy.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Policies/SchedulePeriodPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/ScheduleRulePolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/SubParishPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/TeamMemberPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/TeamPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Providers/AppServiceProvider.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\ConnectionInterface\:\:getDriverName\(\)\.$#'
@@ -2989,15 +2683,9 @@ parameters:
 			path: database/migrations/2023_06_07_000001_create_pulse_tables.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:members\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: database/seeders/LocalSeeder.php
-
-		-
 			message: '#^Static method Illuminate\\Routing\\RouteRegistrar\:\:middleware\(\) invoked with 2 parameters, 1 required\.$#'
 			identifier: arguments.count
-			count: 3
+			count: 1
 			path: routes/api.php
 
 		-

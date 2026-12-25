@@ -28,11 +28,11 @@ test('fails when model exists but in different team', function () {
 
     // Create another team and a church in that team
     $otherTeam = Team::factory()->create();
-    session()->put('current_team_id', $otherTeam->id);
+    $otherTeam->makeCurrent();
     $otherTeamChurch = Church::factory()->create();
 
     // Switch back to original team
-    session()->put('current_team_id', $currentTeamChurch->team_id);
+    $currentTeamChurch->team->makeCurrent();
 
     // Try to validate the other team's church - should fail
     $validator = Validator::make(

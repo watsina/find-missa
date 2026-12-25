@@ -6,19 +6,18 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use App\Models\ActivitySchedule;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use App\Http\Resources\ActivityScheduleResource;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Requests\ActivitySchedule\StoreActivityScheduleRequest;
 use App\Http\Requests\ActivitySchedule\UpdateActivityScheduleRequest;
 
 class ActivityScheduleController extends Controller
 {
+    #[Authorize('viewAny', ActivitySchedule::class)]
     public function index(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', ActivitySchedule::class);
-
         $activitySchedules = ActivitySchedule::search($request->search)
             ->query(function (Builder $query) use ($request) {
                 $query->with('church:id,name', 'dayDetails');
@@ -62,10 +61,9 @@ class ActivityScheduleController extends Controller
         return ActivityScheduleResource::collection($activitySchedules);
     }
 
+    #[Authorize('create', ActivitySchedule::class)]
     public function store(StoreActivityScheduleRequest $request): ActivityScheduleResource
     {
-        Gate::authorize('create', ActivitySchedule::class);
-
         $data = $request->validated();
         $dayDetails = $data['day_details'] ?? [];
 
@@ -87,19 +85,17 @@ class ActivityScheduleController extends Controller
         return new ActivityScheduleResource($activitySchedule);
     }
 
+    #[Authorize('view', 'activity_schedule')]
     public function show(Request $request, ActivitySchedule $activitySchedule): ActivityScheduleResource
     {
-        Gate::authorize('view', $activitySchedule);
-
         $activitySchedule->loadMissing('church', 'dayDetails', 'schedulePeriod');
 
         return new ActivityScheduleResource($activitySchedule);
     }
 
+    #[Authorize('update', 'activity_schedule')]
     public function update(UpdateActivityScheduleRequest $request, ActivitySchedule $activitySchedule): ActivityScheduleResource
     {
-        Gate::authorize('update', $activitySchedule);
-
         $data = $request->validated();
         $dayDetails = $data['day_details'] ?? null;
 
@@ -125,10 +121,9 @@ class ActivityScheduleController extends Controller
         return new ActivityScheduleResource($activitySchedule);
     }
 
+    #[Authorize('delete', 'activity_schedule')]
     public function destroy(Request $request, ActivitySchedule $activitySchedule): Response
     {
-        Gate::authorize('delete', $activitySchedule);
-
         DB::transaction(function () use ($activitySchedule) {
             $activitySchedule->dayDetails()->delete();
             $activitySchedule->delete();

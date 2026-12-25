@@ -6,23 +6,18 @@
   import { http } from '@/plugins';
   import { notify } from '@/utils';
 
-  const props = defineProps({
-    availableRoles: { type: Array, required: true },
-  });
-
   const team = defineModel('team', { type: Object, required: true });
 
   const authStore = useAuthStore();
 
-  const canRemoveTeamMembers = computed(() => authStore.hasPermission('team-members.write'));
-  const canAddTeamMembers = computed(() => authStore.hasPermission('team-members.write'));
+  const canManageMembers = computed(() => authStore.hasPermission('team-members.write'));
 
   const removingInvite = ref(false);
 
   const cancelTeamInvitation = (invitation) => {
     removingInvite.value = true;
     http
-      .delete(`/api/v1/team/${props.team.id}/invitations/${invitation.id}`)
+      .delete(`/api/v1/team-invitations/${invitation.id}`)
       .then(() => {
         notify.success('Invitation was deleted successfully.');
         team.value.invitations = team.value.invitations?.filter(
@@ -35,7 +30,7 @@
 </script>
 
 <template>
-  <div v-if="team.invitations?.length > 0 && canAddTeamMembers">
+  <div v-if="team.invitations?.length > 0 && canManageMembers">
     <SectionBorder />
 
     <!-- Team Member Invitations -->
@@ -52,7 +47,7 @@
         <v-list lines="two">
           <v-list-item v-for="invitation in team.invitations" :key="invitation.id">
             <v-list-item-title class="tw:text-sm tw:capitalize!">
-              {{ invitation.name }} [{{ invitation?.role?.name?.replace(/-/g, ' ') }}]
+              {{ invitation.name }} [{{ invitation.role?.name }}]
             </v-list-item-title>
             <v-list-item-subtitle class="tw:text-xs tw:lowercase!">
               {{ invitation.email }}
@@ -60,7 +55,7 @@
             <template #append>
               <!-- Cancel Team Invitation -->
               <v-btn
-                v-if="canRemoveTeamMembers"
+                v-if="canManageMembers"
                 class="tw:text-red-500"
                 color="error"
                 :disabled="removingInvite"

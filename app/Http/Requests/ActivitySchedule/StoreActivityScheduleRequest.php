@@ -6,6 +6,7 @@ use App\Models\Church;
 use App\Enums\DayPattern;
 use App\Enums\ActivityType;
 use App\Rules\ExistsInTeam;
+use App\Models\SchedulePeriod;
 use Illuminate\Validation\Rule;
 use App\Models\ActivitySchedule;
 use App\Enums\ActivityTypeDescription;
@@ -60,7 +61,7 @@ class StoreActivityScheduleRequest extends FormRequest
                 Rule::in(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']),
             ],
             'has_day_variations' => ['boolean'],
-            'schedule_period_id' => ['nullable', 'integer', 'exists:schedule_periods,id'],
+            'schedule_period_id' => ['nullable', 'integer', new ExistsInTeam(SchedulePeriod::class)],
             'effective_from' => ['nullable', 'date'],
             'effective_until' => ['nullable', 'date', 'after_or_equal:effective_from'],
 

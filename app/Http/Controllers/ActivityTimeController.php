@@ -6,18 +6,17 @@ use Illuminate\Support\Arr;
 use App\Models\ActivityTime;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use App\Http\Requests\ActivityTimeRequest;
 use App\Http\Resources\ActivityTimeResource;
 use App\Http\Resources\ActivityTimeCollection;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 
 class ActivityTimeController extends Controller
 {
+    #[Authorize('viewAny', ActivityTime::class)]
     public function index(Request $request): ActivityTimeCollection
     {
-        Gate::authorize('viewAny', ActivityTime::class);
-
         $activityTimes = ActivityTime::search($request->search)
             ->query(function (Builder $query) use ($request) {
                 $query->with('church:id,name');
@@ -56,10 +55,9 @@ class ActivityTimeController extends Controller
         return new ActivityTimeCollection($activityTimes);
     }
 
+    #[Authorize('create', ActivityTime::class)]
     public function store(ActivityTimeRequest $request)
     {
-        Gate::authorize('create', ActivityTime::class);
-
         $data = $request->validated();
         $hasStartingTimes = $request->safe()->only('starting_times');
 
@@ -96,28 +94,25 @@ class ActivityTimeController extends Controller
         return new ActivityTimeResource($activityTime);
     }
 
+    #[Authorize('view', 'activity_time')]
     public function show(Request $request, ActivityTime $activityTime): ActivityTimeResource
     {
-        Gate::authorize('view', $activityTime);
-
         $activityTime->loadMissing('church', 'exceptions', 'schedulePeriod');
 
         return new ActivityTimeResource($activityTime);
     }
 
+    #[Authorize('update', 'activity_time')]
     public function update(ActivityTimeRequest $request, ActivityTime $activityTime): ActivityTimeResource
     {
-        Gate::authorize('update', $activityTime);
-
         $activityTime->update($request->validated());
 
         return new ActivityTimeResource($activityTime);
     }
 
+    #[Authorize('delete', 'activity_time')]
     public function destroy(Request $request, ActivityTime $activityTime): Response
     {
-        Gate::authorize('delete', $activityTime);
-
         $activityTime->delete();
 
         return response()->noContent();

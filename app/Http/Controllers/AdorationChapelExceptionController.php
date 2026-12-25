@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Church;
 use Illuminate\Http\Response;
-use App\Models\AdorationChapel;
 use Illuminate\Support\Facades\Gate;
 use App\Models\AdorationChapelException;
 use App\Http\Resources\AdorationChapelExceptionResource;
@@ -14,31 +13,22 @@ class AdorationChapelExceptionController extends Controller
 {
     public function store(AdorationChapelExceptionRequest $request, Church $church): AdorationChapelExceptionResource
     {
-        Gate::authorize('create', [AdorationChapel::class, $church]);
+        $chapel = $church->adorationChapel()->firstOrFail();
 
-        $chapel = $church->adorationChapel;
+        Gate::authorize('update', $chapel);
 
-        if (! $chapel) {
-            abort(404, 'This church does not have an adoration chapel.');
-        }
-
-        $exception = $chapel->exceptions()->create([
-            ...$request->validated(),
-            'team_id' => $church->team_id,
-        ]);
+        $exception = $chapel->exceptions()->create($request->validated());
 
         return new AdorationChapelExceptionResource($exception);
     }
 
     public function update(AdorationChapelExceptionRequest $request, Church $church, AdorationChapelException $exception): AdorationChapelExceptionResource
     {
-        Gate::authorize('update', [$church->adorationChapel, $church]);
+        $chapel = $church->adorationChapel()->firstOrFail();
 
-        $chapel = $church->adorationChapel;
+        Gate::authorize('update', $chapel);
 
-        if (! $chapel || $exception->adoration_chapel_id !== $chapel->id) {
-            abort(404, 'Exception not found for this chapel.');
-        }
+        abort_unless($exception->adorationChapel()->is($chapel), 404);
 
         $exception->update($request->validated());
 
@@ -47,13 +37,11 @@ class AdorationChapelExceptionController extends Controller
 
     public function destroy(Church $church, AdorationChapelException $exception): Response
     {
-        Gate::authorize('delete', [$church->adorationChapel, $church]);
+        $chapel = $church->adorationChapel()->firstOrFail();
 
-        $chapel = $church->adorationChapel;
+        Gate::authorize('update', $chapel);
 
-        if (! $chapel || $exception->adoration_chapel_id !== $chapel->id) {
-            abort(404, 'Exception not found for this chapel.');
-        }
+        abort_unless($exception->adorationChapel()->is($chapel), 404);
 
         $exception->delete();
 

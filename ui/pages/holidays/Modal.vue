@@ -68,7 +68,7 @@
     easter_offset_days: props.holiday?.easter_offset_days || null,
     computation_rule: props.holiday?.computation_rule || null,
     is_holy_day_of_obligation: props.holiday?.is_holy_day_of_obligation || false,
-    is_universal: props.holiday?.is_universal ?? true,
+    is_universal: props.holiday?.is_universal ?? !!authUser.value?.is_admin,
     is_moveable: props.holiday?.is_moveable || false,
     suppresses_regular_schedule: props.holiday?.suppresses_regular_schedule || false,
     liturgical_color: props.holiday?.liturgical_color || 'white',
@@ -92,7 +92,7 @@
         form.easter_offset_days = newValue?.easter_offset_days || null;
         form.computation_rule = newValue?.computation_rule || null;
         form.is_holy_day_of_obligation = newValue?.is_holy_day_of_obligation || false;
-        form.is_universal = newValue?.is_universal ?? true;
+        form.is_universal = newValue?.is_universal ?? !!authUser.value?.is_admin;
         form.is_moveable = newValue?.is_moveable || false;
         form.suppresses_regular_schedule = newValue?.suppresses_regular_schedule || false;
         form.liturgical_color = newValue?.liturgical_color || 'white';
@@ -336,7 +336,7 @@
               <v-checkbox
                 v-model="form.is_universal"
                 color="primary"
-                :disabled="isEditing && holiday?.is_universal && !canEditUniversal"
+                :disabled="isEditing || !canEditUniversal"
                 hide-details="auto"
                 label="Universal (All Teams)"
               ></v-checkbox>

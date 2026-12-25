@@ -2,46 +2,36 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Team;
-use App\Models\TeamMember;
+use Illuminate\Http\Response;
 use App\Models\TeamInvitation;
-use Illuminate\Support\Facades\Gate;
+use App\Mail\TeamInvitationEmail;
+use Illuminate\Support\Facades\Mail;
+use App\Http\Requests\TeamInvitationRequest;
 use App\Http\Resources\TeamInvitationResource;
-use App\Http\Resources\TeamInvitationCollection;
-use App\Http\Requests\StoreTeamInvitationRequest;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 
 class TeamInvitationController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Invite someone to the current team. Inviting them again sends a new link.
      */
-    public function index()
+    #[Authorize('create', TeamInvitation::class)]
+    public function store(TeamInvitationRequest $request): TeamInvitationResource
     {
-        Gate::authorize('viewAny', TeamMember::class);
+        $invitation = TeamInvitation::updateOrCreate(
+            $request->safe()->only('email'),
+            $request->safe()->only('name', 'role_id'),
+        );
 
-        $invitations = TeamInvitation::all();
+        Mail::to($invitation->email)->send(new TeamInvitationEmail($invitation));
 
-        return new TeamInvitationCollection($invitations);
+        return new TeamInvitationResource($invitation->load('role'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreTeamInvitationRequest $request, Team $team)
+    #[Authorize('delete', 'team_invitation')]
+    public function destroy(TeamInvitation $teamInvitation): Response
     {
-        Gate::authorize('create', TeamMember::class);
-
-        $invitation = $team->invitations()->create($request->validated());
-
-        return new TeamInvitationResource($invitation);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Team $team, TeamInvitation $invitation)
-    {
-        $invitation->delete();
+        $teamInvitation->delete();
 
         return response()->noContent();
     }

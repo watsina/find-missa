@@ -48,7 +48,8 @@ class StoreHolidayRequest extends FormRequest
 
             // Categorization
             'is_holy_day_of_obligation' => ['boolean'],
-            'is_universal' => ['boolean'],
+            // Universal holidays apply to every team, so only super admins add them.
+            'is_universal' => [$this->user()->is_admin ? 'boolean' : 'declined'],
             'is_moveable' => ['boolean'],
             'suppresses_regular_schedule' => ['boolean'],
 
@@ -93,7 +94,7 @@ class StoreHolidayRequest extends FormRequest
         }
 
         if (! $this->has('is_universal')) {
-            $this->merge(['is_universal' => true]);
+            $this->merge(['is_universal' => $this->user()->is_admin]);
         }
 
         if (! $this->has('is_moveable')) {

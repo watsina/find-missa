@@ -5,12 +5,10 @@
   import DocRelated from '../components/DocRelated.vue';
 
   const inviteMemberSteps = [
-    'Go to your team settings (click your profile, then "Team Settings").',
-    'Navigate to the "Members" or "Invite" section.',
-    'Enter the email address of the person you want to invite.',
-    'Select their role (member or administrator).',
-    'Click "Send Invitation".',
-    'The invitee will receive an email with instructions to join.',
+    'Click the name of your team in the top bar, then "Team Settings".',
+    'Under "Invite Team Member", enter the name and email address of the person.',
+    'Select the role they should have.',
+    'Click "Invite". They receive an email with a link to join.',
   ];
 </script>
 
@@ -20,7 +18,7 @@
 
     <p class="tw:text-gray-700 tw:mb-4">
       Teams allow multiple users to collaborate on managing church and schedule data. Each team
-      typically represents a diocese or group of parishes working together.
+      manages the churches of one country.
     </p>
 
     <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800 tw:mt-6 tw:mb-3">
@@ -50,37 +48,18 @@
     <DocSteps :steps="inviteMemberSteps" title="To invite someone to your team:" />
 
     <DocTip>
-      Invitations expire after a certain period. If someone doesn't receive their invitation, check
-      their spam folder or send a new invitation.
+      The link in the email works for 7 days. If someone doesn't receive it, ask them to check their
+      spam folder, or invite them again to send a new link.
     </DocTip>
 
     <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800 tw:mt-6 tw:mb-3">Team Roles</h3>
 
-    <v-card class="tw:mb-4 tw:p-4" variant="outlined">
-      <div class="tw:space-y-3">
-        <div>
-          <h4 class="tw:font-semibold tw:text-gray-800">Owner</h4>
-          <p class="tw:text-sm tw:text-gray-700">
-            Full control over the team. Can manage all settings, invite/remove members, and delete
-            the team.
-          </p>
-        </div>
-
-        <div>
-          <h4 class="tw:font-semibold tw:text-gray-800">Administrator</h4>
-          <p class="tw:text-sm tw:text-gray-700">
-            Can manage team data and invite new members. Cannot delete the team or remove the owner.
-          </p>
-        </div>
-
-        <div>
-          <h4 class="tw:font-semibold tw:text-gray-800">Member</h4>
-          <p class="tw:text-sm tw:text-gray-700">
-            Can view and edit data but cannot manage team settings or invite new members.
-          </p>
-        </div>
-      </div>
-    </v-card>
+    <p class="tw:text-gray-700 tw:mb-4">
+      The <strong>owner</strong> can do everything in the team. Everyone else can do what their
+      roles allow. Roles are made under "Roles and Permissions": each one has a name and a list of
+      permissions, such as reading churches or changing schedules. You can only give permissions
+      that you have yourself.
+    </p>
 
     <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800 tw:mt-6 tw:mb-3">Switching Teams</h3>
 

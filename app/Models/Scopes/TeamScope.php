@@ -2,19 +2,21 @@
 
 namespace App\Models\Scopes;
 
+use App\Models\Team;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * Limits queries to the current team. On public pages there is no current
+ * team, and queries cover every country.
+ */
 class TeamScope implements Scope
 {
-    /**
-     * Apply the scope to a given Eloquent query builder.
-     */
     public function apply(Builder $builder, Model $model): void
     {
-        if (session()->has('current_team_id')) {
-            $builder->where($model->getTable().'.team_id', session()->get('current_team_id'));
+        if ($teamId = Team::currentId()) {
+            $builder->where($model->qualifyColumn('team_id'), $teamId);
         }
     }
 }

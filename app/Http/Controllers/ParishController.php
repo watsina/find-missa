@@ -5,16 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Parish;
 use Illuminate\Http\Request;
 use App\Http\Requests\ParishRequest;
-use Illuminate\Support\Facades\Gate;
 use App\Http\Resources\ParishResource;
 use App\Http\Resources\ParishCollection;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 
 class ParishController extends Controller
 {
+    #[Authorize('viewAny', Parish::class)]
     public function index(Request $request): ParishCollection
     {
-        Gate::authorize('viewAny', Parish::class);
-
         $parishes = Parish::search($request->search)
             ->query(fn ($q) => $q->with('diocese')->withCount('churches', 'subParishes'))
             ->paginate($perPage = $this->getItemsPerPage($request), $pageName = 'page', $page = $request->page ?? 1);
@@ -22,10 +21,9 @@ class ParishController extends Controller
         return new ParishCollection($parishes);
     }
 
+    #[Authorize('create', Parish::class)]
     public function store(ParishRequest $request): ParishResource
     {
-        Gate::authorize('create', Parish::class);
-
         $parish = Parish::create($request->validated());
 
         $parish->loadMissing('diocese');
@@ -33,19 +31,17 @@ class ParishController extends Controller
         return new ParishResource($parish);
     }
 
+    #[Authorize('view', 'parish')]
     public function show(Request $request, Parish $parish): ParishResource
     {
-        Gate::authorize('view', $parish);
-
         $parish->loadMissing('diocese', 'subParishes', 'churches', 'priests');
 
         return new ParishResource($parish);
     }
 
+    #[Authorize('update', 'parish')]
     public function update(ParishRequest $request, Parish $parish): ParishResource
     {
-        Gate::authorize('update', $parish);
-
         $parish->update($request->validated());
 
         $parish->loadMissing('diocese');
@@ -53,10 +49,9 @@ class ParishController extends Controller
         return new ParishResource($parish);
     }
 
+    #[Authorize('update', 'parish')]
     public function syncCodeName(Request $request, Parish $parish): ParishResource
     {
-        Gate::authorize('update', $parish);
-
         $parish->generateCodeName();
         $parish->save();
 

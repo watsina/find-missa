@@ -16,13 +16,9 @@ class AdorationChapelController extends Controller
 {
     public function show(Request $request, Church $church): AdorationChapelResource
     {
-        Gate::authorize('view', [$church->adorationChapel, $church]);
+        $chapel = $church->adorationChapel()->firstOrFail();
 
-        $chapel = $church->adorationChapel;
-
-        if (! $chapel) {
-            abort(404, 'This church does not have an adoration chapel.');
-        }
+        Gate::authorize('view', $chapel);
 
         $chapel->loadMissing('schedules.dayDetails', 'exceptions');
 
@@ -31,16 +27,11 @@ class AdorationChapelController extends Controller
 
     public function store(StoreAdorationChapelRequest $request, Church $church): AdorationChapelResource
     {
-        Gate::authorize('create', [AdorationChapel::class, $church]);
+        Gate::authorize('create', AdorationChapel::class);
 
-        if ($church->adorationChapel) {
-            abort(422, 'This church already has an adoration chapel.');
-        }
+        abort_if($church->adorationChapel()->exists(), 422, 'This church already has an adoration chapel.');
 
-        $chapel = $church->adorationChapel()->create([
-            ...$request->validated(),
-            'team_id' => $church->team_id,
-        ]);
+        $chapel = $church->adorationChapel()->create($request->validated());
 
         $chapel->load('schedules.dayDetails', 'exceptions');
 
@@ -49,13 +40,9 @@ class AdorationChapelController extends Controller
 
     public function update(UpdateAdorationChapelRequest $request, Church $church): AdorationChapelResource
     {
-        Gate::authorize('update', [$church->adorationChapel, $church]);
+        $chapel = $church->adorationChapel()->firstOrFail();
 
-        $chapel = $church->adorationChapel;
-
-        if (! $chapel) {
-            abort(404, 'This church does not have an adoration chapel.');
-        }
+        Gate::authorize('update', $chapel);
 
         $chapel->update($request->validated());
 
@@ -66,13 +53,9 @@ class AdorationChapelController extends Controller
 
     public function destroy(Request $request, Church $church): Response
     {
-        Gate::authorize('delete', [$church->adorationChapel, $church]);
+        $chapel = $church->adorationChapel()->firstOrFail();
 
-        $chapel = $church->adorationChapel;
-
-        if (! $chapel) {
-            abort(404, 'This church does not have an adoration chapel.');
-        }
+        Gate::authorize('delete', $chapel);
 
         DB::transaction(function () use ($chapel) {
             foreach ($chapel->schedules as $schedule) {

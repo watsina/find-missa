@@ -90,28 +90,34 @@ class User extends Authenticatable
         return $this->only('name', 'email');
     }
 
-    public function twoFactorEnabled(): Attribute
+    /**
+     * @return Attribute<bool, never>
+     */
+    protected function twoFactorEnabled(): Attribute
     {
         return Attribute::get(fn () => $this->hasEnabledTwoFactorAuthentication());
     }
 
-    public function isAdmin(): Attribute
+    /**
+     * @return Attribute<bool, never>
+     */
+    protected function isAdmin(): Attribute
     {
         return Attribute::get(fn () => (bool) $this->is_super_admin);
     }
 
-    public function info()
+    /**
+     * Get what the frontend needs to know about the signed-in user.
+     *
+     * @return array<string, mixed>
+     */
+    public function info(): array
     {
-        $teamId = session()->get('current_team_id');
-        $team = $this->currentTeam;
-
-        return cache()->remember($this->getCacheKey("info:{$teamId}:{$team?->updated_at}"), 5 * 60, function () {
-            return [
-                'user' => $this->withoutRelations()->toArray(),
-                'current_team' => $this->currentTeam?->toArray(),
-                'all_teams' => $this->allTeams()->toArray(),
-                'permissions' => $this->getAllPermissions()->toArray(),
-            ];
-        });
+        return [
+            'user' => $this->withoutRelations()->toArray(),
+            'current_team' => $this->currentTeam?->toArray(),
+            'all_teams' => $this->allTeams()->toArray(),
+            'permissions' => $this->permissions()->toArray(),
+        ];
     }
 }

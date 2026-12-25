@@ -20,7 +20,6 @@ return [
         'holiday' => 'Holiday',
         'schedulePeriod' => 'Schedule Period',
         'globalException' => 'Global Exceptions',
-        'team' => 'Team',
         'teamMember' => 'Team Member',
         'role' => 'Roles & Permissions',
         'data' => 'Data Import/Export',
@@ -72,10 +71,6 @@ return [
         'globalException' => [
             ['name' => 'global-exceptions.read', 'description' => 'View global activity exceptions'],
             ['name' => 'global-exceptions.write', 'description' => 'Create and update global exceptions'],
-        ],
-        'team' => [
-            ['name' => 'teams.read', 'description' => 'View team(s)'],
-            ['name' => 'teams.write', 'description' => 'Create and update team(s)'],
         ],
         'teamMember' => [
             ['name' => 'team-members.read', 'description' => 'View team member(s)'],

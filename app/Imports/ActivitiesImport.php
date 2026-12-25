@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Models\Team;
 use App\Models\Church;
 use App\Models\Parish;
 use App\Models\Diocese;
@@ -29,7 +30,7 @@ class ActivitiesImport extends DefaultValueBinder implements SkipsEmptyRows, ToC
 
     public function collection(Collection $rows)
     {
-        $teamId = $this->diocese->team_id ?? session('current_team_id') ?? auth()->user()?->current_team_id;
+        $teamId = $this->diocese->team_id ?? Team::currentId();
 
         foreach ($rows as $row) {
             $parishType = 'parish';
