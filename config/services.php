@@ -29,4 +29,15 @@ return [
         'key' => env('POSTHOG_KEY'),
         'host' => env('POSTHOG_HOST', 'https://us.i.posthog.com'),
     ],
+
+    /*
+     * The Google calendar with the public holidays of each country. Check that
+     * a calendar is complete before you add a country.
+     */
+    'public_holidays' => [
+        'calendars' => [
+            'Kenya' => 'en.ke#holiday@group.v.calendar.google.com',
+            'Uganda' => 'en.ug#holiday@group.v.calendar.google.com',
+        ],
+    ],
 ];

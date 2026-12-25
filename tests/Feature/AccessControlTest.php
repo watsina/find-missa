@@ -19,6 +19,7 @@ dataset('team resources', [
     'one-time activities' => ['one-time-activities', Models\OneTimeActivity::class, 'schedules'],
     'parishes' => ['parishes', Models\Parish::class, 'parishes'],
     'priests' => ['priests', Models\Priest::class, 'priests'],
+    'public holidays' => ['public-holidays', Models\PublicHoliday::class, 'holidays'],
     'roles' => ['roles', Models\Role::class, 'roles'],
     'schedule overrides' => ['schedule-overrides', Models\ScheduleOverride::class, 'schedules'],
     'schedule periods' => ['schedule-periods', Models\SchedulePeriod::class, 'schedule-periods'],
@@ -116,7 +117,7 @@ test("another team's records are out of reach, even for a team owner", function 
 
     $this->actingAsUserWithTeam();
 
-    // Holidays and periods can also be universal, so they are found and then refused.
+    // Holidays and periods can also be shared, so they are found and then refused.
     $refusal = in_array($resource, ['holidays', 'schedule-periods']) ? 403 : 404;
 
     expect(statuses($resource, $record->id, ['show', 'update', 'destroy']))->each->toBe($refusal);
@@ -152,7 +153,7 @@ test('a role in one team gives no access in another', function () {
     $this->getJson(route('churches.index'))->assertForbidden();
 });
 
-test('universal holidays can be read by every team but changed only by super admins', function () {
+test('shared holidays can be read by every team but changed only by super admins', function () {
     $holiday = Models\Holiday::factory()->create();
 
     $this->actingAsUserWithTeam();
@@ -163,11 +164,11 @@ test('universal holidays can be read by every team but changed only by super adm
     $this->deleteJson(route('holidays.destroy', $holiday))->assertNoContent();
 });
 
-test("a team can't make its own holiday universal", function () {
+test("a team can't share its own holiday", function () {
     $this->actingAsUserWithTeam();
 
-    $this->postJson(route('holidays.store'), ['name' => 'Ours', 'type' => 'fixed', 'fixed_month' => 1, 'fixed_day' => 2, 'is_universal' => true])
-        ->assertJsonValidationErrors('is_universal');
+    $this->postJson(route('holidays.store'), ['name' => 'Ours', 'type' => 'fixed', 'fixed_month' => 1, 'fixed_day' => 2, 'is_shared' => true])
+        ->assertJsonValidationErrors('is_shared');
 });
 
 test("a schedule override can't target another team's church", function () {

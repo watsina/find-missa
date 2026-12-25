@@ -5,11 +5,11 @@ namespace App\Models;
 use App\Calendar\Easter;
 use App\Enums\HolidayType;
 use Carbon\CarbonImmutable;
-use Laravel\Scout\Searchable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Concerns\ClearsDaySchedules;
 use App\Models\Concerns\RecordsUserActions;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * doesn't use TeamScope.
  *
  * @property HolidayType $type
+ * @property ?bool $shared_version_exists
  */
 class Holiday extends Model
 {
@@ -32,7 +33,6 @@ class Holiday extends Model
     use HasFactory;
 
     use RecordsUserActions;
-    use Searchable;
 
     /**
      * The attributes that aren't mass assignable.
@@ -58,21 +58,6 @@ class Holiday extends Model
                 $holiday->computation_rule = null;
             }
         });
-    }
-
-    /**
-     * Get the indexable data array for the model.
-     *
-     * @return array<string, mixed>
-     */
-    public function toSearchableArray(): array
-    {
-        return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'slug' => $this->slug,
-            'liturgical_color' => $this->liturgical_color,
-        ];
     }
 
     protected $casts = [
@@ -158,43 +143,50 @@ class Holiday extends Model
     }
 
     /**
+     * Get the shared holiday that this one takes the place of, if any.
+     *
+     * @return HasOne<Holiday, $this>
+     */
+    public function sharedVersion(): HasOne
+    {
+        return $this->hasOne(self::class, 'slug', 'slug')->whereNull('team_id');
+    }
+
+    public function isShared(): bool
+    {
+        return $this->team_id === null;
+    }
+
+    /**
+     * Whether it's a country's own version of a shared holiday.
+     */
+    public function isCustomised(): bool
+    {
+        return ! $this->isShared() && ($this->shared_version_exists ?? $this->sharedVersion()->exists());
+    }
+
+    /**
+     * Whether schedules or overrides refer to it, in any country that uses it.
+     */
+    public function isInUse(): bool
+    {
+        return collect([
+            Schedule::where('holiday_slug', $this->slug),
+            ScheduleOverride::whereJsonContains('holiday_slugs', $this->slug),
+        ])->contains(fn (Builder $query) => $query
+            ->withoutGlobalScopes()
+            ->when(! $this->isShared(), fn (Builder $query) => $query->where('team_id', $this->team_id))
+            ->exists());
+    }
+
+    // Everything below is used by the old schedule classes only.
+
+    /**
      * Get computed instances of this holiday.
      */
     public function instances(): HasMany
     {
         return $this->hasMany(HolidayInstance::class);
-    }
-
-    /**
-     * Scope to get only universal holidays.
-     */
-    public function scopeUniversal(Builder $query): void
-    {
-        $query->where('is_universal', true);
-    }
-
-    /**
-     * Scope to get only team-specific holidays.
-     */
-    public function scopeTeamSpecific(Builder $query): void
-    {
-        $query->where('is_universal', false);
-    }
-
-    /**
-     * Scope to get holidays that are holy days of obligation.
-     */
-    public function scopeHolyDaysOfObligation(Builder $query): void
-    {
-        $query->where('is_holy_day_of_obligation', true);
-    }
-
-    /**
-     * Scope to get holidays of a specific type.
-     */
-    public function scopeOfType(Builder $query, HolidayType $type): void
-    {
-        $query->where('type', $type);
     }
 
     /**
@@ -208,14 +200,6 @@ class Holiday extends Model
                 $q->orWhere('team_id', $teamId);
             }
         });
-    }
-
-    /**
-     * Scope to get moveable feasts (Easter-based).
-     */
-    public function scopeMoveable(Builder $query): void
-    {
-        $query->where('is_moveable', true);
     }
 
     /**

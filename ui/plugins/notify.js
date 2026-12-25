@@ -40,21 +40,16 @@ export default reactive({
     this.show('info', ...args);
   },
 
-  handleConfirm(value) {
-    if (value) {
-      return this.confirmation?.resolve(true);
-    }
-
-    return this.confirmation?.reject(false);
+  handleConfirm(isConfirmed) {
+    this.confirmation.resolve?.(isConfirmed);
+    this.confirmation = {};
   },
+  /**
+   * Ask a question. Resolves to true, or to false when the user cancels.
+   */
   confirm(message, options = {}) {
-    this.confirmation = { message, options };
-
-    return new Promise((resolve, reject) => {
-      this.confirmation.resolve = resolve;
-      this.confirmation.reject = reject;
-    }).finally(() => {
-      this.confirmation = {};
+    return new Promise((resolve) => {
+      this.confirmation = { message, options, resolve };
     });
   },
 });

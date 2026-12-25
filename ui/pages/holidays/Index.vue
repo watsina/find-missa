@@ -1,88 +1,15 @@
 <script setup>
-  import {
-    mdiDeleteCircleOutline,
-    mdiPencilOutline,
-    mdiCalendarStar,
-    mdiCheckCircle,
-    mdiMinusCircleOutline,
-    mdiCalendarMonth,
-  } from '@mdi/js';
-  import DataTableServer from '@/components/DataTableServer';
+  import { ref } from 'vue';
   import AppLayout from '@/layouts/AppLayout';
-  import HolidayModal from './Modal.vue';
-  import { ref, computed } from 'vue';
-  import { http, notify } from '@/plugins';
-  import { useRecordModal } from '@/composables';
-  import useAuthStore from '@/stores/useAuthStore';
+  import SelectInput from '@/components/SelectInput.vue';
+  import FeastsTable from './FeastsTable.vue';
+  import PublicHolidaysTable from './PublicHolidaysTable.vue';
 
-  const authStore = useAuthStore();
-  const authUser = computed(() => authStore.user);
+  const thisYear = new Date().getFullYear();
+  const years = Array.from({ length: 7 }, (_, index) => thisYear - 1 + index);
 
-  const isDeleting = ref(false);
-  const holidays = ref([]);
-  const { isOpen, recordToEdit, open, close, add, replace } = useRecordModal(holidays);
-
-  const headers = [
-    { title: 'Name', value: 'name' },
-    { title: 'Slug', value: 'slug' },
-    { title: 'Type', value: 'type' },
-    { title: 'Holy Day', value: 'is_holy_day_of_obligation' },
-    { title: 'Universal', value: 'is_universal' },
-    { title: 'Color', value: 'liturgical_color' },
-    { title: '', value: 'actions' },
-  ];
-
-  async function deleteHoliday(holiday) {
-    if (!holiday?.id) {
-      return;
-    }
-
-    // Check permissions - only super admin can delete universal holidays
-    if (holiday.is_universal && !authUser.value?.is_admin) {
-      notify.error('Only super admins can delete universal holidays.');
-      return;
-    }
-
-    if (
-      !(await notify.confirm(
-        'This will also delete all holiday instances. This action is not reversible.',
-      ))
-    ) {
-      return;
-    }
-
-    isDeleting.value = true;
-
-    http
-      .delete(`/api/v1/holidays/${holiday.id}`)
-      .then(() => {
-        notify.success('Holiday deleted successfully.');
-        holidays.value = holidays.value?.filter((h) => holiday?.id !== h?.id);
-      })
-      .catch(() => notify.error('There was an error deleting the holiday.'))
-      .finally(() => (isDeleting.value = false));
-  }
-
-  function getTypeLabel(type) {
-    const types = {
-      fixed: 'Fixed Date',
-      easter_relative: 'Easter Relative',
-      computed: 'Computed',
-    };
-    return types[type] || type;
-  }
-
-  function getColorClass(color) {
-    const colors = {
-      white: 'tw:bg-gray-100 tw:text-gray-800',
-      red: 'tw:bg-red-100 tw:text-red-800',
-      purple: 'tw:bg-purple-100 tw:text-purple-800',
-      green: 'tw:bg-green-100 tw:text-green-800',
-      rose: 'tw:bg-pink-100 tw:text-pink-800',
-      black: 'tw:bg-gray-800 tw:text-white',
-    };
-    return colors[color] || 'tw:bg-gray-100 tw:text-gray-800';
-  }
+  const year = ref(thisYear);
+  const tab = ref('feasts');
 </script>
 
 <template>
@@ -90,87 +17,30 @@
     <template #head>
       <h2 class="tw:text-xl tw:font-semibold tw:leading-tight tw:text-gray-800">Holidays</h2>
     </template>
-    <v-container>
-      <v-row class="tw:py-12">
-        <v-col class="tw:flex" cols="12">
-          <holiday-modal
-            v-if="isOpen"
-            :holiday="recordToEdit"
-            @close="close"
-            @created="add"
-            @updated="replace"
-          />
-          <p class="tw:mt-2 tw:text-base tw:text-gray-700">
-            Manage liturgical holidays and holy days of obligation.
-          </p>
-          <v-spacer></v-spacer>
-          <v-btn
-            class="tw:mr-2"
-            :disabled="isDeleting"
-            :prepend-icon="mdiCalendarMonth"
-            :to="{ name: 'holidays.instances' }"
-            variant="outlined"
-          >
-            View Calendar
-          </v-btn>
-          <v-btn
-            color="primary"
-            :disabled="isDeleting"
-            :prepend-icon="mdiCalendarStar"
-            @click="open()"
-          >
-            Add Holiday
-          </v-btn>
-        </v-col>
-        <v-col cols="12">
-          <DataTableServer v-model:items="holidays" :headers="headers" url="/api/v1/holidays">
-            <template #item.type="{ item }">
-              <v-chip size="small" variant="outlined">
-                {{ getTypeLabel(item?.type) }}
-              </v-chip>
-            </template>
-            <template #item.is_holy_day_of_obligation="{ item }">
-              <v-icon
-                v-if="item?.is_holy_day_of_obligation"
-                color="success"
-                :icon="mdiCheckCircle"
-              />
-              <v-icon v-else color="grey" :icon="mdiMinusCircleOutline" />
-            </template>
-            <template #item.is_universal="{ item }">
-              <v-chip v-if="item?.is_universal" color="primary" size="small">Universal</v-chip>
-              <v-chip v-else color="secondary" size="small">Team</v-chip>
-            </template>
-            <template #item.liturgical_color="{ item }">
-              <span
-                v-if="item?.liturgical_color"
-                class="tw:px-2 tw:py-1 tw:rounded tw:text-xs tw:font-medium tw:capitalize"
-                :class="getColorClass(item?.liturgical_color)"
-              >
-                {{ item?.liturgical_color }}
-              </span>
-            </template>
-            <template #item.actions="{ item }">
-              <v-btn
-                color="primary"
-                :disabled="isDeleting || (item?.is_universal && !authUser?.is_admin)"
-                :icon="mdiPencilOutline"
-                title="Edit Holiday"
-                variant="text"
-                @click="open(item)"
-              ></v-btn>
-              <v-btn
-                color="error"
-                :disabled="isDeleting || (item?.is_universal && !authUser?.is_admin)"
-                :icon="mdiDeleteCircleOutline"
-                title="Delete Holiday"
-                variant="text"
-                @click="deleteHoliday(item)"
-              ></v-btn>
-            </template>
-          </DataTableServer>
-        </v-col>
-      </v-row>
+
+    <v-container class="tw:py-8">
+      <div class="tw:mb-6 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4">
+        <v-tabs v-model="tab" color="primary">
+          <v-tab value="feasts">Feasts</v-tab>
+          <v-tab value="public">Public holidays</v-tab>
+        </v-tabs>
+        <SelectInput
+          v-model="year"
+          class="tw:max-w-32"
+          density="compact"
+          :items="years"
+          label="Year"
+        />
+      </div>
+
+      <v-tabs-window v-model="tab">
+        <v-tabs-window-item value="feasts">
+          <FeastsTable :year="year" />
+        </v-tabs-window-item>
+        <v-tabs-window-item value="public">
+          <PublicHolidaysTable :year="year" />
+        </v-tabs-window-item>
+      </v-tabs-window>
     </v-container>
   </app-layout>
 </template>

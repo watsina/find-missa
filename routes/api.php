@@ -56,9 +56,11 @@ Route::middleware('auth', 'team')->group(function () {
     Route::apiResource('priests', Controllers\PriestController::class)->except('show', 'destroy');
     Route::apiResource('sub-parishes', Controllers\SubParishController::class)->except('destroy');
 
-    // Holidays - custom routes must come before apiResource to avoid route conflicts
-    Route::get('holidays/instances/{year}', [Controllers\HolidayController::class, 'instances'])->name('holidays.instances');
+    Route::post('holidays/{holiday}/customise', Controllers\CustomiseHolidayController::class)->name('holidays.customise');
     Route::apiResource('holidays', Controllers\HolidayController::class);
+    Route::get('public-holidays/review/{year}', [Controllers\PublicHolidayReviewController::class, 'show'])->whereNumber('year')->name('public-holidays.review');
+    Route::post('public-holidays/review', [Controllers\PublicHolidayReviewController::class, 'store'])->name('public-holidays.review.store');
+    Route::apiResource('public-holidays', Controllers\PublicHolidayController::class)->except('show');
 
     // Schedule Periods - custom routes must come before apiResource to avoid route conflicts
     Route::get('schedule-periods/current', [Controllers\SchedulePeriodController::class, 'current'])->name('schedule-periods.current');
