@@ -35,7 +35,7 @@
     mdiAccountDetailsOutline,
     mdiAccountGroup,
     mdiCalendarStar,
-    mdiBookOpenPageVariant,
+    mdiHelpCircleOutline,
   } from '@mdi/js';
   import useAuthStore from '@/stores/useAuthStore';
 
@@ -83,7 +83,7 @@
       permission: 'priests.read',
     },
     { name: 'users', routeName: 'users.index', icon: mdiAccountGroup, adminOnly: true },
-    { name: 'documentation', routeName: 'docs.index', icon: mdiBookOpenPageVariant },
+    { name: 'help', routeName: 'docs', icon: mdiHelpCircleOutline },
   ];
 
   const navigation = computed(() =>
