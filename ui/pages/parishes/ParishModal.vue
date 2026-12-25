@@ -34,7 +34,7 @@
 </script>
 
 <template>
-  <dialog-modal show @close="emit('close')">
+  <DialogModal @close="emit('close')">
     <template #title>{{ title }}</template>
 
     <template #content>
@@ -146,5 +146,5 @@
         {{ isEditing ? 'Update Parish' : 'Add Parish' }}
       </PrimaryButton>
     </template>
-  </dialog-modal>
+  </DialogModal>
 </template>

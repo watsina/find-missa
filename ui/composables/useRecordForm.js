@@ -1,6 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
-import { useForm } from '@/plugins';
-import { notify } from '@/utils';
+import { notify, useForm } from '@/plugins';
 
 /**
  * The form of a pop-up that adds or edits one record.
@@ -22,12 +20,9 @@ export function useRecordForm({ url, label, record, fields, emit, onCreated }) {
   const isEditing = !!record;
   const recordUrl = isEditing ? `${url}/${record.id}` : url;
 
-  // A copy, so that typing in the form doesn't change the record on the page.
   const form = useForm(
-    cloneDeep(
-      Object.fromEntries(
-        Object.entries(fields).map(([field, value]) => [field, record?.[field] ?? value]),
-      ),
+    Object.fromEntries(
+      Object.entries(fields).map(([field, value]) => [field, record?.[field] ?? value]),
     ),
   );
 
@@ -41,7 +36,6 @@ export function useRecordForm({ url, label, record, fields, emit, onCreated }) {
         onCreated?.(data);
       }
     },
-    onError: (errors, error) => notify.errorFromResponse(error),
   });
 
   const submit = () =>

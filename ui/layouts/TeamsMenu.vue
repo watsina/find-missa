@@ -2,8 +2,7 @@
   import { computed } from 'vue';
   import useAuthStore from '@/stores/useAuthStore';
   import { mdiCheckCircleOutline, mdiUnfoldMoreHorizontal } from '@mdi/js';
-  import { http } from '@/plugins';
-  import { notify } from '@/utils';
+  import { http, notify } from '@/plugins';
   import { useRouter } from 'vue-router';
 
   const authStore = useAuthStore();

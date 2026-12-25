@@ -6,8 +6,7 @@
   import AddTeamMember from './partials/AddTeamMember.vue';
   import TeamInvitations from './partials/TeamInvitations.vue';
   import DataManagement from './partials/DataManagement.vue';
-  import { http } from '@/plugins';
-  import { notify } from '@/utils';
+  import { http, notify } from '@/plugins';
   import useAuthStore from '@/stores/useAuthStore';
 
   const authStore = useAuthStore();
@@ -18,7 +17,7 @@
 
   const isAdmin = computed(() => authStore.user?.is_admin);
   const canManageMembers = computed(() => authStore.hasPermission('team-members.write'));
-  const isOwner = computed(() => team.value?.owner_id === authStore.user?.id);
+  const isOwner = computed(() => team.value?.owner?.id === authStore.user?.id);
 
   onMounted(async () => {
     try {
@@ -30,7 +29,7 @@
       team.value = teamResponse.data.data;
       roles.value = rolesResponse?.data.data ?? [];
     } catch (error) {
-      notify.error(http.getErrorMessageFromResponse(error));
+      notify.errorFromResponse(error);
     } finally {
       isFetching.value = false;
     }
@@ -38,7 +37,7 @@
 </script>
 
 <template>
-  <AppLayout title="Team Settings">
+  <AppLayout>
     <template #head>
       <h2 class="tw:font-semibold tw:text-xl tw:text-gray-800 tw:leading-tight">Team Settings</h2>
     </template>
@@ -57,9 +56,11 @@
         <v-col v-else cols="12">
           <UpdateTeamNameForm :can-update-team="isAdmin || isOwner" :team="team" />
 
-          <AddTeamMember v-model:team="team" :available-roles="roles" class="tw:mt-10" />
+          <template v-if="canManageMembers">
+            <AddTeamMember v-model:team="team" :available-roles="roles" class="tw:mt-10" />
 
-          <TeamInvitations v-model:team="team" class="tw:mt-10" />
+            <TeamInvitations v-if="team.invitations.length" v-model:team="team" class="tw:mt-10" />
+          </template>
 
           <TeamMembers v-model:team="team" :available-roles="roles" class="tw:mt-10" />
 

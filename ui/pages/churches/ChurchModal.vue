@@ -56,7 +56,7 @@
 </script>
 
 <template>
-  <dialog-modal height="600" max-width="500" scrollable show @close="emit('close')">
+  <DialogModal height="600" max-width="500" scrollable @close="emit('close')">
     <template #title>{{ title }}</template>
 
     <template #content>
@@ -235,5 +235,5 @@
         {{ isEditing ? 'Update Church' : 'Add Church' }}
       </PrimaryButton>
     </template>
-  </dialog-modal>
+  </DialogModal>
 </template>

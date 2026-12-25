@@ -1,6 +1,6 @@
 <script setup>
   import { ref, onMounted, computed } from 'vue';
-  import { http } from '@/plugins';
+  import { http, notify } from '@/plugins';
   import {
     mdiCity,
     mdiEmailFast,
@@ -15,7 +15,6 @@
   import ChurchesTable from '@/pages/churches/ChurchesTable.vue';
   import AppLayout from '@/layouts/AppLayout';
   import ParishModal from './ParishModal.vue';
-  import { notify } from '@/utils';
   import EntityDetails from '@/components/EntityDetails.vue';
   import PriestsTable from '../priests/PriestsTable.vue';
 

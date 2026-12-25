@@ -9,7 +9,6 @@ use Laravel\Fortify\Http\Controllers\NewPasswordController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use Laravel\Fortify\Http\Controllers\RecoveryCodeController;
 use App\Http\Controllers\Auth\OtherBrowserSessionsController;
-use App\Http\Controllers\Auth\GetUserBrowserSessionsController;
 use Laravel\Fortify\Http\Controllers\TwoFactorQrCodeController;
 use Laravel\Fortify\Http\Controllers\PasswordResetLinkController;
 use Laravel\Fortify\Http\Controllers\TwoFactorSecretKeyController;
@@ -44,7 +43,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('auth/profile-photo', [ProfilePhotoController::class, 'destroy'])->name('current-user-photo.destroy');
     Route::put('user/password', [PasswordController::class, 'update'])->name('user-password.update');
 
-    Route::get('user/browser-sessions', GetUserBrowserSessionsController::class)->name('browser-sessions');
     Route::delete('user/other-browser-sessions', [OtherBrowserSessionsController::class, 'destroy'])->name('other-browser-sessions.destroy');
 
     Route::post('user/confirm-password', [ConfirmablePasswordController::class, 'store']);

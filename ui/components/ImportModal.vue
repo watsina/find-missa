@@ -33,7 +33,7 @@
 </script>
 
 <template>
-  <DialogModal max-width="700" show @close="emit('close')">
+  <DialogModal max-width="700" @close="emit('close')">
     <template #title>Import {{ diocese ? `into ${diocese.name}` : 'data' }}</template>
 
     <template #content>

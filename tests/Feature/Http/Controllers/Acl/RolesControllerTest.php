@@ -34,7 +34,7 @@ test('team owner can create a role', function () {
             'description' => 'Can edit content',
         ])
         ->assertCreated()
-        ->assertJsonPath('data.name', 'Content Editor') // Name is title-cased by resource
+        ->assertJsonPath('data.name', 'content-editor')
         ->assertJsonPath('data.description', 'Can edit content');
 
     $this->assertDatabaseHas('roles', [
@@ -109,7 +109,7 @@ test('team owner can update a role', function () {
             'permissions' => $permissionNames,
         ])
         ->assertOk()
-        ->assertJsonPath('data.name', 'New Name') // Name is title-cased by resource
+        ->assertJsonPath('data.name', 'new-name')
         ->assertJsonPath('data.description', 'Updated description')
         ->assertJsonCount(4, 'data.permissions');
 });

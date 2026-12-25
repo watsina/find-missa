@@ -59,7 +59,7 @@
 </script>
 
 <template>
-  <dialog-modal max-width="700" show @close="emit('close')">
+  <DialogModal max-width="700" @close="emit('close')">
     <template #title>{{ title }}</template>
 
     <template #content>
@@ -169,5 +169,5 @@
       <SecondaryButton @click="emit('close')">Cancel</SecondaryButton>
       <PrimaryButton class="tw:ml-3" :loading="form.processing" @click="submit">Save</PrimaryButton>
     </template>
-  </dialog-modal>
+  </DialogModal>
 </template>

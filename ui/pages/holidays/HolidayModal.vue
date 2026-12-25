@@ -82,7 +82,7 @@
 </script>
 
 <template>
-  <dialog-modal max-width="700" show @close="emit('close')">
+  <DialogModal max-width="700" @close="emit('close')">
     <template #title>
       {{ isCustomising ? `${holiday.name} for your country` : title }}
     </template>
@@ -224,5 +224,5 @@
         {{ isEditing || isCustomising ? 'Save' : 'Add Holiday' }}
       </PrimaryButton>
     </template>
-  </dialog-modal>
+  </DialogModal>
 </template>

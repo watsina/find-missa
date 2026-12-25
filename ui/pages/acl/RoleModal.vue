@@ -56,7 +56,7 @@
 </script>
 
 <template>
-  <dialog-modal max-width="700" show @close="emit('close')">
+  <DialogModal max-width="700" @close="emit('close')">
     <template #title>{{ title }}</template>
 
     <template #content>
@@ -169,5 +169,5 @@
         {{ isEditing ? 'Update Role' : 'Create Role' }}
       </PrimaryButton>
     </template>
-  </dialog-modal>
+  </DialogModal>
 </template>

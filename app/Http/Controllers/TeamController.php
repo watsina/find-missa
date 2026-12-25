@@ -33,7 +33,7 @@ class TeamController extends Controller
 
         Gate::authorize('view', $team);
 
-        return new TeamResource($team->load('memberships.user.roles', 'invitations.role'));
+        return new TeamResource($team->load('owner', 'memberships.user.roles', 'invitations.role'));
     }
 
     public function update(TeamRequest $request): TeamResource

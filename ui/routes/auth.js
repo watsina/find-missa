@@ -12,8 +12,9 @@ export default [
     component: () => import('@/pages/auth/ForgotPassword'),
   },
   {
-    path: '/auth/reset-password/:token*',
+    path: '/auth/reset-password/:token',
     name: 'auth.reset-password',
+    props: true,
     meta: { title: 'Reset password', guestOnly: true },
     component: () => import('@/pages/auth/ResetPassword'),
   },

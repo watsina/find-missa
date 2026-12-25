@@ -13,7 +13,6 @@
   "license": "MIT",
   "require": {
     "php": "^8.4",
-    "jenssegers/agent": "^2.6.4",
     "laravel/fortify": "^1.41.0",
     "laravel/framework": "^13.46.0",
     "laravel/nightwatch": "^1.30.2",

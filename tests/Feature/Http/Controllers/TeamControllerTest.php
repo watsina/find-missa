@@ -44,7 +44,9 @@ test('the owner sees members with their roles in this team only, and pending inv
     ]);
     TeamInvitation::factory()->create(['role_id' => Role::factory()->create()->id]);
 
-    $response = $this->getJson(route('team.show'))->assertOk()->assertJsonCount(1, 'data.invitations');
+    $response = $this->getJson(route('team.show'))->assertOk()
+        ->assertJsonCount(1, 'data.invitations')
+        ->assertJsonPath('data.owner.id', auth()->id());
 
     $row = collect($response->json('data.members'))->firstWhere('user.id', $member->id);
     expect($row['user']['roles'])->toHaveCount(1);
@@ -67,4 +69,13 @@ test('only the owner renames the team', function () {
     $this->putJson(route('team.update'), ['name' => 'Renamed', 'country' => 'Kenya'])->assertOk();
 
     expect(auth()->user()->currentTeam->fresh())->name->toBe('Renamed')->country->toBe($country);
+});
+
+test('a new team gets a country that has no team yet', function () {
+    $this->actingAsSuperAdmin();
+    Team::factory()->create(['country' => 'Kenya']);
+
+    $countries = $this->getJson(route('countries.index'))->assertOk()->json('data');
+
+    expect($countries)->toContain('Rwanda', 'Réunion')->not->toContain('Kenya');
 });

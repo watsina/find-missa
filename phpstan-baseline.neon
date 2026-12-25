@@ -1,24 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Method App\\Http\\Controllers\\Auth\\GetUserBrowserSessionsController\:\:createAgent\(\) has invalid return type Laravel\\Jetstream\\Agent\.$#'
-			identifier: class.notFound
-			count: 1
-			path: app/Http/Controllers/Auth/GetUserBrowserSessionsController.php
-
-		-
-			message: '#^PHPDoc tag @return with type Laravel\\Jetstream\\Agent is not subtype of native type Jenssegers\\Agent\\Agent\.$#'
-			identifier: return.phpDocType
-			count: 1
-			path: app/Http/Controllers/Auth/GetUserBrowserSessionsController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Auth\\OtherBrowserSessionsController\:\:destroy\(\) should return Illuminate\\Http\\RedirectResponse but returns Illuminate\\Http\\Response\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Auth/OtherBrowserSessionsController.php
-
-		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\ChurchResource\:\:\$city\.$#'
 			identifier: property.notFound
 			count: 1

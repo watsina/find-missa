@@ -14,7 +14,7 @@
   async function submit() {
     const isConfirmed = await notify.confirm(
       `This deletes all dioceses, parishes, churches, priests, holidays and schedules of ${props.team.name}, and replaces them with the ones in the file. You can't undo this, so download the current data first.`,
-      { title: `Replace the data of ${props.team.name}?` },
+      { title: `Replace the data of ${props.team.name}?`, button: 'Replace' },
     );
 
     if (!isConfirmed) {

@@ -1,6 +1,6 @@
 <template>
-  <AppLayout title="Profile">
-    <template #header>
+  <AppLayout>
+    <template #head>
       <h2 class="tw:text-xl tw:font-semibold tw:leading-tight tw:text-gray-800">Profile</h2>
     </template>
     <div class="tw:py-12">
@@ -20,7 +20,7 @@
 
             <SectionBorder />
 
-            <LogoutOtherBrowserSessionsForm class="tw:mt-10 tw:sm:mt-0" :sessions="sessions" />
+            <LogoutOtherBrowserSessionsForm class="tw:mt-10 tw:sm:mt-0" />
           </div>
           <!-- end -->
         </div>
@@ -36,8 +36,4 @@
   import TwoFactorAuthenticationForm from './TwoFactorAuthenticationForm.vue';
   import UpdatePasswordForm from './UpdatePasswordForm.vue';
   import UpdateProfileInformationForm from './UpdateProfileInformationForm.vue';
-
-  defineProps({
-    sessions: Array,
-  });
 </script>

@@ -1,5 +1,5 @@
 <script setup>
-  import { notify } from '@/utils';
+  import { notify } from '@/plugins';
   import {
     mdiClose,
     mdiContentCopy,

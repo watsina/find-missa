@@ -24,7 +24,7 @@
             <script type="application/ld+json">@json($meta->structuredData)</script>
         @endif
 
-        <link rel="icon" href="/favicon.ico" sizes="32x32">
+        <link rel="icon" type="image/png" href="/android-chrome-192x192.png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <link rel="manifest" href="/site.webmanifest">
 

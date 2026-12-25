@@ -1,7 +1,7 @@
 <script setup>
   import { onMounted, computed } from 'vue';
   import groupBy from 'lodash/groupBy';
-  import { useDayjs } from '@/utils';
+  import dayjs from '@/utils/date';
   import { useActivityLogs } from '@/composables/useActivityLogs';
 
   defineProps({
@@ -9,7 +9,7 @@
   });
   const { logs, fetchActionLogs, loading } = useActivityLogs();
   const groupedEvents = computed(() =>
-    groupBy(logs.value, (log) => useDayjs(log.datetime).format('DD-MMM-YYYY')),
+    groupBy(logs.value, (log) => dayjs(log.datetime).format('DD-MMM-YYYY')),
   );
 
   onMounted(() => fetchActionLogs());
@@ -47,7 +47,7 @@
             </div>
             <div class="tw:text-xs tw:text-gray-500 tw:whitespace-nowrap">
               <!-- <time :datetime="event.datetime"></time> -->
-              {{ useDayjs(event.datetime).fromNow() }}
+              {{ dayjs(event.datetime).fromNow() }}
             </div>
           </div>
         </v-timeline-item>

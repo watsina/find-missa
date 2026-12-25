@@ -2,12 +2,10 @@
   import { onMounted, ref } from 'vue';
   import { useRoute } from 'vue-router';
   import AuthenticationCard from '@/components/AuthenticationCard.vue';
-  import AuthenticationCardLogo from '@/components/AuthenticationCardLogo.vue';
   import NavLink from '@/components/NavLink.vue';
   import PrimaryButton from '@/components/PrimaryButton.vue';
   import TextInput from '@/components/TextInput.vue';
   import { http, useForm } from '@/plugins';
-  import { notify } from '@/utils';
 
   const props = defineProps({
     id: { type: String, required: true },
@@ -43,17 +41,12 @@
 
     form.post(`${url}?${new URLSearchParams(params)}`, {
       onSuccess: () => window.location.assign('/backoffice/dashboard'),
-      onError: (errors, error) => notify.error(http.getErrorMessageFromResponse(error)),
     });
   };
 </script>
 
 <template>
   <AuthenticationCard>
-    <template #logo>
-      <AuthenticationCardLogo />
-    </template>
-
     <v-skeleton-loader v-if="isFetching" type="article" />
 
     <p v-else-if="!invitation">
@@ -103,9 +96,7 @@
         </template>
 
         <div class="tw:flex tw:justify-end tw:mt-4">
-          <PrimaryButton :disabled="form.processing" :loading="form.processing" type="submit">
-            Join team
-          </PrimaryButton>
+          <PrimaryButton :loading="form.processing" type="submit"> Join team </PrimaryButton>
         </div>
       </form>
     </template>

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Context;
 use App\Models\Concerns\RecordsUserActions;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -46,6 +47,16 @@ class Team extends Model
             ->when($country, fn ($query) => $query->where('country', $country))
             ->oldest('id')
             ->firstOrFail();
+    }
+
+    /**
+     * The owner can do everything in the team, with or without a membership.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     /**

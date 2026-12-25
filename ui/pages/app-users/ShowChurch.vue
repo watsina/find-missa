@@ -14,6 +14,7 @@
     mdiWeb,
   } from '@mdi/js';
   import { http } from '@/plugins';
+  import { errorMessage } from '@/utils/errorMessage';
   import { ACTIVITY_TYPES } from '@/utils/activitySearch';
   import AppUserLayout from '@/layouts/AppUserLayout';
   import EntityDetails from '@/components/EntityDetails.vue';
@@ -57,7 +58,7 @@
       error.value =
         exception.response?.status === 404
           ? 'We couldn’t find this church. Please check the address of the page.'
-          : http.getErrorMessageFromResponse(exception);
+          : errorMessage(exception);
     })
     .finally(() => (isLoading.value = false));
 </script>

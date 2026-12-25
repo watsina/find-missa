@@ -1,6 +1,7 @@
 <script setup>
   import { computed, ref } from 'vue';
   import { http, notify } from '@/plugins';
+  import { errorMessage } from '@/utils/errorMessage';
   import dayjs from '@/utils/date';
   import DateInput from '@/components/DateInput.vue';
   import DialogModal from '@/components/DialogModal.vue';
@@ -37,7 +38,7 @@
         isSelected: holiday.status === 'new',
       }));
     })
-    .catch((exception) => (error.value = http.getErrorMessageFromResponse(exception)))
+    .catch((exception) => (error.value = errorMessage(exception)))
     .finally(() => (isLoading.value = false));
 
   async function save() {
@@ -57,7 +58,7 @@
 </script>
 
 <template>
-  <dialog-modal max-width="850" show @close="emit('close')">
+  <DialogModal max-width="850" @close="emit('close')">
     <template #title>Public holidays in {{ year }}</template>
 
     <template #content>
@@ -115,5 +116,5 @@
         Save {{ selected.length }}
       </PrimaryButton>
     </template>
-  </dialog-modal>
+  </DialogModal>
 </template>

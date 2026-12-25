@@ -14,6 +14,7 @@ Route::middleware(['our-pages', 'throttle:public'])->withoutMiddleware('throttle
 
 Route::middleware('auth')->group(function () {
     // These work without a team, so people can always get to one.
+    Route::get('countries', Controllers\CountryController::class)->name('countries.index');
     Route::post('teams', [Controllers\TeamController::class, 'store'])->name('teams.store');
     Route::put('switch-team', Controllers\SwitchTeamController::class)->name('switch-team');
 

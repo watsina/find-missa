@@ -1,6 +1,7 @@
 import { reactive, ref } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { http } from '@/plugins';
+import { errorMessage } from '@/utils/errorMessage';
 import { defaultStartTime, searchFromQuery, searchToQuery } from '@/utils/activitySearch';
 
 /**
@@ -54,7 +55,7 @@ export function useActivitySearch() {
       nextPage = page + 1;
     } catch (exception) {
       if (!signal.aborted) {
-        error.value = http.getErrorMessageFromResponse(exception);
+        error.value = errorMessage(exception);
       }
     } finally {
       if (!signal.aborted) {

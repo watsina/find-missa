@@ -21,7 +21,7 @@ class TeamResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'country' => $this->country,
-            'owner_id' => $this->user_id,
+            'owner' => new UserResource($this->whenLoaded('owner')),
             'invitations' => TeamInvitationResource::collection($this->whenLoaded('invitations')),
             'members' => TeamMemberResource::collection($this->whenLoaded('memberships')),
         ];

@@ -10,7 +10,7 @@
 
   const rail = defineModel('rail', { type: Boolean });
   const drawer = defineModel('drawer', { type: Boolean });
-  const helpDrawer = defineModel('helpDrawer', { type: Boolean });
+  const isHelpOpen = defineModel('help', { type: Boolean });
 </script>
 
 <template>
@@ -36,7 +36,12 @@
     </template>
     <v-spacer v-if="!smAndDown"></v-spacer>
     <teams-menu />
-    <v-btn :icon="mdiHelpCircleOutline" title="Help" variant="text" @click="helpDrawer = true" />
+    <v-btn
+      aria-label="Help"
+      :icon="mdiHelpCircleOutline"
+      variant="text"
+      @click="isHelpOpen = true"
+    />
     <user-avatar></user-avatar>
     <div class="tw:md:ml-4 tw:ml-2"></div>
   </v-app-bar>

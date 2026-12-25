@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory, START_LOCATION } from 'vue-router';
 import NProgress from 'nprogress';
 import { ensureUserIsAuthorized } from '@/routes/middleware';
-import { notify } from '@/utils';
 import routes from '@/routes';
 import { usePostHog } from '@/composables/usePostHog';
 
@@ -32,7 +31,6 @@ router.afterEach((to, from) => {
   posthog?.capture('$pageview');
 
   NProgress.done();
-  notify.close();
 });
 
 export default router;

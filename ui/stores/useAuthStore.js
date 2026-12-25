@@ -5,6 +5,7 @@ const auth = window.Auth || {};
 export default defineStore('authStore', {
   state: () => {
     return {
+      hasExpired: false,
       user: auth?.user || {},
       current_team: auth?.current_team || {},
       permissions: auth?.permissions || [],
@@ -17,13 +18,6 @@ export default defineStore('authStore', {
   actions: {
     hasPermission(permission) {
       return !!this.user?.is_admin || this.permissions.includes(permission);
-    },
-    updateUser(newData) {
-      if (!newData) {
-        return;
-      }
-
-      this.user = newData;
     },
   },
 });
