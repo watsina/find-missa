@@ -10,7 +10,7 @@
     "laravel",
     "vue"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "require": {
     "php": "^8.4",
     "laravel/fortify": "^1.41.0",

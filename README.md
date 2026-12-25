@@ -83,10 +83,12 @@ sqlite3 database.sqlite < db-dumps/*.sql
 
 ## Contributing
 
-Thank you for your interest in Find Missa! At this time, the project is **not open to public contributions** as it is currently under active private development. This repository serves as a showcase of technical implementation and architectural patterns.
+Read [how the app works](docs/ARCHITECTURE.md) first, and run the [checks](#check-your-changes) before you open a pull request. What you contribute is licensed under the same license as the project.
 
-## License & Copyright
+Found a security problem? Please don't open a public issue. Email info@findmissa.org instead.
 
-Copyright © 2024–2026 Eugene Owak (Watsina). All rights reserved.
+## License
 
-This project is **proprietary software**. While the source code is visible for review and portfolio evaluation purposes, it is **not** licensed for use, modification, or redistribution. No part of this repository may be copied or used in other projects without explicit permission.
+Copyright 2024–2026 Eugene Owak
+
+Licensed under the [Apache License 2.0](LICENSE). You may use, change and share the code, also commercially, as long as you keep the license and copyright notice and say what you changed.
