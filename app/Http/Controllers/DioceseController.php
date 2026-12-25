@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Diocese;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\DioceseRequest;
 use App\Http\Resources\DioceseResource;
@@ -52,15 +51,6 @@ class DioceseController extends Controller
         $diocese->loadMissing('parishes');
 
         return new DioceseResource($diocese);
-    }
-
-    public function destroy(Request $request, Diocese $diocese): Response
-    {
-        Gate::authorize('delete', $diocese);
-
-        $diocese->delete();
-
-        return response()->noContent();
     }
 
     public function syncCodeName(Request $request, Diocese $diocese): DioceseResource

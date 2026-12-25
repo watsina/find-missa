@@ -8,17 +8,6 @@ use App\Models\TeamMember;
 trait HasTeams
 {
     /**
-     * Determine if the given team is the current team.
-     *
-     * @param  mixed  $team
-     * @return bool
-     */
-    public function isCurrentTeam($team)
-    {
-        return $team->id === $this->currentTeam->id;
-    }
-
-    /**
      * Get the current team of the user's context.
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo

@@ -2,12 +2,8 @@
 
 namespace App\Enums;
 
-use App\Concerns\EnumToArray;
-
 enum ScheduleAction: string
 {
-    use EnumToArray;
-
     case Exclude = 'exclude';
     case Modify = 'modify';
 

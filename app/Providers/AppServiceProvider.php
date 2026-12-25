@@ -102,17 +102,6 @@ class AppServiceProvider extends ServiceProvider
             });
         });
 
-        Builder::macro('getMorphAttributes', function (string $name): array {
-            /** @var \Illuminate\Database\Eloquent\Builder $this */
-            /** @var \Illuminate\Database\Eloquent\Model $model */
-            $model = $this->getModel();
-
-            return [
-                "{$name}_type" => $model->getMorphClass(),
-                "{$name}_id" => $model->getKey(),
-            ];
-        });
-
         Builder::macro('getCacheKey', function (string $prefix = 'model') {
             /** @var \Illuminate\Database\Eloquent\Builder $this */
             /** @var \Illuminate\Database\Eloquent\Model $model */

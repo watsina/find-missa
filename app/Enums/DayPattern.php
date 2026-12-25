@@ -2,12 +2,8 @@
 
 namespace App\Enums;
 
-use App\Concerns\EnumToArray;
-
 enum DayPattern: string
 {
-    use EnumToArray;
-
     case Weekdays = 'weekdays';
     case Saturday = 'saturday';
     case Sunday = 'sunday';

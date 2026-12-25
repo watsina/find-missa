@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Priest;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Resources\PriestResource;
 use App\Http\Resources\PriestCollection;
@@ -49,14 +48,5 @@ class PriestController extends Controller
         $priest->update($request->validated());
 
         return new PriestResource($priest);
-    }
-
-    public function destroy(Request $request, Priest $priest): Response
-    {
-        Gate::authorize('delete', $priest);
-
-        $priest->delete();
-
-        return response()->noContent();
     }
 }

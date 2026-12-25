@@ -6,7 +6,6 @@ use App\Models\Church;
 use App\Models\Parish;
 use App\Models\SubParish;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use App\Http\Requests\ChurchRequest;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Resources\ChurchResource;
@@ -70,16 +69,6 @@ class ChurchController extends Controller
         $church->loadMissing('activities', 'parishable:id,name,city');
 
         return new ChurchResource($church);
-    }
-
-    public function destroy(Request $request, Church $church): Response
-    {
-        Gate::authorize('delete', $church);
-
-        // first make sure the user has deleted all the activites
-        $church->delete();
-
-        return response()->noContent();
     }
 
     public function syncCodeName(Request $request, Church $church): ChurchResource

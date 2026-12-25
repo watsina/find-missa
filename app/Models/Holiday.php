@@ -81,14 +81,6 @@ class Holiday extends Model
     }
 
     /**
-     * Get liturgical schedules for this holiday.
-     */
-    public function liturgicalSchedules(): HasMany
-    {
-        return $this->hasMany(LiturgicalSchedule::class);
-    }
-
-    /**
      * Scope to get only universal holidays.
      */
     public function scopeUniversal(Builder $query): void
@@ -142,53 +134,11 @@ class Holiday extends Model
     }
 
     /**
-     * Scope to get fixed date holidays.
-     */
-    public function scopeFixed(Builder $query): void
-    {
-        $query->where('type', HolidayType::Fixed);
-    }
-
-    /**
      * Scope to get holidays that suppress regular schedules.
      */
     public function scopeSuppressesRegularSchedule(Builder $query): void
     {
         $query->where('suppresses_regular_schedule', true);
-    }
-
-    /**
-     * Find a holiday by slug.
-     */
-    public static function findBySlug(string $slug): ?static
-    {
-        return static::query()
-            ->where('slug', $slug)
-            ->first();
-    }
-
-    /**
-     * Check if this is a fixed date holiday.
-     */
-    public function isFixed(): bool
-    {
-        return $this->type === HolidayType::Fixed;
-    }
-
-    /**
-     * Check if this is an Easter-relative holiday.
-     */
-    public function isEasterRelative(): bool
-    {
-        return $this->type === HolidayType::EasterRelative;
-    }
-
-    /**
-     * Check if this is a computed holiday.
-     */
-    public function isComputed(): bool
-    {
-        return $this->type === HolidayType::Computed;
     }
 
     /**
@@ -199,15 +149,5 @@ class Holiday extends Model
         return $this->instances()
             ->where('year', $year)
             ->first();
-    }
-
-    /**
-     * Check if an instance exists for a specific year.
-     */
-    public function hasInstanceForYear(int $year): bool
-    {
-        return $this->instances()
-            ->where('year', $year)
-            ->exists();
     }
 }

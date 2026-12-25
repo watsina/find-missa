@@ -6,13 +6,9 @@ use App\Models\Scopes\TeamScope;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class TeamMember extends Pivot
 {
-    /** @use HasFactory<\Database\Factories\TeamMemberFactory> */
-    use HasFactory;
-
     protected $table = 'team_members';
 
     protected static function booted()

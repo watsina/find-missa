@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Parish;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use App\Http\Requests\ParishRequest;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Resources\ParishResource;
@@ -52,15 +51,6 @@ class ParishController extends Controller
         $parish->loadMissing('diocese');
 
         return new ParishResource($parish);
-    }
-
-    public function destroy(Request $request, Parish $parish): Response
-    {
-        Gate::authorize('delete', $parish);
-
-        $parish->delete();
-
-        return response()->noContent();
     }
 
     public function syncCodeName(Request $request, Parish $parish): ParishResource

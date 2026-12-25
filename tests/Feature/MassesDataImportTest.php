@@ -8,8 +8,6 @@ use App\Models\Diocese;
 use App\Enums\DayPattern;
 use App\Models\SubParish;
 use App\Models\ActivityTime;
-use App\Actions\ClearTeamData;
-use App\Models\AdorationChapel;
 use App\Models\ActivitySchedule;
 use App\Imports\ActivitiesImport;
 use App\Imports\MassesDataImport;
@@ -275,19 +273,5 @@ describe('ImportDataController', function () {
             ])->assertNoContent();
 
         expect(ActivitySchedule::where('church_id', $church->id)->where('start_time', '09:00')->exists())->toBeTrue();
-    });
-});
-
-describe('ClearTeamData', function () {
-    it('truncates adoration chapels along with other domain models', function () {
-        $church = Church::factory()->create();
-        $chapel = AdorationChapel::factory()->create(['church_id' => $church->id]);
-
-        expect(AdorationChapel::count())->toBe(1);
-
-        app(ClearTeamData::class)->execute();
-
-        expect(AdorationChapel::count())->toBe(0);
-        expect(Church::count())->toBe(0);
     });
 });

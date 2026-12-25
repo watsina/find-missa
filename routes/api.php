@@ -1,21 +1,14 @@
 <?php
 
 use App\Http\Controllers;
-use Illuminate\Http\Request;
 use App\Http\Controllers\AppUsers;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
 
-// V1 search API disabled - use v2 instead
-// Route::get('/search', AppUsers\SearchActivitiesController::class)->name('search');
 Route::get('/search-v2', AppUsers\SearchActivitiesV2Controller::class)->name('search.v2');
 Route::get('/church-details/{church}', AppUsers\GetChurchDetailsController::class)->name('church-details');
 Route::get('/holiday-info', AppUsers\HolidayInfoController::class)->name('holiday-info');
-
-Route::middleware(['auth:sanctum'])->get('/auth/user', function (Request $request) {
-    return $request->user();
-})->name('auth.user');
 
 // ACL - Permission categories (must be defined before apiResource to avoid route conflict)
 Route::middleware(['auth', 'userWithTeam'])
@@ -24,7 +17,6 @@ Route::middleware(['auth', 'userWithTeam'])
 
 // Super-admin-only routes (hard abort(403) for non-admins)
 Route::middleware('auth', 'admin')->group(function () {
-    Route::delete('clear-data', Controllers\ClearDataController::class)->name('clear-data');
     Route::apiResource('users', Controllers\UserController::class)->except('destroy');
 });
 
@@ -50,8 +42,6 @@ Route::middleware('auth', 'userWithTeam')->group(function () {
     Route::get('action-logs', Controllers\UserActionLogController::class);
 
     // ACL - Viewing permissions/roles (authorized via Gate checks in controllers)
-    Route::get('roles-permissions', Controllers\Acl\GetRolesAndPermissionsController::class);
-    Route::get('permissions', [Controllers\Acl\PermissionsController::class, 'index'])->name('permissions.index');
 });
 
 Route::middleware('auth', 'userWithTeam')->group(function () {
@@ -77,8 +67,6 @@ Route::middleware('auth', 'userWithTeam')->group(function () {
 
     // Holidays - custom routes must come before apiResource to avoid route conflicts
     Route::get('holidays/instances/{year}', [Controllers\HolidayController::class, 'instances'])->name('holidays.instances');
-    Route::get('holidays/in-range', [Controllers\HolidayController::class, 'inRange'])->name('holidays.in-range');
-    Route::get('holidays/check-date', [Controllers\HolidayController::class, 'checkDate'])->name('holidays.check-date');
     Route::apiResource('holidays', Controllers\HolidayController::class);
 
     // Schedule Periods - custom routes must come before apiResource to avoid route conflicts

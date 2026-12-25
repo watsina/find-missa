@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use App\Models\HolidayInstance;
 use App\Services\HolidayService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Resources\HolidayResource;
 use App\Http\Resources\HolidayInstanceResource;
@@ -153,51 +152,5 @@ class HolidayController extends Controller
         }
 
         return HolidayInstanceResource::collection($instances);
-    }
-
-    /**
-     * Get holidays for a date range.
-     */
-    public function inRange(Request $request): AnonymousResourceCollection
-    {
-        Gate::authorize('viewAny', Holiday::class);
-
-        $request->validate([
-            'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
-        ]);
-
-        $teamId = $request->user()->currentTeam?->id;
-        $instances = $this->holidayService->getInstancesInRange(
-            $request->start_date,
-            $request->end_date,
-            $teamId
-        );
-
-        return HolidayInstanceResource::collection($instances);
-    }
-
-    /**
-     * Check if a date is a holiday.
-     */
-    public function checkDate(Request $request): JsonResponse
-    {
-        Gate::authorize('viewAny', Holiday::class);
-
-        $request->validate([
-            'date' => ['required', 'date'],
-        ]);
-
-        $teamId = $request->user()->currentTeam?->id;
-        $isHoliday = $this->holidayService->isHoliday($request->date, $teamId);
-        $isHolyDayOfObligation = $this->holidayService->isHolyDayOfObligation($request->date, $teamId);
-        $holidays = $this->holidayService->getHolidaysOnDate($request->date, $teamId);
-
-        return response()->json([
-            'date' => $request->date,
-            'is_holiday' => $isHoliday,
-            'is_holy_day_of_obligation' => $isHolyDayOfObligation,
-            'holidays' => HolidayInstanceResource::collection($holidays->load('holiday')),
-        ]);
     }
 }

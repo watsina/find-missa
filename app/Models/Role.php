@@ -3,10 +3,8 @@
 namespace App\Models;
 
 use App\Models\Scopes\TeamScope;
-use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -20,14 +18,6 @@ class Role extends Model
     protected static function booted(): void
     {
         static::addGlobalScope(new TeamScope);
-    }
-
-    /**
-     * The team this role belongs to.
-     */
-    public function team(): BelongsTo
-    {
-        return $this->belongsTo(Team::class);
     }
 
     /**
@@ -68,15 +58,5 @@ class Role extends Model
         $this->users->each(fn (User $user) => $user->flushPermissionCache());
 
         return $this;
-    }
-
-    /**
-     * Get the permission name strings for this role.
-     *
-     * @return \Illuminate\Support\Collection<int, string>
-     */
-    public function getPermissionNames(): Collection
-    {
-        return $this->permissions->pluck('permission');
     }
 }

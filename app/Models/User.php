@@ -2,10 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-
 use Illuminate\Support\Str;
-use Laravel\Fortify\Features;
 use Laravel\Scout\Searchable;
 use App\Models\Concerns\HasRoles;
 use App\Models\Concerns\HasTeams;
@@ -16,13 +13,11 @@ use Illuminate\Notifications\Notifiable;
 use App\Models\Concerns\RecordsUserActions;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use Illuminate\Auth\Notifications\VerifyEmail;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable
 {
     use HasApiTokens;
     use HasFactory;
@@ -54,8 +49,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'two_factor_recovery_codes',
         'two_factor_secret',
     ];
-
-    // protected $with = ['roles'];
 
     /**
      * The accessors to append to the model's array form.
@@ -107,33 +100,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return Attribute::get(fn () => (bool) $this->is_super_admin);
     }
 
-    /**
-     * Send the email verification notification.
-     *
-     * @return void
-     */
-    public function sendEmailVerificationNotification()
-    {
-        if (Features::enabled(Features::emailVerification())) {
-            $this->notify(new VerifyEmail);
-        }
-    }
-
-    public function isSuperAdmin(): bool
-    {
-        return (bool) $this->is_super_admin;
-    }
-
-    public function scopeWithLastLoginAt($query)
-    {
-        $query->addSelect([
-            'last_login_at' => Login::select('created_at')
-                ->whereColumn('user_id', 'users.id')
-                ->latest()
-                ->take(1),
-        ])->withCasts(['last_login_at' => 'datetime']);
-    }
-
     public function info()
     {
         $teamId = session()->get('current_team_id');
@@ -145,13 +111,6 @@ class User extends Authenticatable implements MustVerifyEmail
                 'current_team' => $this->currentTeam?->toArray(),
                 'all_teams' => $this->allTeams()->toArray(),
                 'permissions' => $this->getAllPermissions()->toArray(),
-                'features' => [
-                    // will merge more as the come
-                    'fortify' => [
-                        'features' => config('fortify.features', []),
-                        'options' => config('fortify-options', []),
-                    ],
-                ],
             ];
         });
     }

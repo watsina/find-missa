@@ -187,7 +187,7 @@ test('week_of_month_label returns null when not set', function (): void {
 // ActivityOccurrence enum tests
 
 test('ActivityOccurrence enum has correct values', function (): void {
-    $values = ActivityOccurrence::values();
+    $values = array_column(ActivityOccurrence::cases(), 'value');
 
     expect($values)->toContain('weekly');
     expect($values)->toContain('daily');

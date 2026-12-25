@@ -2,12 +2,8 @@
 
 namespace App\Enums;
 
-use App\Concerns\EnumToArray;
-
 enum ScheduleRuleCondition: string
 {
-    use EnumToArray;
-
     case PublicHoliday = 'public_holiday';
     case LiturgicalDay = 'liturgical_day';
 

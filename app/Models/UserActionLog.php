@@ -5,14 +5,10 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToTeam;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class UserActionLog extends Model
 {
     use BelongsToTeam;
-
-    /** @use HasFactory<\Database\Factories\UserActionLogFactory> */
-    use HasFactory;
 
     /**
      * The attributes that aren't mass assignable.
@@ -26,10 +22,5 @@ class UserActionLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function entity()
-    {
-        return $this->morphTo();
     }
 }

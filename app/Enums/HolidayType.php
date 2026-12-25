@@ -2,12 +2,8 @@
 
 namespace App\Enums;
 
-use App\Concerns\EnumToArray;
-
 enum HolidayType: string
 {
-    use EnumToArray;
-
     case Fixed = 'fixed';
     case EasterRelative = 'easter_relative';
     case Computed = 'computed';

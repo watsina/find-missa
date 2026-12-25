@@ -17,24 +17,6 @@ trait HasRoles
     }
 
     /**
-     * Determine if the user has the given role, scoped to the current team.
-     *
-     * @param  Role|string|int  $role
-     */
-    public function hasRole($role): bool
-    {
-        if ($role instanceof Role) {
-            return $this->roles->contains('id', $role->id);
-        }
-
-        if (is_numeric($role)) {
-            return $this->roles->contains('id', (int) $role);
-        }
-
-        return $this->roles->contains('name', $role);
-    }
-
-    /**
      * Sync the user's roles by replacing all current role assignments.
      *
      * @param  array<int>  $roleIds

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\SubParish;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\SubParishRequest;
 use App\Http\Resources\SubParishResource;
@@ -50,15 +49,6 @@ class SubParishController extends Controller
         $subParish->update($request->validated());
 
         return new SubParishResource($subParish);
-    }
-
-    public function destroy(Request $request, SubParish $subParish): Response
-    {
-        Gate::authorize('delete', $subParish);
-
-        $subParish->delete();
-
-        return response()->noContent();
     }
 
     public function syncCodeName(Request $request, SubParish $subParish): SubParishResource

@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Church extends BaseModel
@@ -68,11 +66,6 @@ class Church extends BaseModel
         return $this->morphTo();
     }
 
-    public function priest(): BelongsTo
-    {
-        return $this->belongsTo(Priest::class);
-    }
-
     public function activities(): HasMany
     {
         return $this->hasMany(ActivityTime::class);
@@ -91,16 +84,6 @@ class Church extends BaseModel
     public function oneTimeActivities(): HasMany
     {
         return $this->hasMany(OneTimeActivity::class);
-    }
-
-    public function scheduleRules(): MorphMany
-    {
-        return $this->morphMany(ScheduleRule::class, 'scope');
-    }
-
-    public function scheduleOverrides(): MorphMany
-    {
-        return $this->morphMany(ScheduleOverride::class, 'scope');
     }
 
     /**

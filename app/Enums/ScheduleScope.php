@@ -4,12 +4,9 @@ namespace App\Enums;
 
 use App\Models\Church;
 use App\Models\Diocese;
-use App\Concerns\EnumToArray;
 
 enum ScheduleScope: string
 {
-    use EnumToArray;
-
     case Church = 'church';
     case Diocese = 'diocese';
 

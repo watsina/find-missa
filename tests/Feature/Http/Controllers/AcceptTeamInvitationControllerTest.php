@@ -26,9 +26,9 @@ test('invitation can be accepted and user is created and added to the team and g
     assertDatabaseHas('users', $data);
     // team member was added
     expect($team->members()->count())->toEqual(1);
-    // user was assigned the role (custom ACL uses user_roles table, no team scoping needed for hasRole)
+    // user was assigned the role
     $user = User::firstWhere('email', $data['email']);
-    assertTrue($user->hasRole($role));
+    assertTrue($user->roles->contains($role));
     // invite was deleted
     assertDatabaseMissing('team_invitations', $data);
 });

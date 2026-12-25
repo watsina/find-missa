@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Instanceof between App\\Models\\User and Illuminate\\Contracts\\Auth\\MustVerifyEmail will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: app/Actions/Fortify/UpdateUserProfileInformation.php
-
-		-
 			message: '#^Method App\\Actions\\Teams\\CreateTeam\:\:handle\(\) should return App\\Models\\Team but returns Illuminate\\Database\\Eloquent\\Model\.$#'
 			identifier: return.type
 			count: 1
@@ -238,12 +232,6 @@ parameters:
 			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
-			path: app/Http/Controllers/AppUsers/SearchActivitiesController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
 			path: app/Http/Controllers/AppUsers/SearchActivitiesV2Controller.php
 
 		-
@@ -273,13 +261,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 5
-			path: app/Http/Controllers/HolidayController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\HolidayInstance\>\:\:load\(\)\.$#'
-			identifier: method.notFound
-			count: 1
+			count: 3
 			path: app/Http/Controllers/HolidayController.php
 
 		-
@@ -305,12 +287,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: app/Http/Controllers/TeamMemberController.php
-
-		-
-			message: '#^Instanceof between App\\Models\\User and Illuminate\\Contracts\\Auth\\MustVerifyEmail will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: app/Http/Middleware/EnsureEmailIsVerified.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$is_admin\.$#'
@@ -455,66 +431,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/ActivityScheduleResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$activity_type_description\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeDetailsResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$church_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeDetailsResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeDetailsResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$day_of_week\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeDetailsResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$end_time\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeDetailsResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeDetailsResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$language\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeDetailsResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$occurrence\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeDetailsResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$start_time\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeDetailsResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeDetailsResource\:\:\$type\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/ActivityTimeDetailsResource.php
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\ActivityTimeExceptionResource\:\:\$end_date\.$#'
@@ -2461,24 +2377,6 @@ parameters:
 			path: app/Models/Holiday.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\HolidayType\:\:Computed will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Holiday.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\HolidayType\:\:EasterRelative will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Holiday.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\HolidayType\:\:Fixed will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Holiday.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2617,12 +2515,6 @@ parameters:
 			path: app/Models/SubParish.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\User\:\:hasTeamPermission\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Models/Team.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2637,7 +2529,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Models/User.php
 
 		-
@@ -3047,12 +2939,6 @@ parameters:
 			identifier: identical.alwaysFalse
 			count: 2
 			path: app/Services/ScheduleRuleEvaluator.php
-
-		-
-			message: '#^Type App\\Models\\Permission in generic type Illuminate\\Database\\Eloquent\\Factories\\Factory\<App\\Models\\Permission\> in PHPDoc tag @extends is not subtype of template type TModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Factories\\Factory\.$#'
-			identifier: generics.notSubtype
-			count: 1
-			path: database/factories/AbilityFactory.php
 
 		-
 			message: '#^PHPDoc type string of property Database\\Factories\\ActivityTimeExceptionFactory\:\:\$model is not covariant with PHPDoc type class\-string\<Illuminate\\Database\\Eloquent\\Model\> of overridden property Illuminate\\Database\\Eloquent\\Factories\\Factory\<Illuminate\\Database\\Eloquent\\Model\>\:\:\$model\.$#'
