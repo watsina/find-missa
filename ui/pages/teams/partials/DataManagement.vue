@@ -1,35 +1,65 @@
 <script setup>
+  import { ref } from 'vue';
   import { mdiDatabaseExportOutline, mdiDatabaseImportOutline } from '@mdi/js';
   import { notify, useForm } from '@/plugins';
+  import { downloadFile } from '@/utils/downloadFile';
+  import useAuthStore from '@/stores/useAuthStore';
   import FileInput from '@/components/FileInput.vue';
+  import FormModal from '@/components/FormModal.vue';
   import PrimaryButton from '@/components/PrimaryButton.vue';
   import SectionTitle from '@/components/SectionTitle.vue';
+  import TextInput from '@/components/TextInput.vue';
 
-  const props = defineProps({
+  defineProps({
     team: { type: Object, required: true },
   });
 
-  const form = useForm({ file: null });
+  const authStore = useAuthStore();
+  const form = useForm({ file: null, code: '' });
+  const isConfirming = ref(false);
+  const isDownloading = ref(false);
+  let hasBackup = false;
 
-  async function submit() {
-    const isConfirmed = await notify.confirm(
-      `This deletes all dioceses, parishes, churches, priests, holidays and schedules of ${props.team.name}, and replaces them with the ones in the file. You can't undo this, so download the current data first.`,
-      { title: `Replace the data of ${props.team.name}?`, button: 'Replace' },
-    );
+  function open() {
+    form.reset('code');
+    form.clearErrors();
+    hasBackup = false;
+    isConfirming.value = true;
+  }
 
-    if (!isConfirmed) {
-      return;
+  async function replace() {
+    // The API emails the current data too, but a copy on this computer is there
+    // even when that email gets lost. One is enough when the code was wrong.
+    if (!hasBackup) {
+      isDownloading.value = true;
+
+      try {
+        await downloadFile('/api/v1/country-data');
+        hasBackup = true;
+      } catch (error) {
+        return notify.errorFromResponse(error);
+      } finally {
+        isDownloading.value = false;
+      }
     }
 
     form.post('/api/v1/country-data', {
       headers: { 'Content-Type': 'multipart/form-data' },
       onSuccess: ({ imported }) => {
+        isConfirming.value = false;
         form.reset();
         notify.success(
-          `The data was replaced: ${imported.churches} churches and ${imported.schedules} schedules.`,
+          `The data was replaced: ${imported.churches} churches and ${imported.schedules} schedules. We emailed you the old data.`,
         );
       },
-      onError: (errors, error) => errors?.file || notify.errorFromResponse(error),
+      onError: (errors, error) => {
+        // The file is chosen on the page, so its message is there.
+        if (errors.file) {
+          isConfirming.value = false;
+        } else if (!errors.code) {
+          notify.errorFromResponse(error);
+        }
+      },
     });
   }
 </script>
@@ -65,24 +95,57 @@
 
       <v-divider />
 
-      <form class="tw:space-y-4" @submit.prevent="submit">
+      <div class="tw:space-y-4">
         <h4 class="tw:font-medium tw:text-gray-900">Replace all data</h4>
-        <FileInput
-          v-model="form.file"
-          accept=".json"
-          :error="form.errors.file"
-          label="File from “Download all data”"
-        />
-        <PrimaryButton
-          color="warning"
-          :disabled="!form.file"
-          :loading="form.processing"
-          :prepend-icon="mdiDatabaseImportOutline"
-          type="submit"
-        >
-          Replace
-        </PrimaryButton>
-      </form>
+        <p v-if="!authStore.user.two_factor_enabled" class="tw:text-sm tw:text-gray-500">
+          This deletes the current data, so you need two-factor authentication for it.
+          <router-link class="tw:underline" :to="{ name: 'user.profile' }">
+            Turn it on in your profile
+          </router-link>
+        </p>
+        <template v-else>
+          <FileInput
+            v-model="form.file"
+            accept=".json"
+            :error="form.errors.file"
+            label="File from “Download all data”"
+          />
+          <PrimaryButton
+            color="warning"
+            :disabled="!form.file"
+            :prepend-icon="mdiDatabaseImportOutline"
+            @click="open"
+          >
+            Replace
+          </PrimaryButton>
+        </template>
+      </div>
     </div>
+
+    <FormModal
+      v-if="isConfirming"
+      button="Replace"
+      :is-saving="isDownloading || form.processing"
+      title="Replace all data?"
+      @close="isConfirming = false"
+      @submit="replace"
+    >
+      <p>
+        This deletes all dioceses, parishes, churches, priests, holidays and schedules of
+        {{ team.name }}, and replaces them with the ones in the file.
+      </p>
+      <p>
+        Before that, the current data is downloaded to this computer and emailed to
+        {{ authStore.user.email }}. To go back, replace the data with that file.
+      </p>
+      <TextInput
+        v-model="form.code"
+        autocomplete="one-time-code"
+        autofocus
+        :error="form.errors.code"
+        inputmode="numeric"
+        label="Code from your authenticator app"
+      />
+    </FormModal>
   </div>
 </template>

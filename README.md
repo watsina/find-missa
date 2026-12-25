@@ -41,6 +41,8 @@ Emails, such as invitations, are written to `storage/logs/laravel.log`.
 
 A super admin can choose **Team Settings → Download all data** on the live site, and **Replace all data** with that file on their own machine. Users and roles aren't included.
 
+Replacing needs two-factor authentication, so turn that on in your profile first. The old data is downloaded and emailed to you before it's deleted.
+
 ## Check your changes
 
 ```bash

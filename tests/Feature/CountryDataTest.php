@@ -9,17 +9,23 @@ use App\Models\Diocese;
 use App\Models\Holiday;
 use App\Models\Schedule;
 use App\Models\SubParish;
+use Laravel\Fortify\Fortify;
 use App\Models\PublicHoliday;
 use App\Models\UserActionLog;
 use App\Models\ScheduleOverride;
 use Illuminate\Http\UploadedFile;
+use PragmaRX\Google2FA\Google2FA;
 use Illuminate\Support\Facades\DB;
+use App\Mail\CountryDataBackupEmail;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\QueryException;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 beforeEach(function () {
-    $this->admin = User::factory()->create(['is_super_admin' => true]);
+    Mail::fake();
+    $this->admin = User::factory()->withTwoFactor()->create(['is_super_admin' => true]);
     $this->uganda = Team::factory()->create(['name' => 'Uganda']);
     $this->kenya = Team::factory()->create(['name' => 'Kenya']);
 
@@ -60,11 +66,19 @@ function exportedData(): array
     return json_decode(test()->get(route('country-data.show'))->assertOk()->streamedContent(), true);
 }
 
-function importData(array $data): TestResponse
+function importData(array $data, ?string $code = null): TestResponse
 {
     $file = UploadedFile::fake()->createWithContent('data.json', json_encode($data));
 
-    return test()->postJson(route('country-data.update'), ['file' => $file]);
+    return test()->postJson(route('country-data.update'), ['file' => $file, 'code' => $code ?? currentCode()]);
+}
+
+/**
+ * Get what the authenticator app of the admin shows now.
+ */
+function currentCode(): string
+{
+    return app(Google2FA::class)->getCurrentOtp(Fortify::currentEncrypter()->decrypt(test()->admin->two_factor_secret));
 }
 
 /**
@@ -152,6 +166,7 @@ test('a file with a problem is refused before anything is deleted', function (\C
     importData($change($before))->assertJsonValidationErrors(['file' => $error]);
 
     expect(exportedData()['tables'])->toBe($before['tables']);
+    Mail::assertNothingSent();
 })->with([
     'no tables' => [fn (array $data) => ['version' => 2, 'tables' => []], 'not a complete export'],
     'a missing table' => [fn (array $data) => array_replace($data, ['tables' => array_diff_key($data['tables'], ['schedules' => true])]), 'not a complete export'],
@@ -172,6 +187,71 @@ test('a failure while saving leaves the country as it was', function () {
 
     data_set($before, 'tables.schedules.0.start_time', DB::table('schedules')->value('start_time'));
     expect(exportedData()['tables'])->toBe($before['tables']);
+});
+
+test('the current data is emailed to the admin before it is replaced', function () {
+    $this->freezeTime();
+    fillCountry();
+    $current = $this->get(route('country-data.show'))->streamedContent();
+    $emptyCountry = array_replace(exportedData(), ['tables' => array_map(fn () => [], exportedData()['tables'])]);
+
+    importData($emptyCountry)->assertOk();
+
+    expect(Church::count())->toBe(0);
+    Mail::assertSent(CountryDataBackupEmail::class, function (CountryDataBackupEmail $mail) use ($current) {
+        $mail->assertSeeInHtml('all data of Uganda');
+        $mail->assertHasAttachedData(
+            $current,
+            'uganda-'.now()->format('Y-m-d-His').'.json',
+            ['mime' => 'application/json'],
+        );
+
+        return $mail->hasTo($this->admin->email);
+    });
+});
+
+test('nothing is deleted when the email cannot be sent', function () {
+    fillCountry();
+    $before = exportedData();
+    Mail::shouldReceive('to')->andThrow(new TransportException);
+
+    importData($before)->assertJsonValidationErrors(['file' => 'nothing was deleted']);
+
+    // An import gives the records new IDs, so these are still the old ones.
+    expect(exportedData()['tables'])->toBe($before['tables']);
+});
+
+test('nothing is deleted without the current code of the authenticator app', function () {
+    fillCountry();
+    $before = exportedData();
+    $code = currentCode();
+    $wrongCode = str_pad((string) ((intval($code) + 1) % 1000000), 6, '0', STR_PAD_LEFT);
+
+    importData($before, '')->assertJsonValidationErrorFor('code');
+    importData($before, $wrongCode)->assertJsonValidationErrors(['code' => 'This code is wrong']);
+
+    expect(exportedData()['tables'])->toBe($before['tables']);
+    Mail::assertNothingSent();
+
+    importData($before, $code)->assertOk();
+    importData($before, $code)->assertJsonValidationErrors(['code' => 'already used']);
+});
+
+test('codes cannot be guessed by trying many', function () {
+    foreach (range(1, 5) as $attempt) {
+        importData([], '')->assertUnprocessable();
+    }
+
+    importData([], '')->assertTooManyRequests();
+});
+
+test('an admin without two-factor authentication can download, but not replace', function () {
+    $code = currentCode();
+    $this->admin->update(['two_factor_confirmed_at' => null]);
+    workIn($this->uganda);
+
+    $this->get(route('country-data.show'))->assertOk();
+    importData([], $code)->assertForbidden()->assertJsonPath('message', 'Turn on two-factor authentication in your profile first.');
 });
 
 test('it is for super admins only', function () {

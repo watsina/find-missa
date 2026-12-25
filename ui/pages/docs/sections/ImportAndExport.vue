@@ -29,8 +29,14 @@
     <h2>Copy a whole country</h2>
     <p>
       Super admins can download all data of a team in the team settings, and use that file to
-      replace the data of a team in another installation. Replacing deletes what was there, so
-      download that first. Users and roles aren’t included.
+      replace the data of a team in another installation. Users and roles aren’t included.
+    </p>
+    <p>
+      Replacing deletes what was there. That’s why it needs
+      <router-link :to="{ name: 'user.profile' }">two-factor authentication</router-link> and the
+      current code from your authenticator app. You get a copy of the old data first, as a download
+      and by email. If the email can’t be sent, nothing is deleted. To go back, replace the data
+      with that copy.
     </p>
   </div>
 </template>

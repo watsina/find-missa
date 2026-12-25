@@ -43,7 +43,7 @@ The page of a church shows its whole week instead of one day. [`ChurchTimetable`
 | `app/Calendar` | What happens on which day. The heart of the app. |
 | `app/Enums` | Choices, such as activities and day patterns. `ui/utils/scheduleOptions.js` has the same values for the forms. |
 | `app/Imports`, `app/Exports` | Spreadsheets of churches and schedules. |
-| `app/Services/CountryData.php` | Downloads or replaces all data of a country. |
+| `app/Services/CountryData.php` | Downloads or replaces all data of a country. Replacing takes a two-factor code, and emails the old data first. |
 | `app/View/PageMeta.php` | Titles, descriptions and link previews. Laravel writes them, because search engines and chat apps don't run our JavaScript. |
 | `ui/pages`, `ui/routes` | The pages of the frontend, and their addresses. |
 | `ui/pages/docs/sections` | The help in the back office. Update it when a screen changes. |

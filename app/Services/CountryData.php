@@ -3,12 +3,17 @@
 namespace App\Services;
 
 use App\Models\Team;
+use App\Models\User;
 use App\Models\Holiday;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use App\Calendar\DaySchedule;
 use Illuminate\Support\Facades\DB;
+use App\Mail\CountryDataBackupEmail;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * Copies all data of a country to a file, and back into this or another
@@ -46,11 +51,11 @@ class CountryData
     ];
 
     /**
-     * @return array<string, mixed>
+     * Get all data of a country as JSON.
      */
-    public function export(Team $team): array
+    public function export(Team $team): string
     {
-        return [
+        return json_encode([
             'version' => self::VERSION,
             'country' => $team->country,
             'exported_at' => now()->toIso8601String(),
@@ -59,11 +64,17 @@ class CountryData
                 ->orderBy('id')
                 ->get()
                 ->all()),
-        ];
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
+    public function fileName(Team $team): string
+    {
+        return Str::slug($team->name).'-'.now()->format('Y-m-d-His').'.json';
     }
 
     /**
-     * Replace all data of a country. Everything is checked before anything is
+     * Replace all data of the country that the user works in. The file is
+     * checked and the current data is emailed to the user before anything is
      * deleted, and a failure leaves the country as it was.
      *
      * @param  array<string, mixed>  $data  The contents of an exported file.
@@ -71,9 +82,12 @@ class CountryData
      *
      * @throws ValidationException
      */
-    public function import(Team $team, array $data): array
+    public function import(User $user, array $data): array
     {
+        $team = $user->currentTeam;
+
         $this->check($data);
+        $this->emailBackup($team, $user);
 
         DB::transaction(function () use ($team, $data) {
             foreach (array_reverse(array_keys(self::TABLES)) as $table) {
@@ -89,6 +103,20 @@ class CountryData
         $team->recordAction('imported', after: $counts);
 
         return $counts;
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private function emailBackup(Team $team, User $user): void
+    {
+        try {
+            Mail::to($user)->send(new CountryDataBackupEmail($team->name, $this->fileName($team), $this->export($team)));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            $this->fail("The current data couldn't be emailed to you, so nothing was deleted. Try again later.");
+        }
     }
 
     /**

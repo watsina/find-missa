@@ -39,7 +39,7 @@ Route::middleware(['auth', 'team'])->group(function () {
     // An import replaces a whole country's data, so only super admins may run one.
     Route::middleware('admin')->group(function () {
         Route::get('country-data', [Controllers\CountryDataController::class, 'show'])->name('country-data.show');
-        Route::post('country-data', [Controllers\CountryDataController::class, 'update'])->name('country-data.update');
+        Route::post('country-data', [Controllers\CountryDataController::class, 'update'])->middleware('throttle:5,1')->name('country-data.update');
     });
 
     // Change the web address of a record, so that it matches the current name.
