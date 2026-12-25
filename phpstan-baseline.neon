@@ -539,9 +539,3 @@ parameters:
 			identifier: arguments.count
 			count: 1
 			path: routes/api.php
-
-		-
-			message: '#^Calling the helper function ''with\(\)'' with only one argument simply returns the value itself\. If you want to chain methods on a construct, use ''\(new ClassName\(\)\)\-\>foo\(\)'' instead$#'
-			identifier: larastan.uselessConstructs.with
-			count: 1
-			path: routes/web.php

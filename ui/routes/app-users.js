@@ -4,18 +4,14 @@ export default [
     name: 'home',
     props: true,
     component: () => import('@/pages/app-users/Index'),
-    meta: {
-      requiresAuth: false,
-    },
+    meta: { title: 'Find Catholic Mass Times', requiresAuth: false },
   },
   {
     path: '/faqs',
     name: 'faqs',
     props: false,
     component: () => import('@/pages/app-users/FAQ'),
-    meta: {
-      requiresAuth: false,
-    },
+    meta: { title: 'Frequently asked questions', requiresAuth: false },
   },
   {
     path: '/church-details/:churchId',

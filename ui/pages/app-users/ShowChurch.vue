@@ -1,6 +1,5 @@
 <script setup>
   import { computed, ref } from 'vue';
-  import { useHead, useSeoMeta } from '@unhead/vue';
   import {
     mdiCalendarAlert,
     mdiChurch,
@@ -33,57 +32,6 @@
 
   const church = computed(() => page.value?.data);
 
-  // SEO: Dynamic page title
-  const pageTitle = computed(() => {
-    if (!church.value) return 'Church Details | Find Missa';
-    const name = church.value.name;
-    const city = church.value.city || church.value.district || '';
-    return `${name}${city ? ` - ${city}` : ''} | Mass Times, Confession & Adoration Schedule`;
-  });
-
-  // SEO: Dynamic meta description
-  const pageDescription = computed(() => {
-    if (!church.value) {
-      return 'Find Catholic Mass times, Confession schedule and Adoration hours at churches in Uganda.';
-    }
-    const name = church.value.name;
-    const city = church.value.city || '';
-    const district = church.value.district || '';
-    const location = [city, district].filter(Boolean).join(', ');
-
-    return `Mass times, Confession schedule and Adoration hours at ${name}${location ? ` in ${location}` : ''}, Uganda. Find weekly schedules, special liturgical seasons and more.`;
-  });
-
-  // SEO: Structured keywords
-  const pageKeywords = computed(() => {
-    if (!church.value) return 'Catholic Mass, Confession, Adoration, Uganda';
-    const name = church.value.name;
-    const city = church.value.city || '';
-    const district = church.value.district || '';
-    return `${name}, Mass times, Confession schedule, Adoration hours, Catholic church${city ? `, ${city}` : ''}${district ? `, ${district}` : ''}, Uganda`;
-  });
-
-  // SEO meta tags
-  useSeoMeta({
-    title: () => pageTitle.value,
-    description: () => pageDescription.value,
-    keywords: () => pageKeywords.value,
-    ogTitle: () => pageTitle.value,
-    ogDescription: () => pageDescription.value,
-    ogType: 'website',
-    ogUrl: () => `https://findmissa.com/church-details/${props.churchId}`,
-    ogSiteName: 'Find Missa',
-    twitterCard: 'summary',
-    twitterTitle: () => pageTitle.value,
-    twitterDescription: () => pageDescription.value,
-  });
-
-  // SEO: Additional head elements
-  useHead({
-    htmlAttrs: { lang: 'en' },
-    link: [{ rel: 'canonical', href: `https://findmissa.com/church-details/${props.churchId}` }],
-  });
-
   const fields = computed(() =>
     [
       { icon: mdiOfficeBuildingMarker, text: 'Sub-Parish', value: church.value.sub_parish },
@@ -101,7 +49,10 @@
 
   http
     .get(`/api/v1/church-details/${props.churchId}`)
-    .then(({ data }) => (page.value = data))
+    .then(({ data }) => {
+      page.value = data;
+      document.title = data.title;
+    })
     .catch((exception) => {
       error.value =
         exception.response?.status === 404

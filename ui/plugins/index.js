@@ -7,8 +7,7 @@ export { default as notify } from './notify';
 import vuetify from './vuetify';
 import pinia from '../stores';
 import router from './router';
-import head from './unhead';
 
 export function registerPlugins(app) {
-  app.use(vuetify).use(router).use(pinia).use(head);
+  app.use(vuetify).use(router).use(pinia);
 }

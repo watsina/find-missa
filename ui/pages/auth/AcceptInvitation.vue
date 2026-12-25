@@ -1,7 +1,6 @@
 <script setup>
   import { onMounted, ref } from 'vue';
   import { useRoute } from 'vue-router';
-  import { useSeoMeta } from '@unhead/vue';
   import AuthenticationCard from '@/components/AuthenticationCard.vue';
   import AuthenticationCardLogo from '@/components/AuthenticationCardLogo.vue';
   import NavLink from '@/components/NavLink.vue';
@@ -13,8 +12,6 @@
   const props = defineProps({
     id: { type: String, required: true },
   });
-
-  useSeoMeta({ title: 'Join a team - Find Missa' });
 
   // The email link is signed for this API address, so pass its signature on.
   const url = `/api/v1/invitations/${props.id}`;

@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router';
 import NProgress from 'nprogress';
 import { ensureUserIsAuthorized } from '@/routes/middleware';
 import { notify } from '@/utils';
@@ -22,7 +22,13 @@ router.beforeEach((to, from, next) => {
   ensureUserIsAuthorized(to, from, next);
 });
 
-router.afterEach(() => {
+router.afterEach((to, from) => {
+  // Laravel already wrote the title of the first page (see PageMeta.php), and a
+  // public page gets a better one there than here.
+  if (to.meta.title && !(from === START_LOCATION && to.meta.requiresAuth === false)) {
+    document.title = `${to.meta.title} | Find Missa`;
+  }
+
   posthog?.capture('$pageview');
 
   NProgress.done();

@@ -2,7 +2,6 @@
   import { computed } from 'vue';
   import { useRouter } from 'vue-router';
   import { useDisplay } from 'vuetify';
-  import { useSeoMeta, useHead } from '@unhead/vue';
   import { mdiArrowRight, mdiHandHeart, mdiMagnify } from '@mdi/js';
   import { useActivitySearch } from '@/composables';
   import { ACTIVITY_TYPES, describeSearch, searchToQuery } from '@/utils/activitySearch';
@@ -13,71 +12,6 @@
   import TimeInput from '@/components/TimeInput.vue';
   import ActivityResults from './ActivityResults.vue';
   import DayNotices from './DayNotices.vue';
-
-  const title = 'Find Catholic Mass Times in Uganda | Mass, Confession & Adoration';
-  const description =
-    'Find Catholic Mass times, Confession schedules, and Adoration hours at parishes across Uganda. Search by location, time, or church name. Updated daily with accurate schedules from dioceses nationwide.';
-  const keywords =
-    'Catholic Mass Uganda, Mass times Kampala, find Mass near me Uganda, Catholic church Uganda, Confession times Uganda, Adoration Uganda, Sunday Mass Uganda, daily Mass Uganda, Catholic parishes Uganda, Holy Mass schedule, Kampala diocese, Jinja diocese, Gulu archdiocese, Mbarara archdiocese, Catholic sacraments Uganda';
-
-  useSeoMeta({
-    title: title,
-    description: description,
-    keywords: keywords,
-    ogType: 'website',
-    ogTitle: title,
-    ogDescription: description,
-    ogUrl: 'https://findmissa.com',
-    ogSiteName: 'Find Missa',
-    ogLocale: 'en_UG',
-    twitterCard: 'summary_large_image',
-    twitterTitle: title,
-    twitterDescription: description,
-    robots: 'index, follow',
-    author: 'Watsina Technologies',
-  });
-
-  useHead({
-    link: [{ rel: 'canonical', href: 'https://findmissa.com' }],
-    script: [
-      {
-        type: 'application/ld+json',
-        innerHTML: JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'WebApplication',
-          name: 'Find Missa',
-          description: description,
-          url: 'https://findmissa.com',
-          applicationCategory: 'ReligiousOrganization',
-          operatingSystem: 'Any',
-          browserRequirements: 'Requires JavaScript',
-          offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-          },
-          creator: {
-            '@type': 'Organization',
-            name: 'Watsina Technologies',
-            url: 'https://watsina.io',
-          },
-          provider: {
-            '@type': 'Organization',
-            name: 'Find Missa',
-            url: 'https://findmissa.com',
-          },
-          potentialAction: {
-            '@type': 'SearchAction',
-            target: {
-              '@type': 'EntryPoint',
-              urlTemplate: 'https://findmissa.com?location={location}&type={type}',
-            },
-            'query-input': 'required name=location',
-          },
-        }),
-      },
-    ],
-  });
 
   const { smAndDown } = useDisplay();
   const router = useRouter();

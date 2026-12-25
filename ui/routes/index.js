@@ -19,6 +19,7 @@ export default [
   // backoffice routes
   {
     path: '/backoffice',
+    redirect: { name: 'dashboard.index' },
     children: [
       ...dashboard,
       ...auth,
@@ -38,7 +39,7 @@ export default [
   {
     path: '/:catchAll(.*)',
     name: 'NotFound',
-    meta: { requiresAuth: false },
+    meta: { title: 'Page not found', requiresAuth: false },
     component: () => import('@/errors/Error404'),
   },
 ];
