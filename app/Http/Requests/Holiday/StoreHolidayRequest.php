@@ -4,6 +4,7 @@ namespace App\Http\Requests\Holiday;
 
 use App\Enums\HolidayType;
 use Illuminate\Support\Str;
+use App\Enums\LiturgicalColor;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -54,9 +55,7 @@ class StoreHolidayRequest extends FormRequest
             'suppresses_regular_schedule' => ['boolean'],
 
             // Liturgical info
-            'liturgical_color' => ['nullable', 'string', Rule::in([
-                'white', 'red', 'green', 'violet', 'rose', 'black',
-            ])],
+            'liturgical_color' => ['nullable', Rule::enum(LiturgicalColor::class)],
         ];
     }
 

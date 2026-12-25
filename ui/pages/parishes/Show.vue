@@ -25,8 +25,7 @@
 
   const parish = ref(null);
   const isFetching = ref(false);
-  const showingModal = ref(false);
-  const parishToEdit = ref(null);
+  const isEditing = ref(false);
 
   onMounted(() => {
     fetchParishDetails();
@@ -72,19 +71,16 @@
       </v-card>
       <v-row v-else class="tw:py-12">
         <parish-modal
-          v-if="parish?.diocese"
-          v-model:show-modal="showingModal"
+          v-if="isEditing"
           :diocese="parish?.diocese"
-          :parish="parishToEdit"
-          @updated="((parish = { ...parish, ...$event }), (parishToEdit = null))"
+          :parish="parish"
+          @close="isEditing = false"
+          @updated="parish = { ...parish, ...$event }"
         ></parish-modal>
         <v-col cols="12">
           <EntityDetails :fields="fields" :title="parish?.name">
             <template #action>
-              <PrimaryButton
-                variant="outlined"
-                @click="((parishToEdit = parish), (showingModal = true))"
-              >
+              <PrimaryButton variant="outlined" @click="isEditing = true">
                 Update Parish
               </PrimaryButton>
             </template>

@@ -1,8 +1,8 @@
 <script setup>
-  import { ref } from 'vue';
   import { mdiEyeOutline, mdiPencilOutline } from '@mdi/js';
   import PrimaryButton from '@/components/PrimaryButton.vue';
   import DataTable from '@/components/DataTable.vue';
+  import { useRecordModal } from '@/composables';
   import ChurchModal from './ChurchModal.vue';
 
   defineProps({
@@ -13,8 +13,7 @@
 
   const churches = defineModel('churches', { type: Array, default: () => [] });
 
-  const showingModal = ref(false);
-  const churchToEdit = ref(null);
+  const { isOpen, recordToEdit, open, close, add, replace } = useRecordModal(churches);
 
   const headers = [
     { title: 'Name', value: 'name' },
@@ -25,35 +24,23 @@
     { title: 'Coordinates', value: 'coordinates' },
     { title: '', value: 'actions' },
   ];
-
-  function showModal(data = null) {
-    churchToEdit.value = data;
-    showingModal.value = true;
-  }
-
-  function updateChurch(updates) {
-    churches.value = churches.value?.map((parish) => {
-      if (parish?.id === updates?.id) return updates;
-      return parish;
-    });
-  }
 </script>
 
 <template>
   <v-row>
     <ChurchModal
-      v-if="parish?.id && parishType"
-      v-model:show-modal="showingModal"
-      :church="churchToEdit"
+      v-if="isOpen"
+      :church="recordToEdit"
       :parish="parish"
       :parish-type="parishType"
-      @created="churches.push($event)"
-      @updated="updateChurch"
+      @close="close"
+      @created="add"
+      @updated="replace"
     />
 
     <v-col class="tw:flex tw:justify-between" cols="12">
       <p class="tw:mt-2 tw:text-base tw:text-gray-700">A list of all the churches.</p>
-      <PrimaryButton v-if="parishType && parish?.id" @click="showModal"> Add Church</PrimaryButton>
+      <PrimaryButton v-if="parishType && parish?.id" @click="open()"> Add Church</PrimaryButton>
     </v-col>
     <v-col cols="12">
       <data-table has-search :headers="headers" :items="churches || []">
@@ -67,7 +54,7 @@
             color="primary"
             :icon="mdiPencilOutline"
             title="Edit Church Details"
-            @click="showModal(item)"
+            @click="open(item)"
           ></v-icon>
           <v-btn
             color="primary"

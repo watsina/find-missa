@@ -12,20 +12,15 @@
   import HolidayModal from './Modal.vue';
   import { ref, computed } from 'vue';
   import { http, notify } from '@/plugins';
+  import { useRecordModal } from '@/composables';
   import useAuthStore from '@/stores/useAuthStore';
 
   const authStore = useAuthStore();
   const authUser = computed(() => authStore.user);
 
-  const showingModal = ref(false);
   const isDeleting = ref(false);
-  const holidayToEdit = ref(null);
   const holidays = ref([]);
-
-  function showModal(holiday = null) {
-    holidayToEdit.value = holiday;
-    showingModal.value = true;
-  }
+  const { isOpen, recordToEdit, open, close, add, replace } = useRecordModal(holidays);
 
   const headers = [
     { title: 'Name', value: 'name' },
@@ -36,15 +31,6 @@
     { title: 'Color', value: 'liturgical_color' },
     { title: '', value: 'actions' },
   ];
-
-  function updateHolidays(updated) {
-    holidays.value = holidays.value?.map((holiday) => {
-      if (holiday?.id === updated?.id) {
-        return updated;
-      }
-      return holiday;
-    });
-  }
 
   async function deleteHoliday(holiday) {
     if (!holiday?.id) {
@@ -80,7 +66,7 @@
   function getTypeLabel(type) {
     const types = {
       fixed: 'Fixed Date',
-      'easter-relative': 'Easter Relative',
+      easter_relative: 'Easter Relative',
       computed: 'Computed',
     };
     return types[type] || type;
@@ -93,7 +79,7 @@
       purple: 'tw:bg-purple-100 tw:text-purple-800',
       green: 'tw:bg-green-100 tw:text-green-800',
       rose: 'tw:bg-pink-100 tw:text-pink-800',
-      gold: 'tw:bg-yellow-100 tw:text-yellow-800',
+      black: 'tw:bg-gray-800 tw:text-white',
     };
     return colors[color] || 'tw:bg-gray-100 tw:text-gray-800';
   }
@@ -108,10 +94,11 @@
       <v-row class="tw:py-12">
         <v-col class="tw:flex" cols="12">
           <holiday-modal
-            v-model="showingModal"
-            :holiday="holidayToEdit"
-            @created="holidays.push($event)"
-            @updated="updateHolidays"
+            v-if="isOpen"
+            :holiday="recordToEdit"
+            @close="close"
+            @created="add"
+            @updated="replace"
           />
           <p class="tw:mt-2 tw:text-base tw:text-gray-700">
             Manage liturgical holidays and holy days of obligation.
@@ -130,7 +117,7 @@
             color="primary"
             :disabled="isDeleting"
             :prepend-icon="mdiCalendarStar"
-            @click="showModal()"
+            @click="open()"
           >
             Add Holiday
           </v-btn>
@@ -166,11 +153,11 @@
             <template #item.actions="{ item }">
               <v-btn
                 color="primary"
-                :disabled="isDeleting"
+                :disabled="isDeleting || (item?.is_universal && !authUser?.is_admin)"
                 :icon="mdiPencilOutline"
                 title="Edit Holiday"
                 variant="text"
-                @click="showModal(item)"
+                @click="open(item)"
               ></v-btn>
               <v-btn
                 color="error"

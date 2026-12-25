@@ -14,8 +14,7 @@
   import EntityDetails from '@/components/EntityDetails.vue';
 
   const church = defineModel('church', { type: Object, required: true });
-  const showingModal = ref(false);
-  const churchToEdit = ref(null);
+  const isEditing = ref(false);
 
   const fields = computed(() => {
     const data = church.value;
@@ -36,20 +35,16 @@
 <template>
   <div>
     <church-modal
-      v-if="church?.parish?.id && church?.parishable_type"
-      v-model:show-modal="showingModal"
-      :church="churchToEdit"
-      :parish="church?.parish"
-      :parish-type="church?.parishable_type"
-      @updated="((church = $event), (churchToEdit = null))"
+      v-if="isEditing"
+      :church="church"
+      :parish="church.parish"
+      :parish-type="church.parishable_type === 'subParish' ? 'sub-parish' : 'parish'"
+      @close="isEditing = false"
+      @updated="church = { ...church, ...$event }"
     />
     <EntityDetails :fields="fields" :title="`${church?.name} - ${church?.city}`">
       <template #action>
-        <PrimaryButton
-          v-if="church?.parish?.id && church?.parishable_type"
-          variant="outlined"
-          @click="((churchToEdit = church), (showingModal = true))"
-        >
+        <PrimaryButton v-if="church.parish" variant="outlined" @click="isEditing = true">
           Update Church
         </PrimaryButton>
       </template>

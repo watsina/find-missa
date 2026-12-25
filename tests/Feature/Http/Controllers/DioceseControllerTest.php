@@ -92,3 +92,11 @@ test('destroy deletes and responds with', function (): void {
 
     assertModelMissing($diocese);
 })->todo('not supported at the moment');
+
+test('two countries can have a diocese with the same name', function (): void {
+    Diocese::factory()->create(['name' => 'Saint Mary']);
+    $this->actingAsUserWithTeam();
+
+    $this->postJson(route('dioceses.store'), ['name' => 'Saint Mary', 'type' => 'diocese'])->assertCreated();
+    $this->postJson(route('dioceses.store'), ['name' => 'Saint Mary', 'type' => 'diocese'])->assertJsonValidationErrors('name');
+});

@@ -174,7 +174,7 @@ class HolidayFactory extends Factory
             'easter_offset_days' => -46,
             'is_holy_day_of_obligation' => false,
             'is_moveable' => true,
-            'liturgical_color' => 'violet',
+            'liturgical_color' => 'purple',
         ]);
     }
 

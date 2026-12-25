@@ -1,9 +1,7 @@
 <script setup>
-  import { ref, watch } from 'vue';
+  defineEmits(['close']);
 
-  const emit = defineEmits(['close']);
-
-  const props = defineProps({
+  defineProps({
     show: {
       type: Boolean,
       default: false,
@@ -12,26 +10,11 @@
       type: String,
       default: '400',
     },
-    closeable: {
-      type: Boolean,
-      default: true,
-    },
   });
-
-  const dialog = ref(false);
-
-  watch(
-    () => props.show,
-    (newValue) => (dialog.value = newValue),
-  );
-
-  const close = () => {
-    emit('close');
-  };
 </script>
 
 <template>
-  <v-dialog v-model="dialog" v-bind="$attrs" :max-width="maxWidth" persistent @close="close">
+  <v-dialog v-bind="$attrs" :max-width="maxWidth" :model-value="show" persistent>
     <v-card rounded>
       <v-card-text class="tw:px-4 tw:pt-5 tw:pb-4 tw:bg-white tw:sm:p-6 tw:sm:pb-4">
         <div class="tw:sm:flex tw:sm:items-start">

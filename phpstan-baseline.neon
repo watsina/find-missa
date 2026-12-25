@@ -2527,30 +2527,6 @@ parameters:
 			path: app/Services/HolidayService.php
 
 		-
-			message: '#^Match arm comparison between string and App\\Enums\\HolidayType\:\:Computed is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/HolidayService.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\HolidayType\:\:EasterRelative is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/HolidayService.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\HolidayType\:\:Fixed is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/HolidayService.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/HolidayService.php
-
-		-
 			message: '#^Offset ''month'' on non\-falsy\-string in isset\(\) does not exist\.$#'
 			identifier: isset.offset
 			count: 1

@@ -4,11 +4,11 @@
   import DataTableServer from '@/components/DataTableServer';
   import AppLayout from '@/layouts/AppLayout';
   import PrimaryButton from '@/components/PrimaryButton.vue';
+  import { useRecordModal } from '@/composables';
   import DioceseModal from './DioceseModal.vue';
 
   const dioceses = ref([]);
-  const showingModal = ref(false);
-  const editDiocese = ref(null);
+  const { isOpen, recordToEdit, open, close, add, replace } = useRecordModal(dioceses);
 
   const headers = [
     { title: 'Name', value: 'name' },
@@ -19,19 +19,6 @@
     { title: 'Number of Parishes', value: 'parishes_count', align: 'center' },
     { title: '', value: 'actions' },
   ];
-
-  function updateDioceses(updated) {
-    const index = dioceses.value?.findIndex((diocese) => diocese?.id === updated?.id);
-    if (index === -1) {
-      dioceses.value.push(updated);
-    }
-  }
-
-  const showModal = (diocese = null) => {
-    editDiocese.value = diocese;
-
-    showingModal.value = true;
-  };
 </script>
 
 <template>
@@ -40,16 +27,17 @@
       <h2 class="tw:text-xl tw:font-semibold tw:leading-tight tw:text-gray-800">Dioceses</h2>
     </template>
     <diocese-modal
-      v-model:show-modal="showingModal"
-      :diocese="editDiocese"
-      @created="dioceses.push($event)"
-      @updated="updateDioceses"
+      v-if="isOpen"
+      :diocese="recordToEdit"
+      @close="close"
+      @created="add"
+      @updated="replace"
     />
     <v-container>
       <v-row class="tw:py-12">
         <v-col class="tw:flex tw:justify-between" cols="12">
           <p class="tw:mt-2 tw:text-base tw:text-gray-700">A list of all the dioceses.</p>
-          <PrimaryButton @click="showModal"> Add a diocese </PrimaryButton>
+          <PrimaryButton @click="open()"> Add a diocese </PrimaryButton>
         </v-col>
         <v-col cols="12">
           <data-table-server
@@ -69,7 +57,7 @@
                 color="primary"
                 :icon="mdiPencilOutline"
                 title="Edit Diocese"
-                @click="showModal(item)"
+                @click="open(item)"
               ></v-icon>
               <v-btn
                 color="primary"

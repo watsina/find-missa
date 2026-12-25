@@ -16,6 +16,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * Universal holidays have team_id = null and need to be globally accessible.
  * Team visibility is handled via the availableForTeam scope.
  */
+/**
+ * @property HolidayType $type
+ */
 class Holiday extends Model
 {
     use HasFactory;
@@ -28,6 +31,25 @@ class Holiday extends Model
      * @var array<int, string>
      */
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        // Keep only the fields that the type uses to find its date.
+        static::saving(function (self $holiday) {
+            if ($holiday->type !== HolidayType::Fixed) {
+                $holiday->fixed_month = null;
+                $holiday->fixed_day = null;
+            }
+
+            if ($holiday->type !== HolidayType::EasterRelative) {
+                $holiday->easter_offset_days = null;
+            }
+
+            if ($holiday->type !== HolidayType::Computed) {
+                $holiday->computation_rule = null;
+            }
+        });
+    }
 
     /**
      * Get the indexable data array for the model.

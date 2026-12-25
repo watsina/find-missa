@@ -3,11 +3,11 @@
   import DataTableServer from '@/components/DataTableServer';
   import AppLayout from '@/layouts/AppLayout';
   import { mdiPencilOutline } from '@mdi/js';
+  import { useRecordModal } from '@/composables';
   import UserModal from './UserModal.vue';
 
   const users = ref([]);
-  const showingModal = ref(false);
-  const userToEdit = ref(null);
+  const { isOpen, recordToEdit, open, close, replace } = useRecordModal(users);
 
   const headers = [
     { title: 'Name', value: 'name' },
@@ -16,20 +16,6 @@
     { title: 'Super Admin', value: 'is_admin' },
     { title: '', value: 'actions' },
   ];
-
-  function showModal(user) {
-    userToEdit.value = user;
-    showingModal.value = true;
-  }
-
-  function updateUser(updatedUser) {
-    users.value = users.value?.map((user) => {
-      if (user?.id === updatedUser?.id) {
-        return { ...user, ...updatedUser };
-      }
-      return user;
-    });
-  }
 </script>
 
 <template>
@@ -37,7 +23,7 @@
     <template #head>
       <h2 class="tw:text-xl tw:font-semibold tw:leading-tight tw:text-gray-800">Users</h2>
     </template>
-    <user-modal v-model:show-modal="showingModal" :user="userToEdit" @updated="updateUser" />
+    <user-modal v-if="isOpen" :user="recordToEdit" @close="close" @updated="replace" />
     <v-container>
       <v-row class="tw:py-12">
         <v-col class="tw:flex tw:justify-between" cols="12">
@@ -56,7 +42,7 @@
               </v-chip>
             </template>
             <template #item.actions="{ item }">
-              <v-icon color="primary" :icon="mdiPencilOutline" @click="showModal(item)"></v-icon>
+              <v-icon color="primary" :icon="mdiPencilOutline" @click="open(item)"></v-icon>
             </template>
           </data-table-server>
         </v-col>

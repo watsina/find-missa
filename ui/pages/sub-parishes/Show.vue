@@ -24,8 +24,7 @@
 
   const subParish = ref(null);
   const isFetching = ref(false);
-  const showingModal = ref(false);
-  const subParishToEdit = ref(null);
+  const isEditing = ref(false);
 
   onMounted(() => {
     fetchSubParishDetails();
@@ -72,19 +71,16 @@
       </v-card>
       <v-row v-else class="tw:py-4">
         <SubParishModal
-          v-if="subParish?.parish"
-          v-model:show-modal="showingModal"
+          v-if="isEditing"
           :parish="subParish?.parish"
-          :sub-parish="subParishToEdit"
-          @updated="((subParish = { ...subParish, ...$event }), (subParishToEdit = null))"
+          :sub-parish="subParish"
+          @close="isEditing = false"
+          @updated="subParish = { ...subParish, ...$event }"
         ></SubParishModal>
         <v-col cols="12">
           <EntityDetails :fields="fields" :title="subParish?.name">
             <template #action>
-              <PrimaryButton
-                variant="outlined"
-                @click="((subParishToEdit = subParish), (showingModal = true))"
-              >
+              <PrimaryButton variant="outlined" @click="isEditing = true">
                 Update SubParish
               </PrimaryButton>
             </template>

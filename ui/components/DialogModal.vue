@@ -1,12 +1,12 @@
 <template>
-  <v-dialog v-model="dialog" v-bind="$attrs" :max-width="maxWidth" persistent @close="close">
+  <v-dialog v-bind="$attrs" :max-width="maxWidth" :model-value="show" persistent>
     <v-card rounded>
       <v-toolbar color="#f3f4f6" density="comfortable" flat tile>
         <v-toolbar-title class="tw:text-lg">
           <slot name="title" />
         </v-toolbar-title>
         <v-spacer></v-spacer>
-        <v-btn v-if="closeable" icon="$close" size="small" @click="close"></v-btn>
+        <v-btn icon="$close" size="small" @click="$emit('close')"></v-btn>
       </v-toolbar>
 
       <v-card-text>
@@ -23,9 +23,7 @@
 </template>
 
 <script setup>
-  import { ref, watch } from 'vue';
-
-  const props = defineProps({
+  defineProps({
     show: {
       type: Boolean,
       default: false,
@@ -34,23 +32,7 @@
       type: String,
       default: '500',
     },
-    closeable: {
-      type: Boolean,
-      default: true,
-    },
   });
 
-  const emit = defineEmits(['close']);
-
-  const dialog = ref(false);
-
-  watch(
-    () => props.show,
-    (newValue) => (dialog.value = newValue),
-  );
-
-  const close = () => {
-    // dialog.value = false;
-    emit('close');
-  };
+  defineEmits(['close']);
 </script>

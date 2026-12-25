@@ -2,6 +2,7 @@
   import { computed, onMounted, ref } from 'vue';
   import AppLayout from '@/layouts/AppLayout.vue';
   import { http } from '@/plugins';
+  import { useRecordModal } from '@/composables';
   import useAuthStore from '@/stores/useAuthStore';
   import RoleExpansionPanel from './RoleExpansionPanel.vue';
   import RoleModal from './RoleModal.vue';
@@ -9,11 +10,10 @@
   import { mdiPlus, mdiShieldAccount } from '@mdi/js';
 
   const roles = ref([]);
+  const { isOpen, recordToEdit, open, close, add, replace } = useRecordModal(roles);
   const permissionCategories = ref([]);
   const isFetchingRoles = ref(false);
   const isFetchingPermissions = ref(false);
-  const showRoleModal = ref(false);
-  const selectedRole = ref(null);
 
   const authStore = useAuthStore();
   const currentTeam = computed(() => authStore.current_team);
@@ -57,27 +57,6 @@
       .finally(() => (isFetchingPermissions.value = false));
   };
 
-  const openCreateModal = () => {
-    selectedRole.value = null;
-    showRoleModal.value = true;
-  };
-
-  const openEditModal = (role) => {
-    selectedRole.value = role;
-    showRoleModal.value = true;
-  };
-
-  const onRoleCreated = (role) => {
-    roles.value.push(role);
-  };
-
-  const onRoleUpdated = (updatedRole) => {
-    const index = roles.value.findIndex((r) => r.id === updatedRole.id);
-    if (index !== -1) {
-      roles.value[index] = updatedRole;
-    }
-  };
-
   const onRoleDeleted = (roleId) => {
     roles.value = roles.value.filter((r) => r.id !== roleId);
   };
@@ -93,7 +72,7 @@
           color="primary"
           :prepend-icon="mdiPlus"
           size="small"
-          @click="openCreateModal"
+          @click="open()"
         >
           Create Role
         </v-btn>
@@ -124,12 +103,7 @@
               Create roles to manage permissions for
               {{ currentTeam?.name || 'your team' }}.
             </p>
-            <v-btn
-              v-if="canManageRoles"
-              color="primary"
-              :prepend-icon="mdiPlus"
-              @click="openCreateModal"
-            >
+            <v-btn v-if="canManageRoles" color="primary" :prepend-icon="mdiPlus" @click="open()">
               Create Your First Role
             </v-btn>
           </v-card-text>
@@ -147,7 +121,7 @@
               :data-role="role"
               :permission-categories="permissionCategories"
               @deleted="onRoleDeleted"
-              @edit="openEditModal"
+              @edit="open"
             />
           </v-expansion-panels>
         </v-row>
@@ -155,11 +129,12 @@
     </v-container>
 
     <RoleModal
-      v-model="showRoleModal"
+      v-if="isOpen"
       :permission-categories="grantableCategories"
-      :role="selectedRole"
-      @created="onRoleCreated"
-      @updated="onRoleUpdated"
+      :role="recordToEdit"
+      @close="close"
+      @created="add"
+      @updated="replace"
     />
   </AppLayout>
 </template>

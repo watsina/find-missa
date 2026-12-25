@@ -11,7 +11,7 @@
   import EntityDetails from '@/components/EntityDetails.vue';
   import { mdiCity, mdiEmailFast, mdiHomeCity, mdiPostageStamp, mdiWeb } from '@mdi/js';
 
-  const showingModal = ref(false);
+  const isEditing = ref(false);
 
   const props = defineProps({
     dioceseId: { type: [String, Number], required: true },
@@ -28,7 +28,6 @@
   onMounted(() => {
     fetchDioceseDetails();
   });
-  const dioceseToEdit = ref(null);
   const importUrl = ref('');
 
   const importData = (type) => {
@@ -82,9 +81,10 @@
       </v-card>
       <v-row v-else class="tw:py-4">
         <DioceseModal
-          v-model:show-modal="showingModal"
-          :diocese="dioceseToEdit"
-          @updated="((diocese = { ...diocese, ...$event }), (dioceseToEdit = null))"
+          v-if="isEditing"
+          :diocese="diocese"
+          @close="isEditing = false"
+          @updated="diocese = { ...diocese, ...$event }"
         />
 
         <import-data-modal
@@ -110,10 +110,7 @@
               >
                 Upload Activities
               </PrimaryButton>
-              <PrimaryButton
-                variant="outlined"
-                @click="((dioceseToEdit = diocese), (showingModal = true))"
-              >
+              <PrimaryButton variant="outlined" @click="isEditing = true">
                 Update Diocese
               </PrimaryButton>
             </template>

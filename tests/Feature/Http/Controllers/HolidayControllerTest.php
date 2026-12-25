@@ -609,3 +609,27 @@ test('index returns suppresses_regular_schedule field', function (): void {
     expect($data->where('suppresses_regular_schedule', true))->toHaveCount(1);
     expect($data->where('suppresses_regular_schedule', false))->toHaveCount(1);
 });
+
+test('changing the type clears the fields of the old type', function (): void {
+    $this->actingAsSuperAdminWithTeam();
+    $holiday = Holiday::factory()->fixed()->create(['fixed_month' => 6, 'fixed_day' => 15]);
+
+    $this->putJson(route('holidays.update', $holiday), [
+        'type' => 'easter_relative',
+        'easter_offset_days' => 0,
+        'fixed_month' => 6,
+        'fixed_day' => 15,
+    ])->assertOk();
+
+    expect($holiday->fresh())
+        ->easter_offset_days->toBe(0)
+        ->fixed_month->toBeNull()
+        ->fixed_day->toBeNull();
+});
+
+test('a holiday keeps the liturgical color that the seeder gave it', function (): void {
+    $this->actingAsSuperAdminWithTeam();
+    $holiday = Holiday::factory()->create(['liturgical_color' => 'purple']);
+
+    $this->putJson(route('holidays.update', $holiday), ['liturgical_color' => 'purple'])->assertOk();
+});

@@ -1,8 +1,8 @@
 <script setup>
-  import { ref } from 'vue';
   import { mdiEyeOutline, mdiPencilOutline } from '@mdi/js';
   import PrimaryButton from '@/components/PrimaryButton.vue';
   import DataTable from '@/components/DataTable.vue';
+  import { useRecordModal } from '@/composables';
   import ParishModal from './ParishModal.vue';
 
   defineProps({
@@ -12,8 +12,7 @@
 
   const parishes = defineModel('parishes', { type: Array, default: () => [] });
 
-  const showingModal = ref(false);
-  const parishToEdit = ref(null);
+  const { isOpen, recordToEdit, open, close, add, replace } = useRecordModal(parishes);
 
   const headers = [
     { title: 'Name', value: 'name' },
@@ -24,34 +23,22 @@
     { title: 'Number of SubParishes', value: 'sub_parishes_count', align: 'center' },
     { title: '', value: 'actions' },
   ];
-
-  function showModal(data = null) {
-    parishToEdit.value = data;
-    showingModal.value = true;
-  }
-
-  function updateParish(updates) {
-    parishes.value = parishes.value?.map((parish) => {
-      if (parish?.id === updates?.id) return updates;
-      return parish;
-    });
-  }
 </script>
 
 <template>
   <v-row>
     <parish-modal
-      v-if="diocese?.id"
-      v-model:show-modal="showingModal"
+      v-if="isOpen"
       :diocese="diocese"
-      :parish="parishToEdit"
-      @created="parishes.push($event)"
-      @updated="updateParish"
+      :parish="recordToEdit"
+      @close="close"
+      @created="add"
+      @updated="replace"
     ></parish-modal>
 
     <v-col class="tw:flex tw:justify-between" cols="12">
       <p class="tw:mt-2 tw:text-base tw:text-gray-700">A list of all the parishes.</p>
-      <PrimaryButton v-if="diocese?.id" @click="showModal"> Add Parish</PrimaryButton>
+      <PrimaryButton v-if="diocese?.id" @click="open()"> Add Parish</PrimaryButton>
     </v-col>
     <v-col cols="12">
       <DataTable :headers="headers" :items="parishes || []" :loading="isFetching">
@@ -63,7 +50,7 @@
             v-if="diocese?.id"
             color="primary"
             :icon="mdiPencilOutline"
-            @click="showModal(item)"
+            @click="open(item)"
           ></v-icon>
           <v-btn
             class="tw:mr-2"

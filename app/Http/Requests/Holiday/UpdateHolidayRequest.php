@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Holiday;
 
 use App\Enums\HolidayType;
+use App\Enums\LiturgicalColor;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -32,14 +33,14 @@ class UpdateHolidayRequest extends FormRequest
             'type' => ['sometimes', 'required', Rule::enum(HolidayType::class)],
 
             // Fixed date holidays
-            'fixed_month' => ['nullable', 'integer', 'min:1', 'max:12'],
-            'fixed_day' => ['nullable', 'integer', 'min:1', 'max:31'],
+            'fixed_month' => ['required_if:type,fixed', 'nullable', 'integer', 'min:1', 'max:12'],
+            'fixed_day' => ['required_if:type,fixed', 'nullable', 'integer', 'min:1', 'max:31'],
 
             // Easter-relative holidays
-            'easter_offset_days' => ['nullable', 'integer', 'min:-100', 'max:100'],
+            'easter_offset_days' => ['required_if:type,easter_relative', 'nullable', 'integer', 'min:-100', 'max:100'],
 
             // Computed holidays
-            'computation_rule' => ['nullable', 'array'],
+            'computation_rule' => ['required_if:type,computed', 'nullable', 'array'],
             'computation_rule.month' => ['required_with:computation_rule', 'integer', 'min:1', 'max:12'],
             'computation_rule.day' => ['required_with:computation_rule', 'string', Rule::in([
                 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday',
@@ -53,9 +54,7 @@ class UpdateHolidayRequest extends FormRequest
             'suppresses_regular_schedule' => ['boolean'],
 
             // Liturgical info
-            'liturgical_color' => ['nullable', 'string', Rule::in([
-                'white', 'red', 'green', 'violet', 'rose', 'black',
-            ])],
+            'liturgical_color' => ['nullable', Rule::enum(LiturgicalColor::class)],
         ];
     }
 
