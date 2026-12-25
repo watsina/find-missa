@@ -12,11 +12,6 @@ class UserActionLog extends Model
 {
     use BelongsToTeam;
 
-    /**
-     * The attributes that aren't mass assignable.
-     *
-     * @var array
-     */
     protected $guarded = [];
 
     protected $casts = ['before' => 'array', 'after' => 'array', 'occurred_at' => 'datetime'];

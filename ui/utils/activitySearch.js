@@ -1,4 +1,4 @@
-import dayjs from './date';
+import dayjs from 'dayjs';
 
 export const ACTIVITY_TYPES = [
   { value: 'mass', title: 'Mass' },

@@ -1,5 +1,5 @@
 import { capitalize } from 'lodash';
-import dayjs from './date';
+import dayjs from 'dayjs';
 import { DAYS } from './scheduleOptions';
 
 export const MONTHS = Array.from({ length: 12 }, (_, month) => ({

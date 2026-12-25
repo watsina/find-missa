@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Everything below is limited to the user's current team.
-Route::middleware('auth', 'team')->group(function () {
+Route::middleware(['auth', 'team'])->group(function () {
     Route::get('dashboard', Controllers\DashboardController::class)->name('dashboard.index');
     Route::get('action-logs', Controllers\UserActionLogController::class)->name('action-logs.index');
 
@@ -42,7 +42,7 @@ Route::middleware('auth', 'team')->group(function () {
         Route::post('country-data', [Controllers\CountryDataController::class, 'update'])->name('country-data.update');
     });
 
-    // Sync Code Name Routes
+    // Change the web address of a record, so that it matches the current name.
     Route::post('churches/{church}/sync-codename', [Controllers\ChurchController::class, 'syncCodeName'])->name('churches.sync-codename');
     Route::post('parishes/{parish}/sync-codename', [Controllers\ParishController::class, 'syncCodeName'])->name('parishes.sync-codename');
     Route::post('sub-parishes/{sub_parish}/sync-codename', [Controllers\SubParishController::class, 'syncCodeName'])->name('sub-parishes.sync-codename');

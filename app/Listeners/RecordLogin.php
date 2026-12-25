@@ -14,7 +14,7 @@ class RecordLogin
     public function handle(LoginEvent $event): void
     {
         Login::create([
-            'user_id' => $event->user->id,
+            'user_id' => $event->user->getAuthIdentifier(),
             'ip_address' => Request::ip(),
         ]);
     }

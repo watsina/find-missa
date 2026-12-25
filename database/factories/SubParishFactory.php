@@ -4,33 +4,28 @@ namespace Database\Factories;
 
 use App\Models\Team;
 use App\Models\Parish;
-use App\Models\SubParish;
 use Faker\Provider\en_US\Address;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
+/**
+ * @extends Factory<\App\Models\SubParish>
+ */
 class SubParishFactory extends Factory
 {
     /**
-     * The name of the factory's corresponding model.
-     *
-     * @var string
-     */
-    protected $model = SubParish::class;
-
-    /**
-     * Define the model's default state.
+     * @return array<string, mixed>
      */
     public function definition(): array
     {
         return [
+            'team_id' => Team::factory(),
             'name' => $this->faker->name(),
-            'parish_id' => Parish::factory(),
+            'parish_id' => fn (array $subParish) => Parish::factory()->state(['team_id' => $subParish['team_id']]),
             'city' => $this->faker->city,
             'district' => Address::state(),
             'contact_email' => $this->faker->safeEmail(),
             'website_url' => $this->faker->url(),
             'office_address' => $this->faker->word(),
-            'team_id' => Team::factory(),
         ];
     }
 }

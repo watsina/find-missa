@@ -1,5 +1,8 @@
 <script setup>
   import { ref } from 'vue';
+  import difference from 'lodash/difference';
+  import intersection from 'lodash/intersection';
+  import union from 'lodash/union';
   import { mdiChevronDown, mdiChevronUp } from '@mdi/js';
   import FormModal from '@/components/FormModal.vue';
   import TextInput from '@/components/TextInput.vue';
@@ -15,11 +18,7 @@
   const { form, title, submit } = useRecordForm({
     url: '/api/v1/roles',
     label: 'Role',
-    // The API returns permissions as objects, but expects only their names.
-    record: props.role && {
-      ...props.role,
-      permissions: props.role.permissions.map(({ name }) => name),
-    },
+    record: props.role,
     fields: {
       name: '',
       description: '',
@@ -30,26 +29,15 @@
 
   const expandedPanels = ref([]);
 
-  const isCategoryFullySelected = (category) => {
-    if (!category.permissions?.length) return false;
-    return category.permissions.every((p) => form.permissions.includes(p.name));
-  };
+  const namesIn = (category) => category.permissions.map(({ name }) => name);
+  const selectedIn = (category) => intersection(form.permissions, namesIn(category));
+  const isFullySelected = (category) => selectedIn(category).length === category.permissions.length;
 
-  const isCategoryPartiallySelected = (category) => {
-    if (!category.permissions?.length) return false;
-    const selected = category.permissions.filter((p) => form.permissions.includes(p.name));
-    return selected.length > 0 && selected.length < category.permissions.length;
-  };
-
-  const toggleCategoryPermissions = (category) => {
-    const permissionNames = category.permissions.map((p) => p.name);
-
-    if (isCategoryFullySelected(category)) {
-      form.permissions = form.permissions.filter((name) => !permissionNames.includes(name));
-    } else {
-      const newNames = permissionNames.filter((name) => !form.permissions.includes(name));
-      form.permissions = [...form.permissions, ...newNames];
-    }
+  /** Select the whole category, or nothing in it. */
+  const toggle = (category) => {
+    form.permissions = isFullySelected(category)
+      ? difference(form.permissions, namesIn(category))
+      : union(form.permissions, namesIn(category));
   };
 </script>
 
@@ -100,14 +88,14 @@
                   color="primary"
                   density="compact"
                   hide-details
-                  :indeterminate="isCategoryPartiallySelected(category)"
-                  :model-value="isCategoryFullySelected(category)"
+                  :indeterminate="selectedIn(category).length > 0 && !isFullySelected(category)"
+                  :model-value="isFullySelected(category)"
                   @click.stop
-                  @update:model-value="toggleCategoryPermissions(category)"
+                  @update:model-value="toggle(category)"
                 />
                 <span class="tw:font-medium">{{ category.label }}</span>
                 <v-chip class="tw:ml-2" size="x-small" variant="tonal">
-                  {{ category.permissions.filter((p) => form.permissions.includes(p.name)).length }}
+                  {{ selectedIn(category).length }}
                   / {{ category.permissions.length }}
                 </v-chip>
               </div>

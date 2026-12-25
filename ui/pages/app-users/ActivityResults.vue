@@ -1,6 +1,6 @@
 <script setup>
   import { computed } from 'vue';
-  import dayjs from '@/utils/date';
+  import dayjs from 'dayjs';
 
   const props = defineProps({
     search: { type: Object, required: true },

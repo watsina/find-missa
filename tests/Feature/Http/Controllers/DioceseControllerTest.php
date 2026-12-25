@@ -1,99 +1,51 @@
 <?php
 
-namespace Tests\Feature\Http\Controllers;
-
+use App\Models\Parish;
 use App\Models\Diocese;
 
-use function Pest\Faker\fake;
-use function Pest\Laravel\get;
-use function Pest\Laravel\put;
-use function Pest\Laravel\post;
-use function Pest\Laravel\delete;
+beforeEach(fn () => $this->actingAsUserWithTeam());
 
-use App\Http\Requests\DioceseRequest;
-use App\Http\Controllers\DioceseController;
+test('dioceses are listed with how many parishes they have', function () {
+    $diocese = Diocese::factory()->create(['name' => 'Lira']);
+    Parish::factory(2)->for($diocese)->create();
 
-use function Pest\Laravel\assertDatabaseHas;
-use function Pest\Laravel\assertModelMissing;
-
-test('index behaves as expected', function (): void {
-    $this->actingAsSuperAdminWithTeam();
-    Diocese::factory()->count(3)->create();
-
-    get(route('dioceses.index'))->assertOk()->assertJsonStructure([]);
-});
-
-test('store uses form request validation')
-    ->assertActionUsesFormRequest(
-        DioceseController::class,
-        'store',
-        DioceseRequest::class
-    );
-
-test('store saves', function (): void {
-    $this->actingAsSuperAdminWithTeam();
-
-    $data = [
-        'name' => fake()->name(),
-        'type' => fake()->randomElement(['diocese', 'archdiocese']),
-    ];
-    post(route('dioceses.store'), $data)
-        ->assertCreated()
-        ->assertJsonStructure([]);
-
-    assertDatabaseHas('dioceses', $data);
-});
-
-test('show behaves as expected', function (): void {
-    $this->actingAsSuperAdminWithTeam();
-
-    $diocese = Diocese::factory()->create();
-
-    $response = get(route('dioceses.show', $diocese));
-
-    $response->assertOk();
-    $response->assertJsonStructure([]);
-});
-
-test('update uses form request validation')
-    ->assertActionUsesFormRequest(
-        DioceseController::class,
-        'update',
-        DioceseRequest::class
-    );
-
-test('update behaves as expected', function (): void {
-    $this->actingAsSuperAdminWithTeam();
-
-    $diocese = Diocese::factory()->create();
-    $data = [
-        'name' => fake()->name(),
-        'type' => fake()->randomElement(['diocese', 'archdiocese']),
-    ];
-
-    put(route('dioceses.update', $diocese), $data)
+    $this->getJson(route('dioceses.index'))
         ->assertOk()
-        ->assertJsonStructure([]);
-
-    $diocese->refresh();
-
-    expect($data['name'])->toEqual($diocese->name);
-    expect($data['type'])->toEqual($diocese->type);
+        ->assertJsonPath('data.0.name', 'Lira')
+        ->assertJsonPath('data.0.parishes_count', 2);
 });
 
-test('destroy deletes and responds with', function (): void {
-    $this->actingAsSuperAdminWithTeam();
+test('a diocese is added', function () {
+    $this->postJson(route('dioceses.store'), ['name' => 'Kampala', 'type' => 'archdiocese'])
+        ->assertCreated()
+        ->assertJsonPath('data.code_name', 'kampala-archdiocese');
 
+    $this->assertDatabaseHas('dioceses', ['name' => 'Kampala', 'type' => 'archdiocese', 'team_id' => auth()->user()->current_team_id]);
+});
+
+test('a diocese is opened by its web address, with its parishes', function () {
+    $diocese = Diocese::factory()->create();
+    $parish = Parish::factory()->for($diocese)->create();
+
+    $this->getJson(route('dioceses.show', $diocese->code_name))
+        ->assertOk()
+        ->assertJsonPath('data.id', $diocese->id)
+        ->assertJsonPath('data.parishes.0.id', $parish->id);
+});
+
+test('a diocese is updated', function () {
     $diocese = Diocese::factory()->create();
 
-    $response = delete(route('dioceses.destroy', $diocese));
+    $this->putJson(route('dioceses.update', $diocese), ['name' => 'Gulu', 'type' => 'archdiocese'])->assertOk();
 
-    $response->assertNoContent();
+    expect($diocese->fresh())->name->toBe('Gulu')->type->toBe('archdiocese');
+});
 
-    assertModelMissing($diocese);
-})->todo('not supported at the moment');
+test('a diocese needs a name and a known type', function () {
+    $this->postJson(route('dioceses.store'), ['type' => 'kingdom'])->assertJsonValidationErrors(['name', 'type']);
+});
 
-test('two countries can have a diocese with the same name', function (): void {
+test('two countries can have a diocese with the same name', function () {
     Diocese::factory()->create(['name' => 'Saint Mary']);
     $this->actingAsUserWithTeam();
 

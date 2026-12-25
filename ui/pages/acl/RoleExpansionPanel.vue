@@ -10,7 +10,7 @@
 
   const emit = defineEmits(['edit', 'deleted']);
 
-  const hasPermission = ({ name }) => props.role.permissions.some((own) => own.name === name);
+  const hasPermission = ({ name }) => props.role.permissions.includes(name);
 
   const remove = async () => {
     const isDeleted = await deleteRecord(`/api/v1/roles/${props.role.id}`, {

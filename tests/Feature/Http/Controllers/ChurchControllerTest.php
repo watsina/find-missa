@@ -1,175 +1,65 @@
 <?php
 
-namespace Tests\Feature\Http\Controllers;
-
 use App\Models\Church;
 use App\Models\Parish;
 use App\Models\SubParish;
 
-use function Pest\Faker\fake;
-use function Pest\Laravel\get;
-use function Pest\Laravel\put;
-use function Pest\Laravel\post;
-use function Pest\Laravel\delete;
+beforeEach(fn () => $this->actingAsUserWithTeam());
 
-use App\Http\Requests\ChurchRequest;
-use App\Http\Controllers\ChurchController;
-
-use function Pest\Laravel\assertModelMissing;
-
-beforeEach(fn () => $this->actingAsSuperAdminWithTeam());
-
-test('index behaves as expected', function (): void {
-    Church::factory()->count(3)->create();
-
-    $response = get(route('churches.index'));
-
-    $response->assertOk();
-    $response->assertJsonStructure([]);
-});
-
-test('store uses form request validation')
-    ->assertActionUsesFormRequest(
-        ChurchController::class,
-        'store',
-        ChurchRequest::class
-    );
-
-test('store saves', function (): void {
-    $church = Church::factory()->raw();
-
-    post(route('churches.store'), $church)->assertCreated();
-
-    $churches = Church::query()
-        ->where('name', $church['name'])
-        ->where('type', $church['type'])
-        ->get();
-    expect($churches)->toHaveCount(1);
-    $church = $churches->first();
-});
-
-test('store saves the parishable relation.', function (): void {
-    $church = Church::factory()->raw();
-
-    post(route('churches.store'), $church)->assertCreated();
-
-    $church = Church::first();
-
-    expect($church->parishable)->not->toBeNull();
-});
-
-test('parish is properly validated when creating a churches.', function (): void {
-    $name = fake()->name();
-    $type = fake()->randomElement(['parish', 'basilica', 'minor-basilica']);
-
-    $data = Church::factory()->raw([
-        'name' => $name,
-        'type' => $type,
-        'parishable_id' => SubParish::factory()->createOne(['parish_id' => null])->id,
-    ]);
-
-    post(route('churches.store'), $data)->assertInvalid('parishable_id');
-
-    $churches = Church::query()
-        ->where('name', $name)
-        ->where('type', $type)
-        ->get();
-    expect($churches)->toHaveCount(0);
-
-    $data['parishable_id'] = Parish::factory()->createOne()->id;
-
-    post(route('churches.store'), $data)->assertCreated();
-
-    $churches = Church::query()
-        ->where('name', $name)
-        ->where('type', $type)
-        ->get();
-    expect($churches)->toHaveCount(1);
-});
-
-test('sub-parish is properly validated when creating a churches.', function (): void {
-    $name = fake()->name();
-    $type = 'sub-parish';
-
-    $data = Church::factory()->raw([
-        'name' => $name,
-        'type' => $type,
-        'parishable_id' => Parish::factory()->createOne()->id,
-    ]);
-
-    post(route('churches.store'), $data)->assertInvalid('parishable_id');
-
-    $churches = Church::query()
-        ->where('name', $name)
-        ->where('type', $type)
-        ->get();
-    expect($churches)->toHaveCount(0);
-
-    $data['parishable_id'] = SubParish::factory()->createOne(['parish_id' => null])->id;
-
-    post(route('churches.store'), $data)->assertCreated();
-
-    $churches = Church::query()
-        ->where('name', $name)
-        ->where('type', $type)
-        ->get();
-    expect($churches)->toHaveCount(1);
-});
-
-test('it shows the church', function (): void {
+test('churches are listed with their parish', function () {
     $church = Church::factory()->create();
 
-    get(route('churches.show', $church))
+    $this->getJson(route('churches.index'))
         ->assertOk()
-        ->assertJsonPath('data.name', $church->name);
+        ->assertJsonPath('data.0.name', $church->name)
+        ->assertJsonPath('data.0.parish.name', $church->parishable->name);
 });
 
-test('update uses form request validation')
-    ->assertActionUsesFormRequest(
-        ChurchController::class,
-        'update',
-        ChurchRequest::class
-    );
+test('churches are searched by name', function () {
+    Church::factory()->create(['name' => 'Christ the King']);
+    Church::factory()->create(['name' => 'St. Jude']);
 
-test('update behaves as expected', function (): void {
-    $church = Church::factory()->create();
-    $name = fake()->name();
-
-    $data = Church::factory()->raw([
-        'name' => $name,
-    ]);
-
-    put(route('churches.update', $church), $data)
-        ->assertOk()
-        ->assertJsonStructure([]);
-
-    $church->refresh();
-
-    expect($name)->toEqual($church->name);
+    expect($this->getJson(route('churches.index', ['search' => 'christ']))->json('data.*.name'))->toBe(['Christ the King']);
 });
 
-test('update also updates the parishable relation.', function (): void {
+test('the type of a church decides whether it belongs to a parish or a sub-parish', function (string $type, string $owner, string $other) {
+    $right = $owner::factory()->create();
+    // Its ID exists, but only in the other table.
+    $wrong = $other::factory()->create(['id' => 999]);
+    $church = Church::factory()->raw(['type' => $type]);
+
+    $this->postJson(route('churches.store'), [...$church, 'parishable_id' => $wrong->id])
+        ->assertJsonValidationErrors(['parishable_id' => 'The selected parish is invalid.']);
+
+    $this->postJson(route('churches.store'), [...$church, 'parishable_id' => $right->id])->assertCreated();
+
+    expect(Church::sole()->parishable->is($right))->toBeTrue();
+})->with([
+    'parish church' => ['parish', Parish::class, SubParish::class],
+    'basilica' => ['basilica', Parish::class, SubParish::class],
+    'sub-parish church' => ['sub-parish', SubParish::class, Parish::class],
+]);
+
+test('a parish cannot have two churches with the same name', function () {
     $church = Church::factory()->create();
-    $newParish = SubParish::factory()->createOne();
+    $data = $church->only('name', 'type', 'latitude', 'longitude', 'city', 'district', 'parishable_id');
 
-    put(route('churches.update', $church), [
-        ...$church->getAttributes(),
-        'type' => 'sub-parish',
-        'parishable_id' => $newParish->id,
-    ])->assertOk();
-
-    $church = Church::first();
-
-    expect($church->parishable_id)->toBe($newParish->id);
-    expect($church->parishable_type)->toBe('subParish');
+    $this->postJson(route('churches.store'), $data)->assertJsonValidationErrors('name');
+    $this->putJson(route('churches.update', $church), $data)->assertOk();
 });
 
-test('destroy deletes and responds with', function (): void {
+test('a church moves to a sub-parish', function () {
     $church = Church::factory()->create();
+    $subParish = SubParish::factory()->create();
 
-    $response = delete(route('churches.destroy', $church));
+    $this->putJson(route('churches.update', $church), [...$church->getAttributes(), 'type' => 'sub-parish', 'parishable_id' => $subParish->id])
+        ->assertOk();
 
-    $response->assertNoContent();
+    expect($church->fresh()->parishable->is($subParish))->toBeTrue();
+});
 
-    assertModelMissing($church);
-})->todo('not supported for now.');
+test('the message for a church that does not exist is for people', function () {
+    $this->getJson(route('churches.show', 999))
+        ->assertNotFound()
+        ->assertExactJson(['message' => "We couldn't find that. It may have been deleted."]);
+});

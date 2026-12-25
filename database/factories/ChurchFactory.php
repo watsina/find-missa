@@ -3,27 +3,23 @@
 namespace Database\Factories;
 
 use App\Models\Team;
-use App\Models\Church;
 use App\Models\Parish;
 use Faker\Provider\en_US\Address;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
+/**
+ * @extends Factory<\App\Models\Church>
+ */
 class ChurchFactory extends Factory
 {
     /**
-     * The name of the factory's corresponding model.
-     *
-     * @var string
-     */
-    protected $model = Church::class;
-
-    /**
-     * Define the model's default state.
+     * @return array<string, mixed>
      */
     public function definition(): array
     {
         return [
+            'team_id' => Team::factory(),
             'name' => $this->faker->name(),
             'type' => 'parish',
             'latitude' => $this->faker->latitude(),
@@ -36,9 +32,8 @@ class ChurchFactory extends Factory
             'city' => $this->faker->city,
             'district' => Address::state(),
             'contact_phone' => $this->faker->phoneNumber(),
-            'parishable_id' => Parish::factory(),
+            'parishable_id' => fn (array $church) => Parish::factory()->state(['team_id' => $church['team_id']]),
             'parishable_type' => Relation::getMorphAlias(Parish::class),
-            'team_id' => Team::factory(),
         ];
     }
 }

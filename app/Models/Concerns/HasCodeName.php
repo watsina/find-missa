@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Gives a model a readable name for its web address, such as
  * "christ-the-king-kampala". It stays the same when the record is renamed, so
- * that links keep working. "Sync code name" in the app changes it on purpose.
+ * that links keep working. "Update web address" in the app changes it on purpose.
  */
 trait HasCodeName
 {
@@ -19,7 +19,7 @@ trait HasCodeName
 
     public function generateCodeName(): void
     {
-        $base = Str::slug($this->name.' '.($this->city ?? $this->type));
+        $base = Str::slug($this->name.' '.($this->getAttribute('city') ?? $this->getAttribute('type')));
         $codeName = $base;
 
         for ($suffix = 2; $this->codeNameIsTaken($codeName); $suffix++) {

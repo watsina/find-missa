@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import dayjs from './date';
+import dayjs from 'dayjs';
 import { defaultStartTime, describeSearch, searchFromQuery, searchToQuery } from './activitySearch';
 
 const now = dayjs('2026-12-20 08:15');

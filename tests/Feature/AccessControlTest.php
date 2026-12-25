@@ -3,6 +3,7 @@
 use App\Models;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Context;
 
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Context;
  * Every back-office resource follows the same rules, so they are tested the
  * same way. Add new resources to this list.
  */
-dataset('team resources', [
+$resources = [
     'churches' => ['churches', Models\Church::class, 'churches'],
     'dioceses' => ['dioceses', Models\Diocese::class, 'dioceses'],
     'holidays' => ['holidays', Models\Holiday::class, 'holidays'],
@@ -23,7 +24,11 @@ dataset('team resources', [
     'schedules' => ['schedules', Models\Schedule::class, 'schedules'],
     'sub-parishes' => ['sub-parishes', Models\SubParish::class, 'sub-parishes'],
     'team invitations' => ['team-invitations', Models\TeamInvitation::class, 'team-members'],
-]);
+];
+
+dataset('team resources', $resources);
+// The app has no way to delete the others.
+dataset('resources that can be deleted', Arr::except($resources, ['churches', 'dioceses', 'parishes', 'priests', 'sub-parishes']));
 
 /**
  * @param  class-string<Model>  $model
@@ -89,17 +94,13 @@ test('members who can only read are refused changes', function (string $resource
 })->with('team resources');
 
 test('members who can write may delete', function (string $resource, string $model, string $permission) {
-    if (! \Route::has("{$resource}.destroy")) {
-        $this->markTestSkipped('This resource has no delete endpoint.');
-    }
-
     $this->actingAsMember("{$permission}.write");
     $record = recordOf($model, auth()->user()->currentTeam);
 
     $this->deleteJson(route("{$resource}.destroy", $record->id))->assertSuccessful();
 
     $this->assertModelMissing($record);
-})->with('team resources');
+})->with('resources that can be deleted');
 
 test('team owners need no roles', function (string $resource, string $model) {
     $this->actingAsUserWithTeam();

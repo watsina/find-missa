@@ -21,7 +21,7 @@ class ScheduleFactory extends Factory
     {
         return [
             'team_id' => Team::factory(),
-            'church_id' => Church::factory(),
+            'church_id' => fn (array $schedule) => Church::factory()->state(['team_id' => $schedule['team_id']]),
             'type' => ActivityType::Mass,
             'activity_type_description' => fn (array $attributes) => ActivityTypeDescription::from(
                 $attributes['type'] instanceof ActivityType ? $attributes['type']->value : $attributes['type']

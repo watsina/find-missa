@@ -1,6 +1,6 @@
 <script setup>
   import { computed } from 'vue';
-  import dayjs from '@/utils/date';
+  import dayjs from 'dayjs';
 
   defineProps({
     error: { type: [String, Array], default: '' },

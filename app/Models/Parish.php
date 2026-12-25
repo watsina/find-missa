@@ -17,22 +17,16 @@ class Parish extends BaseModel
     use HasFactory;
     use Searchable;
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
     protected $casts = [
-        'id' => 'integer',
         'diocese_id' => 'integer',
     ];
 
     /**
-     * Get the indexable data array for the model.
+     * Get what people can search for.
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    public function toSearchableArray()
+    public function toSearchableArray(): array
     {
         return $this->only('name');
     }

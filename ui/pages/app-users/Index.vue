@@ -5,7 +5,7 @@
   import { mdiArrowRight, mdiHandHeart, mdiMagnify } from '@mdi/js';
   import { useActivitySearch } from '@/composables';
   import { ACTIVITY_TYPES, describeSearch, searchToQuery } from '@/utils/activitySearch';
-  import dayjs from '@/utils/date';
+  import dayjs from 'dayjs';
   import AppUserLayout from '@/layouts/AppUserLayout.vue';
   import DateInput from '@/components/DateInput.vue';
   import ShareButton from '@/components/ShareButton.vue';

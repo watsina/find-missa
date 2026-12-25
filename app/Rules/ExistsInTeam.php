@@ -16,19 +16,12 @@ class ExistsInTeam implements ValidationRule
     /**
      * @param  class-string<Model>  $modelClass
      */
-    public function __construct(
-        protected string $modelClass,
-        protected string $column = 'id'
-    ) {}
+    public function __construct(private string $modelClass) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if ($value === null) {
-            return;
-        }
-
         // TeamScope limits team-owned models to the current team.
-        if ($this->modelClass::where($this->column, $value)->doesntExist()) {
+        if ($this->modelClass::whereKey($value)->doesntExist()) {
             $fail('The selected :attribute is invalid.');
         }
     }

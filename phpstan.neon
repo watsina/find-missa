@@ -1,7 +1,6 @@
 includes:
     - vendor/larastan/larastan/extension.neon
     - vendor/nesbot/carbon/extension.neon
-    - phpstan-baseline.neon
 
 parameters:
     level: 5
@@ -11,3 +10,6 @@ parameters:
         - config
         - database
         - routes
+    excludePaths:
+        # Published by Pulse.
+        - database/migrations/2023_06_07_000001_create_pulse_tables.php

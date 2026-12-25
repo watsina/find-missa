@@ -2,7 +2,7 @@
   import { computed, ref } from 'vue';
   import groupBy from 'lodash/groupBy';
   import { http, notify } from '@/plugins';
-  import dayjs from '@/utils/date';
+  import dayjs from 'dayjs';
   import useAuthStore from '@/stores/useAuthStore';
 
   const VERBS = { created: 'added', updated: 'changed', deleted: 'deleted' };

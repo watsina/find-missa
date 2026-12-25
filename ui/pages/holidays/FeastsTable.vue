@@ -5,7 +5,7 @@
   import { useRecordModal } from '@/composables';
   import { deleteRecord } from '@/utils/deleteRecord';
   import { describeHolidayDate } from '@/utils/holidayDates';
-  import dayjs from '@/utils/date';
+  import dayjs from 'dayjs';
   import useAuthStore from '@/stores/useAuthStore';
   import DataTable from '@/components/DataTable.vue';
   import HolidayModal from './HolidayModal.vue';

@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Church;
-use App\Models\Parish;
-use App\Models\SubParish;
 use Illuminate\Http\Request;
 use App\Http\Requests\ChurchRequest;
 use App\Http\Resources\ChurchResource;
@@ -54,11 +52,7 @@ class ChurchController extends Controller
     {
         $church->fill($request->safe()->except('parishable_id'));
 
-        if ($id = $request->validated('parishable_id')) {
-            $parish = $request->validated('type') === 'sub-parish' ? SubParish::findOrFail($id) : Parish::findOrFail($id);
-            $church->parishable()->associate($parish);
-        }
-
+        $church->parishable()->associate($request->parishableClass()::findOrFail($request->validated('parishable_id')));
         $church->save();
 
         return new ChurchResource($church->load('parishable:id,name,city'));

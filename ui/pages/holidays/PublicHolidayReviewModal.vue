@@ -2,7 +2,7 @@
   import { computed, ref } from 'vue';
   import { http, notify } from '@/plugins';
   import { errorMessage } from '@/utils/errorMessage';
-  import dayjs from '@/utils/date';
+  import dayjs from 'dayjs';
   import DateInput from '@/components/DateInput.vue';
   import FormModal from '@/components/FormModal.vue';
   import TextInput from '@/components/TextInput.vue';

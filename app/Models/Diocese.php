@@ -14,20 +14,11 @@ class Diocese extends BaseModel
     use Searchable;
 
     /**
-     * The attributes that should be cast to native types.
+     * Get what people can search for.
      *
-     * @var array
+     * @return array<string, mixed>
      */
-    protected $casts = [
-        'id' => 'integer',
-    ];
-
-    /**
-     * Get the indexable data array for the model.
-     *
-     * @return array
-     */
-    public function toSearchableArray()
+    public function toSearchableArray(): array
     {
         return $this->only('name', 'code_name');
     }

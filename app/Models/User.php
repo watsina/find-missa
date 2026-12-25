@@ -7,7 +7,6 @@ use Laravel\Scout\Searchable;
 use App\Models\Concerns\HasRoles;
 use App\Models\Concerns\HasTeams;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Support\Facades\Hash;
 use App\Models\Concerns\HasProfilePhoto;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Concerns\RecordsUserActions;
@@ -31,17 +30,10 @@ class User extends Authenticatable
     use TwoFactorAuthenticatable;
 
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
+     * Whether someone is a super admin is only set on the server.
      */
     protected $guarded = ['is_super_admin'];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'is_super_admin',
@@ -50,11 +42,6 @@ class User extends Authenticatable
         'two_factor_secret',
     ];
 
-    /**
-     * The accessors to append to the model's array form.
-     *
-     * @var array
-     */
     protected $appends = ['profile_photo_url', 'two_factor_enabled', 'is_admin'];
 
     /**
@@ -71,21 +58,21 @@ class User extends Authenticatable
         ];
     }
 
-    public static function booted()
+    protected static function booted(): void
     {
-        static::creating(function ($user) {
-            if (blank($user->password)) {
-                $user->password = Hash::make(Str::random(10));
-            }
+        // A super admin adds people without a password. They choose their own
+        // with "Forgot your password?".
+        static::creating(function (User $user): void {
+            $user->password ??= Str::password();
         });
     }
 
     /**
-     * Get the indexable data array for the model.
+     * Get what people can search for.
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    public function toSearchableArray()
+    public function toSearchableArray(): array
     {
         return $this->only('name', 'email');
     }

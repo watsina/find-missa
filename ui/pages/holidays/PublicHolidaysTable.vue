@@ -9,7 +9,7 @@
   import { http, notify } from '@/plugins';
   import { useRecordModal } from '@/composables';
   import { deleteRecord } from '@/utils/deleteRecord';
-  import dayjs from '@/utils/date';
+  import dayjs from 'dayjs';
   import useAuthStore from '@/stores/useAuthStore';
   import DataTable from '@/components/DataTable.vue';
   import PublicHolidayModal from './PublicHolidayModal.vue';

@@ -1,6 +1,6 @@
 <script setup>
   import { mdiCalendarAlert } from '@mdi/js';
-  import dayjs from '@/utils/date';
+  import dayjs from 'dayjs';
 
   defineProps({
     /** Years without any public holidays. */

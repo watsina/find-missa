@@ -6,7 +6,7 @@
   import { ACTIVITY_TYPES } from '@/utils/activitySearch';
   import { deleteRecord } from '@/utils/deleteRecord';
   import { SEASONS } from '@/utils/scheduleOptions';
-  import dayjs from '@/utils/date';
+  import dayjs from 'dayjs';
   import useAuthStore from '@/stores/useAuthStore';
   import DataTable from '@/components/DataTable.vue';
   import ScheduleModal from './ScheduleModal.vue';
