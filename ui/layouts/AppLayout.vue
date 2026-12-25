@@ -4,7 +4,7 @@
     <global-notifications />
     <global-confirmation-dialog />
     <top-bar
-      v-if="authUser"
+      v-if="isSignedIn"
       v-model:drawer="drawer"
       v-model:help-drawer="helpDrawer"
       v-model:rail="rail"
@@ -15,8 +15,8 @@
     </top-bar>
     <guest-top-bar v-else></guest-top-bar>
 
-    <nav-drawer v-if="authUser" v-model:drawer="drawer" v-model:rail="rail" />
-    <help-drawer v-if="authUser" v-model="helpDrawer" />
+    <nav-drawer v-if="isSignedIn" v-model:drawer="drawer" v-model:rail="rail" />
+    <help-drawer v-if="isSignedIn" v-model="helpDrawer" />
 
     <v-main class="tw:flex tw:items-center tw:justify-center" style="min-height: 300px">
       <slot />
@@ -40,7 +40,7 @@
   const router = useRouter();
   const authStore = useAuthStore();
 
-  const authUser = computed(() => authStore?.user);
+  const isSignedIn = computed(() => authStore.hasUser);
 
   const drawer = ref(true);
   const rail = ref(false);

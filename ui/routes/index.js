@@ -44,6 +44,7 @@ export default [
   {
     path: '/:catchAll(.*)',
     name: 'NotFound',
+    meta: { requiresAuth: false },
     component: () => import('@/errors/Error404'),
   },
 ];
