@@ -1,8 +1,5 @@
 @import 'tailwindcss' prefix(tw);
 
-/* @plugin '@tailwindcss/forms'; */
-@plugin '@tailwindcss/typography';
-
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -31,8 +28,6 @@
     border-color: var(--color-gray-200, currentcolor);
   }
 }
-
-@use 'nprogress';
 
 .hljs {
   color: #eff !important;

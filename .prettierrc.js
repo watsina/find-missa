@@ -9,15 +9,6 @@ export default {
   vueIndentScriptAndStyle: true,
   overrides: [
     {
-      files: '*.php',
-      options: {
-        phpVersion: '8.1',
-        tabWidth: 4,
-        printWidth: 120,
-        trailingCommaPHP: true,
-      },
-    },
-    {
       files: '*.yml',
       options: {
         singleQuote: false,

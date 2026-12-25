@@ -166,12 +166,6 @@
 
   const store = useAuthStore();
 
-  const requiresConfirmation = computed(
-    () =>
-      store.featureIsEnabled('fortify', 'two-factor-authentication') &&
-      store.featureOptionIsEnabled('fortify', 'two-factor-authentication', 'confirm'),
-  );
-
   const enabling = ref(false);
   const confirming = ref(false);
   const disabling = ref(false);
@@ -203,7 +197,7 @@
       })
       .finally(() => {
         enabling.value = false;
-        confirming.value = requiresConfirmation.value;
+        confirming.value = true;
       });
   };
 

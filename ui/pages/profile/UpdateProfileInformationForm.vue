@@ -73,27 +73,6 @@
               label="Email"
               type="email"
             />
-
-            <div v-if="emailVerificationEnabled && user.email_verified_at === null">
-              <p class="tw:mt-2 tw:text-sm">
-                Your email address is unverified.
-
-                <a
-                  class="tw:text-gray-600 tw:underline tw:hover:text-gray-900 tw:cursor-pointer"
-                  href="#"
-                  @click.prevent="sendEmailVerification"
-                >
-                  Click here to re-send the verification email.
-                </a>
-              </p>
-
-              <div
-                v-show="verificationLinkSent"
-                class="tw:mt-2 tw:text-sm tw:font-medium tw:text-green-600"
-              >
-                A new verification link has been sent to your email address.
-              </div>
-            </div>
           </v-col>
         </v-row>
       </v-container>
@@ -130,9 +109,6 @@
   const store = useAuthStore();
 
   const user = computed(() => store?.user);
-  const emailVerificationEnabled = computed(() =>
-    store.featureIsEnabled('fortify', 'email-verification'),
-  );
 
   const form = useForm({
     _method: 'PUT',
@@ -146,7 +122,6 @@
     () => updatePhotoPreview(),
   );
 
-  const verificationLinkSent = ref(null);
   const photoPreview = ref(null);
 
   const updateProfileInformation = () => {
@@ -158,17 +133,6 @@
         notify.success('Profile Information Updated successfully.');
       },
     });
-  };
-
-  const sendEmailVerification = async () => {
-    try {
-      await http.get('/sanctum/csrf-cookie');
-      await http.post('/api/v1/email/verification-notification');
-      verificationLinkSent.value = true;
-      notify.success('Verification email sent!');
-    } catch (error) {
-      notify.error(http.getErrorMessageFromResponse(error));
-    }
   };
 
   const updatePhotoPreview = () => {

@@ -21,12 +21,6 @@
             <SectionBorder />
 
             <LogoutOtherBrowserSessionsForm class="tw:mt-10 tw:sm:mt-0" :sessions="sessions" />
-
-            <template v-if="false">
-              <SectionBorder />
-
-              <DeleteUserForm class="tw:mt-10 tw:sm:mt-0" />
-            </template>
           </div>
           <!-- end -->
         </div>
@@ -37,7 +31,6 @@
 
 <script setup>
   import AppLayout from '@/layouts/AppLayout.vue';
-  import DeleteUserForm from './DeleteUserForm.vue';
   import LogoutOtherBrowserSessionsForm from './LogoutOtherBrowserSessionsForm.vue';
   import SectionBorder from '@/components/SectionBorder.vue';
   import TwoFactorAuthenticationForm from './TwoFactorAuthenticationForm.vue';
