@@ -46,7 +46,8 @@ return [
 
         'array' => [
             'driver' => 'array',
-            'serialize' => false,
+            // Tests use this store. Serializing makes it behave like Redis in production.
+            'serialize' => true,
         ],
 
         'database' => [

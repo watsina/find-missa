@@ -18,8 +18,6 @@ use App\Services\ActivityScheduleService;
 use Laravel\Pulse\Livewire as PulseLivewire;
 
 beforeEach(function () {
-    config(['cache.stores.array.serialize' => true]);
-    Cache::purge('array');
     Cache::flush();
 });
 
