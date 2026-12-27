@@ -78,6 +78,17 @@ describe('churches without times for a holiday', function () {
             ->assertJsonPath('missing_times.0.churches', [$this->church->only('id', 'name', 'city')]);
     });
 
+    test('it lists every feast that is a day off, and public holidays are enough for those', function () use ($missing) {
+        Holiday::factory()->easter()->create(['easter_offset_days' => 1]);
+        PublicHoliday::factory()->create(['date' => '2027-03-29']);
+
+        expect(array_keys($missing()))->toBe(['2027-03-08', '2027-03-26', '2027-03-29']);
+
+        SpecialDay::factory()->at($this->church)->onPublicHolidays()->cancelling('07:00')->create();
+
+        expect(array_keys($missing()))->toBe(['2027-03-26']);
+    });
+
     test('only churches that usually have Mass on that day count', function () use ($missing) {
         Schedule::query()->update(['type' => 'confession']);
         Schedule::factory()->at($this->church)->on(DayPattern::Sunday)->create();

@@ -4,6 +4,7 @@ namespace App\Calendar;
 
 use App\Models\Team;
 use App\Models\Holiday;
+use App\Enums\HolidayType;
 use Carbon\CarbonImmutable;
 use App\Models\PublicHoliday;
 use Illuminate\Support\Collection;
@@ -62,6 +63,28 @@ class CountryCalendar
             ->map->values();
 
         return $this->years[$date->year]->get($date->toDateString()) ?? new Collection;
+    }
+
+    /**
+     * Whether it's a feast without usual activities, such as Good Friday.
+     *
+     * A feast with a fixed date, such as Uganda Martyrs' Day, only counts from
+     * Monday to Friday, because the weekend times usually stay.
+     */
+    public function hasNoUsualTimes(CarbonImmutable $date): bool
+    {
+        return $this->holidaysOn($date)
+            ->where('suppresses_regular_schedule', true)
+            ->contains(fn (Holiday $holiday) => $holiday->type !== HolidayType::Fixed || $date->isWeekday());
+    }
+
+    /**
+     * Whether it's a day off for a feast, such as New Year or Easter Monday.
+     * Most churches then have other times, unlike on Labour Day for example.
+     */
+    public function isDayOffForFeast(CarbonImmutable $date): bool
+    {
+        return $date->isWeekday() && $this->publicHolidayOn($date) !== null && $this->holidaysOn($date)->isNotEmpty();
     }
 
     /**

@@ -142,6 +142,15 @@ class SpecialDay extends BaseModel
         return [$rank, -$length, (bool) $this->added_times];
     }
 
+    /**
+     * Whether it says what happens on the holiday on this date. Longer periods,
+     * such as student holidays, don't.
+     */
+    public function isForHoliday(CarbonImmutable $date): bool
+    {
+        return $this->priority($date)[0] >= 1;
+    }
+
     public function isCloserThanFeast(CarbonImmutable $date): bool
     {
         return $this->priority($date)[0] >= 2;

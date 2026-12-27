@@ -26,8 +26,7 @@
         <v-expansion-panel-text>
           <p class="tw:mb-3">
             <template v-if="holiday.hides_usual_times">
-              Visitors see no Mass times for these churches on this day. Add a special day for the
-              feast.
+              Visitors see no times for these churches on this day. Add a special day for the feast.
             </template>
             <template v-else>
               Visitors see the usual times, which may be wrong. Add a special day for public

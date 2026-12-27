@@ -22,6 +22,8 @@
 3. Lets every [`SpecialDay`](../app/Models/SpecialDay.php) of that day change them, one after the other. The most precise one comes last, so it has the last word: **longer periods, public holidays, feasts, single dates**.
    On feasts without usual activities, such as Good Friday, only feasts and single dates count.
 
+If a public holiday from Monday to Friday is also a feast, such as New Year, a church without Mass times for it shows nothing. Its usual times would probably be wrong.
+
 [`CountryCalendar`](../app/Calendar/CountryCalendar.php) has the feasts and public holidays of a country. Nothing about dates is stored or generated in advance.
 
 Saving a schedule, church, holiday or special day clears all cached days, through the [`ClearsDaySchedules`](../app/Models/Concerns/ClearsDaySchedules.php) trait. Visitors see a change right away.

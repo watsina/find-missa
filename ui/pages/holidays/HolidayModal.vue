@@ -195,8 +195,12 @@
         v-model="form.suppresses_regular_schedule"
         color="primary"
         density="compact"
-        hide-details
-        label="No regular activities on this day, only the ones entered for this holiday"
+        hide-details="auto"
+        :hint="
+          form.type === 'fixed' ? 'From Monday to Friday. On a weekend, the usual times stay.' : ''
+        "
+        label="No usual activities on this day, only the ones entered for this holiday"
+        persistent-hint
       />
       <v-checkbox
         v-model="form.closes_adoration_chapels"

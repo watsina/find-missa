@@ -112,9 +112,12 @@ class DaySchedule
         $specialDays = $this->specialDays->filter(fn (SpecialDay $specialDay) => $specialDay->isAbout($church, $type));
 
         // Some feasts hide everything except what is entered for that feast or date.
+        $isHidden = $this->calendar->hasNoUsualTimes($this->date) || $this->needsOtherTimes($church);
         [$general, $close] = $specialDays->partition(fn (SpecialDay $specialDay) => ! $specialDay->isCloserThanFeast($this->date));
         $change = fn (Collection $times, SpecialDay $specialDay) => $this->change($times, $specialDay, $type);
-        $times = $general->reduce($change, $this->usualTimes($schedules))->reject($this->isHiddenByFeast(...));
+        $times = $general->reduce($change, $this->usualTimes($schedules))->reject(
+            fn (array $time) => $time['description'] === ActivityTypeDescription::AdorationChapel->label() ? $this->closesAdorationChapels() : $isHidden
+        );
 
         return $close->reduce($change, $times)->map(fn (array $time) => [
             'church' => $church->only('name', 'code_name', 'city', 'district'),
@@ -164,18 +167,21 @@ class DaySchedule
     }
 
     /**
-     * Some feasts, such as Good Friday, have no usual activities at all.
-     * Adoration chapels stay open, unless the feast closes them too.
-     *
-     * @param  array<string, mixed>  $time
+     * Whether visitors would see wrong times, because the church hasn't
+     * entered its Mass times for this day off. No times are better.
      */
-    private function isHiddenByFeast(array $time): bool
+    private function needsOtherTimes(Church $church): bool
     {
-        return $this->calendar->holidaysOn($this->date)->contains(
-            $time['description'] === ActivityTypeDescription::AdorationChapel->label()
-                ? 'closes_adoration_chapels'
-                : 'suppresses_regular_schedule',
-            true
+        return $this->calendar->isDayOffForFeast($this->date) && ! $this->specialDays->contains(
+            fn (SpecialDay $specialDay) => $specialDay->isForHoliday($this->date) && $specialDay->isAbout($church, ActivityType::Mass)
         );
+    }
+
+    /**
+     * Adoration chapels stay open on feasts, unless the feast closes them too.
+     */
+    private function closesAdorationChapels(): bool
+    {
+        return $this->calendar->holidaysOn($this->date)->contains('closes_adoration_chapels', true);
     }
 }

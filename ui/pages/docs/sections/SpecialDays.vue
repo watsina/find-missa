@@ -69,8 +69,8 @@
     </p>
     <ul>
       <li>
-        On feasts without usual activities, such as Good Friday, visitors see no times for these
-        churches.
+        On feasts without usual activities, such as Good Friday, and on other feasts that are a
+        public holiday, such as New Year, visitors see no times for these churches.
       </li>
       <li>On other public holidays, visitors see their usual times, which may be wrong.</li>
     </ul>

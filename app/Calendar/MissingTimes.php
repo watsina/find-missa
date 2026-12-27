@@ -4,21 +4,19 @@ namespace App\Calendar;
 
 use App\Models\Team;
 use App\Models\Church;
-use App\Models\Holiday;
 use App\Models\Schedule;
 use App\Models\SpecialDay;
 use App\Enums\ActivityType;
 use Carbon\CarbonImmutable;
-use App\Enums\SpecialDayKind;
-use App\Models\PublicHoliday;
 use Illuminate\Support\Collection;
 
 /**
  * Finds the churches whose Mass times for the coming holidays aren't entered
  * yet, although they usually have Mass on that day of the week.
  *
- * - On feasts without usual activities, visitors see no times for them.
- * - On public holidays, visitors see the usual times, which are often wrong.
+ * - On feasts without usual activities, and on other feasts that are a day off,
+ *   visitors see no times for them.
+ * - On other public holidays, visitors see the usual times, which may be wrong.
  */
 class MissingTimes
 {
@@ -49,11 +47,11 @@ class MissingTimes
         );
 
         return $missingTimes->comingHolidays()
-            ->map(fn (array $holiday) => [
-                'name' => $holiday['name'],
-                'date' => $holiday['date']->toDateString(),
-                'hides_usual_times' => $holiday['hides_usual_times'],
-                'churches' => $missingTimes->churchesWithoutTimes($holiday['date'], $holiday['hides_usual_times']),
+            ->map(fn (CarbonImmutable $date) => [
+                'name' => $missingTimes->nameOf($date),
+                'date' => $date->toDateString(),
+                'hides_usual_times' => $missingTimes->hidesUsualTimes($date),
+                'churches' => $missingTimes->churchesWithoutTimes($date),
             ])
             ->filter(fn (array $holiday) => $holiday['churches'] !== [])
             ->values()
@@ -61,51 +59,48 @@ class MissingTimes
     }
 
     /**
-     * Every feast that hides the usual times, and the next public holiday. One
-     * is enough, because a church enters its times for all public holidays at once.
+     * Every feast on which visitors see nothing, and the next other public
+     * holiday. One of those is enough, because a church enters its times for
+     * all public holidays at once.
      *
-     * @return Collection<int, array{name: string, date: CarbonImmutable, hides_usual_times: bool}>
+     * @return Collection<int, CarbonImmutable>
      */
     private function comingHolidays(): Collection
     {
         $today = CarbonImmutable::today();
-        $lastDay = $today->addMonths(self::MONTHS_AHEAD);
 
-        $feasts = collect($today->daysUntil($lastDay))->flatMap(fn (CarbonImmutable $date) => $this->feastsThatHideTimes($date)
-            ->map(fn (Holiday $feast) => ['name' => $feast->name, 'date' => $date, 'hides_usual_times' => true]));
-
-        $publicHoliday = $this->calendar->publicHolidaysFrom($today)->first(fn (PublicHoliday $holiday) => $holiday->date->lte($lastDay)
-            && $holiday->date->isWeekday()
-            && $this->feastsThatHideTimes($holiday->date)->isEmpty());
+        [$feasts, $others] = collect($today->daysUntil($today->addMonths(self::MONTHS_AHEAD)))
+            ->partition($this->hidesUsualTimes(...));
 
         return $feasts
-            ->when($publicHoliday, fn (Collection $holidays) => $holidays->push([
-                'name' => $publicHoliday->name, 'date' => $publicHoliday->date, 'hides_usual_times' => false,
-            ]))
-            ->sortBy('date')
+            ->concat($others->filter(fn (CarbonImmutable $date) => $date->isWeekday() && $this->calendar->publicHolidayOn($date))->take(1))
+            ->sort()
             ->values();
     }
 
-    /**
-     * @return Collection<int, Holiday>
-     */
-    private function feastsThatHideTimes(CarbonImmutable $date): Collection
+    private function hidesUsualTimes(CarbonImmutable $date): bool
     {
-        return $this->calendar->holidaysOn($date)->where('suppresses_regular_schedule', true);
+        return $this->calendar->hasNoUsualTimes($date) || $this->calendar->isDayOffForFeast($date);
+    }
+
+    private function nameOf(CarbonImmutable $date): string
+    {
+        return $this->calendar->publicHolidayOn($date)
+            ?? $this->calendar->holidaysOn($date)->where('suppresses_regular_schedule', true)->pluck('name')->join(' and ');
     }
 
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function churchesWithoutTimes(CarbonImmutable $date, bool $hidesUsualTimes): array
+    private function churchesWithoutTimes(CarbonImmutable $date): array
     {
         $usually = $this->schedules
             ->filter(fn (Schedule $schedule) => $schedule->occursOn($date, $this->calendar))
             ->pluck('church_id');
 
-        // Student holidays, for example, say nothing about a public holiday in them.
+        // Times for public holidays don't count on Good Friday, for example.
         $specialDays = $this->specialDays->filter(fn (SpecialDay $specialDay) => $specialDay->coversDay($date, $this->calendar)
-            && ($specialDay->isCloserThanFeast($date) || (! $hidesUsualTimes && $specialDay->kind === SpecialDayKind::PublicHolidays)));
+            && ($this->calendar->hasNoUsualTimes($date) ? $specialDay->isCloserThanFeast($date) : $specialDay->isForHoliday($date)));
 
         return $this->churches
             ->whereIn('id', $usually)
