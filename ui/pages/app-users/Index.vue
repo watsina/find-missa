@@ -22,6 +22,7 @@
     activities,
     day,
     total,
+    churches,
     error,
     isLoading,
     search,
@@ -153,6 +154,7 @@
       <ActivityResults
         v-if="!error || activities.length"
         :activities="activities"
+        :churches="churches"
         :is-loading="isLoading"
         :search="searched"
         :total="total"

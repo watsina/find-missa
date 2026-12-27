@@ -26,6 +26,7 @@ test('it returns only what the page shows', function () {
 
     search()->assertOk()->assertExactJsonStructure([
         'data' => [['church' => ['name', 'code_name', 'city', 'district'], 'type', 'description', 'start_time', 'end_time', 'language', 'note', 'occasion']],
+        'churches',
         'day' => ['date', 'country', 'holidays', 'public_holiday'],
         'links', 'meta',
     ])->assertJsonPath('data.0.church.name', 'Christ the King')
@@ -65,12 +66,13 @@ test('it finds churches by name and by place', function (array $query, int $resu
     'a wildcard is just text' => [['district' => '%'], 0],
 ]);
 
-test('it says how many results there are, and returns them in pages', function () {
-    foreach (range(1, 31) as $minute) {
+test('it says how many times there are and at how many churches, and returns them in pages', function () {
+    Schedule::factory()->at(Church::factory()->for($this->team)->create())->create(['start_time' => '07:31']);
+    foreach (range(1, 30) as $minute) {
         Schedule::factory()->at($this->church)->create(['start_time' => sprintf('07:%02d', $minute)]);
     }
 
-    search()->assertJsonCount(30, 'data')->assertJsonPath('meta.total', 31)->assertJsonPath('meta.last_page', 2);
+    search()->assertJsonCount(30, 'data')->assertJsonPath('meta.total', 31)->assertJsonPath('churches', 2)->assertJsonPath('meta.last_page', 2);
     search(['page' => 2])->assertJsonCount(1, 'data')->assertJsonPath('data.0.start_time', '07:31');
 });
 

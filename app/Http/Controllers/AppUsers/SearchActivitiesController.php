@@ -42,7 +42,7 @@ class SearchActivitiesController extends Controller
             $activities->count(),
             self::PER_PAGE,
             $page
-        ))->additional(['day' => [
+        ))->additional(['churches' => $activities->unique('church.code_name')->count(), 'day' => [
             'date' => $search['date'],
             'country' => $team->country,
             'holidays' => $day['holidays'],

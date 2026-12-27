@@ -1,11 +1,15 @@
 <script setup>
   import { computed } from 'vue';
   import dayjs from 'dayjs';
+  import { ACTIVITY_TYPES } from '@/utils/activitySearch';
 
   const props = defineProps({
     search: { type: Object, required: true },
     activities: { type: Array, required: true },
+    /** How many times there are, including the ones that aren't loaded yet. */
     total: { type: Number, required: true },
+    /** At how many churches. */
+    churches: { type: Number, required: true },
     isLoading: { type: Boolean, default: false },
   });
 
@@ -17,6 +21,14 @@
       : dayjs(props.search.date).format('dddd D MMMM YYYY'),
   );
 
+  // One church can have several times, so say both.
+  const count = computed(() => {
+    const { title } = ACTIVITY_TYPES.find(({ value }) => value === props.search.type);
+    const times = `${props.total} ${title} ${props.total === 1 ? 'time' : 'times'}`;
+
+    return `${times} at ${props.churches} ${props.churches === 1 ? 'church' : 'churches'}`;
+  });
+
   const place = ({ district, city }) => [city, district].filter(Boolean).join(', ');
 </script>
 
@@ -24,8 +36,11 @@
   <v-sheet>
     <v-divider />
     <div class="tw:flex tw:justify-between tw:p-4 tw:font-medium" role="status">
-      <span>{{ date }}</span>
-      <span v-if="activities.length || !isLoading">Results: {{ total }}</span>
+      <span>
+        {{ date
+        }}<template v-if="search.start_time !== '00:00'">, from {{ search.start_time }}</template>
+      </span>
+      <span v-if="activities.length || !isLoading">{{ count }}</span>
     </div>
     <v-divider />
 

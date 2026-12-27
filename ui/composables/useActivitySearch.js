@@ -20,6 +20,7 @@ export function useActivitySearch() {
   const activities = ref([]);
   const day = ref(null);
   const total = ref(0);
+  const churches = ref(0);
   const error = ref(null);
   const isLoading = ref(false);
 
@@ -52,6 +53,7 @@ export function useActivitySearch() {
       activities.value = page === 1 ? data.data : [...activities.value, ...data.data];
       day.value = data.day;
       total.value = data.meta.total;
+      churches.value = data.churches;
       nextPage = page + 1;
     } catch (exception) {
       if (!signal.aborted) {
@@ -69,6 +71,7 @@ export function useActivitySearch() {
     Object.assign(filters, searched.value);
     activities.value = [];
     total.value = 0;
+    churches.value = 0;
     nextPage = 1;
     loadMore();
   }
@@ -82,6 +85,7 @@ export function useActivitySearch() {
     activities,
     day,
     total,
+    churches,
     error,
     isLoading,
     search,
