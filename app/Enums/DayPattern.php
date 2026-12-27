@@ -65,7 +65,7 @@ enum DayPattern: string
             self::Specific => in_array($date->dayName, $schedule->days_of_week ?? []),
             self::MonthlyNth => in_array($date->dayName, $schedule->days_of_week ?? [])
                 && $this->isInWeek($date, $schedule->week_of_month),
-            self::PublicHoliday => in_array($date->dayName, $schedule->days_of_week ?? self::WORKING_DAYS)
+            self::PublicHoliday => in_array($date->dayName, $schedule->days_of_week ?: self::WORKING_DAYS)
                 && $calendar->publicHolidayOn($date) !== null,
             self::Feast => in_array($schedule->year, [null, $date->year])
                 && $calendar->holidaysOn($date)->contains('slug', $schedule->holiday_slug),

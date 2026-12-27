@@ -4,6 +4,9 @@ use App\Models\Church;
 use App\Models\Holiday;
 use App\Models\Schedule;
 use App\Enums\DayPattern;
+use Carbon\CarbonImmutable;
+use App\Calendar\DaySchedule;
+use App\Models\PublicHoliday;
 
 beforeEach(function () {
     $this->travelTo('2026-12-20');
@@ -57,6 +60,21 @@ test('it keeps the times of a day together, and lists feasts by date', function 
         'Tuesday', 'Tuesday', 'Tuesday and Thursday', 'Tuesday and Thursday', 'Friday', 'Friday',
         'Good Friday', 'Good Friday', 'Easter Sunday', 'Easter Sunday', 'Christmas', 'Christmas',
     ]);
+});
+
+test('times for public holidays without chosen days replace the usual ones from Monday to Friday', function () {
+    $team = auth()->user()->currentTeam;
+    PublicHoliday::factory()->for($team)->create(['date' => '2027-01-26']);
+    Schedule::factory()->at($this->church)->on(DayPattern::Weekdays)->create(['start_time' => '13:00']);
+
+    // The form sends an empty list when no days are chosen.
+    $this->postJson(route('churches.schedules.store', $this->church), scheduleInput(['day_pattern' => 'public-holiday', 'days_of_week' => []]))
+        ->assertCreated();
+
+    $times = fn (string $date) => array_column(DaySchedule::get($team, CarbonImmutable::parse($date))['activities'], 'start_time');
+
+    expect($times('2027-01-26'))->toBe(['07:00'])
+        ->and($times('2027-01-27'))->toBe(['13:00']);
 });
 
 test('it adds a schedule for every kind of day', function (array $input, string $label) {
