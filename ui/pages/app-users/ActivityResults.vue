@@ -59,15 +59,6 @@
             >
               {{ activity.occasion }}
             </v-chip>
-            <v-chip
-              v-if="activity.is_unconfirmed"
-              class="tw:ml-2"
-              color="warning"
-              size="x-small"
-              variant="tonal"
-            >
-              Usual time, not confirmed
-            </v-chip>
             <div>
               <router-link
                 class="tw:text-indigo-600"

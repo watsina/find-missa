@@ -39,7 +39,7 @@
     <h2>Times on a public holiday</h2>
     <p>
       On a public holiday from Monday to Friday, a church uses its times for public holidays. If it
-      has none, visitors see the usual times with the note “Usual time, not confirmed”. See
+      has none, visitors see the usual times. See
       <router-link :to="{ name: 'docs', params: { section: 'schedules' } }">schedules</router-link>.
     </p>
   </div>

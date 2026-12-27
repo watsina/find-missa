@@ -24,10 +24,7 @@
       :icon="mdiCalendarStar"
       :title="`Public holiday in ${day.country}: ${day.public_holiday}`"
       variant="tonal"
-    >
-      Some churches have other times on public holidays. Please check with the church if a time is
-      marked “not confirmed”.
-    </v-alert>
+    />
 
     <v-alert
       v-for="holiday in day.holidays"

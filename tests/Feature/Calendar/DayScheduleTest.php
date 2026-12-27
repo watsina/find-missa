@@ -275,21 +275,15 @@ test('it explains what kind of day it is', function () {
 
     expect($day['holidays'][0])->toMatchArray(['name' => 'Christmas', 'is_holy_day_of_obligation' => true])
         ->and($day['public_holiday'])->toBe('Christmas Day')
-        ->and($day['activities'][0])->toMatchArray(['occasion' => 'Christmas', 'is_unconfirmed' => false]);
+        ->and($day['activities'][0])->toMatchArray(['occasion' => 'Christmas']);
 });
 
-test('on a public holiday, regular times are marked as unconfirmed', function () {
+test('times for public holidays say which one it is', function () {
     PublicHoliday::factory()->for($this->team)->create(['date' => '2026-10-09']);
-    schedule()->on(DayPattern::Weekdays)->create();
-
-    $times = fn (string $date) => DaySchedule::get($this->team, CarbonImmutable::parse($date))['activities'][0];
-
-    expect($times('2026-10-09')['is_unconfirmed'])->toBeTrue()
-        ->and($times('2026-10-12')['is_unconfirmed'])->toBeFalse();
-
     schedule()->on(DayPattern::PublicHoliday)->create(['start_time' => '09:00']);
 
-    expect($times('2026-10-09'))->toMatchArray(['start_time' => '09:00', 'occasion' => 'Independence Day', 'is_unconfirmed' => false]);
+    expect(DaySchedule::get($this->team, CarbonImmutable::parse('2026-10-09'))['activities'][0])
+        ->toMatchArray(['start_time' => '09:00', 'occasion' => 'Independence Day']);
 });
 
 test('a day is calculated once, with the same few queries for any number of churches', function () {

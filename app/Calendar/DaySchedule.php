@@ -192,19 +192,6 @@ class DaySchedule
                 DayPattern::PublicHoliday => $this->calendar->publicHolidayOn($this->date),
                 default => null,
             },
-            'is_unconfirmed' => $this->isUnconfirmed($schedule),
         ];
-    }
-
-    /**
-     * On a public holiday, a church that hasn't entered times for public
-     * holidays may not follow its usual ones.
-     */
-    private function isUnconfirmed(Schedule $schedule): bool
-    {
-        return $this->calendar->publicHolidayOn($this->date) !== null
-            && $this->date->isWeekday()
-            && $schedule->isRegular()
-            && $schedule->day_pattern !== DayPattern::PublicHoliday;
     }
 }

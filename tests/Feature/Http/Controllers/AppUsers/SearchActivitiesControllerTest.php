@@ -25,7 +25,7 @@ test('it returns only what the page shows', function () {
     Schedule::factory()->at($this->church)->create(['end_time' => '08:00', 'note' => 'In the hall']);
 
     search()->assertOk()->assertExactJsonStructure([
-        'data' => [['church' => ['name', 'code_name', 'city', 'district'], 'type', 'description', 'start_time', 'end_time', 'language', 'note', 'occasion', 'is_unconfirmed']],
+        'data' => [['church' => ['name', 'code_name', 'city', 'district'], 'type', 'description', 'start_time', 'end_time', 'language', 'note', 'occasion']],
         'day' => ['date', 'country', 'holidays', 'public_holiday'],
         'links', 'meta',
     ])->assertJsonPath('data.0.church.name', 'Christ the King')
