@@ -34,6 +34,31 @@ test('it lists the schedules of one church in the order of its timetable', funct
     ]);
 });
 
+test('it keeps the times of a day together, and lists feasts by date', function () {
+    Holiday::factory()->christmas()->create();
+    Holiday::factory()->easter()->create();
+    Holiday::factory()->goodFriday()->create();
+    $schedule = Schedule::factory()->at($this->church);
+
+    foreach (['christmas', 'easter-sunday', 'good-friday'] as $feast) {
+        $schedule->onFeast($feast)->create(['start_time' => '07:00']);
+        $schedule->onFeast($feast)->create(['start_time' => '09:00']);
+    }
+
+    foreach (['07:00', '17:00'] as $time) {
+        $schedule->onDays(['Friday'])->create(['start_time' => $time]);
+        $schedule->onDays(['Tuesday', 'Thursday'])->create(['start_time' => $time]);
+        $schedule->onDays(['Tuesday'])->create(['start_time' => $time]);
+    }
+
+    $labels = $this->getJson(route('churches.schedules.index', $this->church))->assertOk()->json('data.*.days_label');
+
+    expect($labels)->toBe([
+        'Tuesday', 'Tuesday', 'Tuesday and Thursday', 'Tuesday and Thursday', 'Friday', 'Friday',
+        'Good Friday', 'Good Friday', 'Easter Sunday', 'Easter Sunday', 'Christmas', 'Christmas',
+    ]);
+});
+
 test('it adds a schedule for every kind of day', function (array $input, string $label) {
     Holiday::factory()->christmas()->create();
 

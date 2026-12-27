@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Church;
 use App\Models\Schedule;
 use Illuminate\Http\Response;
+use App\Calendar\CountryCalendar;
 use App\Http\Requests\ScheduleRequest;
 use App\Http\Resources\ScheduleResource;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -20,7 +21,7 @@ class ScheduleController extends Controller
     public function index(Church $church): AnonymousResourceCollection
     {
         return ScheduleResource::collection(
-            $church->schedules->sortBy(fn (Schedule $schedule) => $schedule->timetableOrder())
+            $church->schedules->sortBy(fn (Schedule $schedule) => $schedule->timetableOrder(CountryCalendar::current()))
         );
     }
 

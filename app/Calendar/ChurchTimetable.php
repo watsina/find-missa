@@ -39,7 +39,7 @@ class ChurchTimetable
     private function toArray(): array
     {
         [$singleDates, $recurring] = $this->church->schedules
-            ->sortBy(fn (Schedule $schedule) => $schedule->timetableOrder())
+            ->sortBy(fn (Schedule $schedule) => $schedule->timetableOrder($this->calendar))
             ->reject(fn (Schedule $schedule) => $schedule->hasPassed($this->today, $this->calendar))
             ->partition(fn (Schedule $schedule) => $schedule->day_pattern === DayPattern::Date);
 

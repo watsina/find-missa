@@ -133,13 +133,24 @@ class Schedule extends BaseModel
 
     /**
      * Its place in a timetable, for sorting: from general to special, then by
-     * day and time.
+     * day and time. Feasts are in the order of this year's calendar.
      *
-     * @return array<int, int|string>
+     * @return array<int, mixed>
      */
-    public function timetableOrder(): array
+    public function timetableOrder(CountryCalendar $calendar): array
     {
-        return [$this->specificity(), $this->day_pattern->order(), $this->date?->toDateString() ?? '', $this->start_time];
+        $date = $this->holiday_slug ? $calendar->dateOf($this->holiday_slug, $this->year ?? now()->year) : $this->date;
+        $firstDay = DayPattern::sortDays($this->days_of_week ?? [])[0] ?? null;
+
+        return [
+            $this->specificity(),
+            $this->day_pattern->order(),
+            $date?->toDateString() ?? '',
+            array_search($firstDay, DayPattern::DAYS),
+            // Keeps the times of the same days together.
+            $this->describeDays($calendar),
+            $this->start_time,
+        ];
     }
 
     public function isAdorationChapel(): bool
