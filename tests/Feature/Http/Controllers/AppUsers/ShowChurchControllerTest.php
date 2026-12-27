@@ -8,9 +8,9 @@ use App\Models\Holiday;
 use App\Models\Schedule;
 use App\Enums\DayPattern;
 use App\Models\SubParish;
+use App\Models\SpecialDay;
 use App\Enums\ActivityType;
 use App\Models\PublicHoliday;
-use App\Models\ScheduleOverride;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
@@ -57,7 +57,6 @@ test('an unknown church is not found', function () {
 test('it lists the timetable by day, from general to special', function () {
     $schedule = Schedule::factory()->at($this->church);
 
-    $schedule->on(DayPattern::PublicHoliday)->create(['start_time' => '09:00']);
     $schedule->onDays(['Friday'])->create(['season' => Season::Lent, 'start_time' => '17:00']);
     $schedule->on(DayPattern::Sunday)->create(['start_time' => '08:00']);
     $schedule->on(DayPattern::Sunday)->create(['start_time' => '06:30']);
@@ -73,7 +72,6 @@ test('it lists the timetable by day, from general to special', function () {
         'Sunday' => ['06:30', '08:00'],
         'First Friday of the month' => ['07:00'],
         'Friday in Lent' => ['17:00'],
-        'Public holidays' => ['09:00'],
     ]);
 });
 
@@ -84,87 +82,74 @@ test('each type has its own timetable', function () {
         ->assertJsonPath('timetable.*.type', ['mass', 'confession', 'adoration'])
         ->assertJsonPath('timetable.0.days', [])
         ->assertJsonPath('timetable.1.days.0.schedules.0', [
-            'start_time' => '07:00', 'end_time' => '07:45', 'description' => 'Confession', 'language' => 'English', 'note' => 'Behind the altar', 'period' => null,
+            'type' => 'confession', 'description' => 'Confession', 'start_time' => '07:00', 'end_time' => '07:45', 'language' => 'English', 'note' => 'Behind the altar', 'period' => null,
         ]);
 });
 
 test('it leaves out times that have passed and explains future ones', function () {
-    Holiday::factory()->fixed(12, 8)->create(['slug' => 'passed-this-year']);
     $schedule = Schedule::factory()->at($this->church);
 
     $schedule->create(['start_time' => '01:00', 'effective_until' => '2026-12-19']);
-    $schedule->onFeast('passed-this-year', 2026)->create(['start_time' => '02:00']);
-    $schedule->onDate('2026-12-19')->create(['start_time' => '03:00']);
+    SpecialDay::factory()->at($this->church)->onDates('2026-12-19')->create();
     $schedule->create(['start_time' => '07:00', 'effective_from' => '2026-12-01', 'effective_until' => '2026-12-20']);
     $schedule->create(['start_time' => '08:00', 'effective_from' => '2027-01-03']);
-    $schedule->onDate('2026-12-24')->create(['start_time' => '20:00']);
 
     $page = churchPage();
 
     expect(timesByLabel($page->json('timetable.0.days')))->toBe(['Sunday' => ['07:00', '08:00']])
         ->and($page->json('timetable.0.days.0.schedules.*.period'))->toBe(['until 20 December 2026', 'from 3 January 2027'])
-        ->and(timesByLabel($page->json('coming_up')))->toBe(['Thursday 24 December 2026' => ['20:00']]);
+        ->and($page->json('coming_up'))->toBe([])
+        ->and($page->json('special_days'))->toBe([]);
 });
 
-test('holidays are apart from the usual times, in the order of their next date', function () {
+test('special days are in the order of their next date, with the ones in the next two weeks apart', function () {
     Holiday::factory()->christmas()->create();
     Holiday::factory()->easter()->create();
-    Holiday::factory()->goodFriday()->create();
     Holiday::factory()->fixed(6, 3)->create(['name' => 'Martyrs Day', 'slug' => 'martyrs-day']);
-    $schedule = Schedule::factory()->at($this->church);
+    PublicHoliday::factory()->for($this->church->team)->create(['date' => '2027-01-26']);
+    $specialDay = SpecialDay::factory()->at($this->church);
 
-    $schedule->on(DayPattern::Sunday)->create();
-    $schedule->onFeast('martyrs-day')->create(['start_time' => '09:00']);
-    $schedule->onFeast('easter-sunday')->create(['start_time' => '06:45']);
-    $schedule->onFeast('good-friday')->create(['start_time' => '15:00']);
-    $schedule->onFeast('christmas')->create(['start_time' => '10:00']);
-    $schedule->onDate('2027-05-01')->create(['start_time' => '11:00']);
+    $specialDay->onFeasts('martyrs-day', 'easter-sunday', 'christmas')->create();
+    $specialDay->onPublicHolidays()->create();
+    $specialDay->onDates('2027-05-01')->create();
+    $specialDay->onDates('2026-12-01', '2027-02-01')->create();
+    $specialDay->onDates('2027-07-01')->create(['is_active' => false]);
 
-    $page = churchPage();
+    $days = fn (string $list) => churchPage()->collect($list)->pluck('date', 'label')->all();
 
-    expect(timesByLabel($page->json('timetable.0.days')))->toBe(['Sunday' => ['07:00']])
-        ->and($page->json('coming_up.*.label'))->toBe(['Christmas'])
-        ->and($page->json('coming_up.*.date'))->toBe(['Friday 25 December 2026'])
-        ->and(timesByLabel($page->json('holidays')))->toBe([
-            'Good Friday' => ['15:00'],
-            'Easter Sunday' => ['06:45'],
-            'Saturday 1 May 2027' => ['11:00'],
-            'Martyrs Day' => ['09:00'],
-        ])
-        ->and($page->json('holidays.*.date'))->toBe(['Friday 26 March 2027', 'Sunday 28 March 2027', null, 'Thursday 3 June 2027']);
-
-    $this->travelTo('2026-12-26');
-    expect(churchPage()->json('coming_up'))->toBe([])
-        ->and(churchPage()->json('holidays.4.date'))->toBe('Saturday 25 December 2027');
-});
-
-test('holiday times for one year replace the ones for every year', function () {
-    Holiday::factory()->christmas()->create();
-    $schedule = Schedule::factory()->at($this->church);
-
-    $schedule->onFeast('christmas')->create(['start_time' => '10:00']);
-    $schedule->onFeast('christmas', 2026)->create(['start_time' => '08:00']);
-    expect(timesByLabel(churchPage()->json('coming_up')))->toBe(['Christmas 2026' => ['08:00']]);
+    expect($days('coming_up'))->toBe([
+        '1 December 2026 to 1 February 2027' => null,
+        'Christmas' => 'Friday 25 December 2026',
+    ])->and($days('special_days'))->toBe([
+        'Public holidays' => 'Next: Tuesday 26 January 2027',
+        'Easter Sunday' => 'Sunday 28 March 2027',
+        'Saturday 1 May 2027' => null,
+        'Martyrs Day' => 'Thursday 3 June 2027',
+    ]);
 
     $this->travelTo('2026-12-26');
-    expect(timesByLabel(churchPage()->json('holidays')))->toBe(['Christmas' => ['10:00']]);
+    expect($days('special_days'))->toHaveKey('Christmas', 'Saturday 25 December 2027');
 });
 
-test('it mentions changes to the usual times', function () {
-    Holiday::factory()->christmas()->create();
-    $override = ScheduleOverride::factory()->for($this->church->team)->forChurch($this->church);
+test('it explains what is different on a special day', function () {
+    $specialDay = SpecialDay::factory()->at($this->church)->onDates('2026-12-24');
 
-    $override->create(['start_date' => '2026-12-01', 'end_date' => '2026-12-19']);
-    $override->create(['start_date' => '2027-06-01', 'end_date' => '2027-06-02']);
-    $override->inactive()->create();
-    $override->create(['start_date' => null, 'end_date' => null, 'holiday_slugs' => ['christmas'], 'activity_type' => 'confession', 'reason' => null]);
-    $override->create(['start_date' => '2027-01-04', 'end_date' => '2027-01-15', 'days_of_week' => ['Monday'], 'activity_type' => 'mass', 'target_times' => ['07:00', '09:00'], 'reason' => 'Retreat']);
-    $override->modify([['original' => '19:00', 'replacement' => '18:00']])->create(['start_date' => '2027-01-20', 'end_date' => '2027-01-20', 'activity_type' => 'mass', 'reason' => null]);
+    $specialDay->replacedBy('20:00', '18:00')->create();
+    $specialDay->create(['activity_type' => 'confession', 'reason' => 'Retreat']);
+    $specialDay->cancelling('07:00', '09:00')->create(['activity_type' => 'mass']);
+    $specialDay->moving('19:00', '18:00')->create(['activity_type' => 'mass']);
+    $specialDay->adding('12:00')->create();
+    $specialDay->create();
 
-    expect(churchPage()->json('changes'))->toBe([
-        ['days' => 'Christmas', 'change' => 'No Confession', 'reason' => null],
-        ['days' => '4 January 2027 to 15 January 2027 (Monday)', 'change' => 'No Mass at 07:00 and 09:00', 'reason' => 'Retreat'],
-        ['days' => '20 January 2027', 'change' => 'Mass moves from 19:00 to 18:00', 'reason' => null],
+    $changes = churchPage()->assertJsonCount(1, 'coming_up')->collect('coming_up.0.changes');
+
+    expect($changes->map(fn (array $change) => [$change['usual_times'], $change['reason'], array_column($change['schedules'], 'start_time')])->all())->toBe([
+        ['Instead of the usual Mass times', null, ['18:00', '20:00']],
+        ['No Confession', 'Retreat', []],
+        ['No Mass at 07:00 and 09:00', null, []],
+        ['Mass at 19:00 moves to 18:00', null, []],
+        ['Next to the usual times', null, ['12:00']],
+        ['Nothing takes place', null, []],
     ]);
 });
 
@@ -178,7 +163,7 @@ test('it lists the next public holidays', function () {
 
 test('it needs the same few queries for any number of schedules', function () {
     Schedule::factory(20)->at($this->church)->create();
-    ScheduleOverride::factory(5)->for($this->church->team)->forChurch($this->church)->create();
+    SpecialDay::factory(5)->at($this->church)->create();
 
     \DB::enableQueryLog();
     churchPage();

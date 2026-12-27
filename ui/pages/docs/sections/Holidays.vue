@@ -15,8 +15,8 @@
     <p>For each feast you can choose that:</p>
     <ul>
       <li>
-        there are no regular activities, such as on Good Friday. Only times that were entered for
-        the feast itself take place.
+        there are no usual activities, such as on Good Friday. Only the times of special days for
+        that feast or date take place.
       </li>
       <li>adoration chapels are closed.</li>
     </ul>
@@ -38,9 +38,10 @@
 
     <h2>Times on a public holiday</h2>
     <p>
-      On a public holiday from Monday to Friday, a church uses its times for public holidays. If it
-      has none, visitors see the usual times. See
-      <router-link :to="{ name: 'docs', params: { section: 'schedules' } }">schedules</router-link>.
+      Visitors see the usual times of a church, unless it has a special day for public holidays. See
+      <router-link :to="{ name: 'docs', params: { section: 'special-days' } }"
+        >special days</router-link
+      >.
     </p>
   </div>
 </template>

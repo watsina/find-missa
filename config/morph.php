@@ -18,5 +18,5 @@ return [
     'holiday' => Models\Holiday::class,
     'public-holiday' => Models\PublicHoliday::class,
     'schedule' => Models\Schedule::class,
-    'schedule-override' => Models\ScheduleOverride::class,
+    'special-day' => Models\SpecialDay::class,
 ];

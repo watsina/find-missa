@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Team;
 use App\Enums\Season;
-use App\Models\Holiday;
 use App\Enums\DayPattern;
 use Illuminate\Validation\Rule;
 use App\Enums\ActivityTypeDescription;
@@ -30,10 +28,6 @@ class ScheduleRequest extends FormRequest
             'days_of_week' => ['required_if:day_pattern,specific,monthly-nth', 'nullable', 'array'],
             'days_of_week.*' => [Rule::in(DayPattern::DAYS)],
             'week_of_month' => ['required_if:day_pattern,monthly-nth', 'nullable', Rule::in(array_keys(DayPattern::WEEKS))],
-            'date' => ['required_if:day_pattern,date', 'nullable', 'date_format:Y-m-d'],
-            'holiday_slug' => ['required_if:day_pattern,feast', 'nullable', Rule::in(Holiday::availableTo(Team::currentId())->pluck('slug'))],
-            'year' => ['nullable', 'integer', 'between:2020,2100'],
-            'replaces_regular' => ['boolean'],
 
             'season' => ['nullable', Rule::enum(Season::class)],
             'effective_from' => ['nullable', 'date_format:Y-m-d'],

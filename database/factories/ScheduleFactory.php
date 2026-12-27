@@ -50,16 +50,6 @@ class ScheduleFactory extends Factory
         return $this->state(['day_pattern' => DayPattern::Specific, 'days_of_week' => $days]);
     }
 
-    public function onDate(string $date): static
-    {
-        return $this->state(['day_pattern' => DayPattern::Date, 'date' => $date]);
-    }
-
-    public function onFeast(string $holidaySlug, ?int $year = null): static
-    {
-        return $this->state(['day_pattern' => DayPattern::Feast, 'holiday_slug' => $holidaySlug, 'year' => $year]);
-    }
-
     public function adorationChapel(): static
     {
         return $this->state([

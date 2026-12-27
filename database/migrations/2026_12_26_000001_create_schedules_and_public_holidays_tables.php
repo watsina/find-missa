@@ -20,19 +20,39 @@ return new class extends Migration
             $table->string('language')->nullable();
             $table->text('note')->nullable();
 
-            // When it happens. See App\Models\Schedule for which fields each pattern uses.
+            // When it happens. See App\Models\Schedule.
             $table->string('day_pattern');
             $table->json('days_of_week')->nullable();
             $table->unsignedTinyInteger('week_of_month')->nullable();
-            $table->date('date')->nullable()->index();
-            $table->string('holiday_slug')->nullable()->index();
-            $table->unsignedSmallInteger('year')->nullable();
-            $table->boolean('replaces_regular')->default(true);
-
             $table->string('season')->nullable();
             $table->date('effective_from')->nullable();
             $table->date('effective_until')->nullable();
             $table->timestamps();
+        });
+
+        // Holidays and other days without the usual times. See App\Models\SpecialDay.
+        Schema::create('special_days', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('team_id')->index()->constrained()->cascadeOnDelete();
+            $table->string('scope_type');
+            $table->unsignedBigInteger('scope_id');
+            $table->string('activity_type')->nullable();
+
+            $table->string('kind');
+            $table->json('holiday_slugs')->nullable();
+            $table->json('periods')->nullable();
+            $table->json('days_of_week')->nullable();
+
+            $table->boolean('replaces_usual')->default(false);
+            $table->json('cancelled_times')->nullable();
+            $table->json('moved_times')->nullable();
+            $table->json('added_times')->nullable();
+
+            $table->text('reason')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+
+            $table->index(['scope_type', 'scope_id']);
         });
 
         Schema::create('public_holidays', function (Blueprint $table) {
@@ -47,15 +67,6 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['team_id', 'date']);
-        });
-
-        Schema::table('schedule_overrides', function (Blueprint $table) {
-            // An override now covers either a date range or chosen feasts every year.
-            $table->string('name')->nullable()->change();
-            $table->date('start_date')->nullable()->change();
-            $table->date('end_date')->nullable()->change();
-            $table->json('holiday_slugs')->nullable();
-            $table->json('days_of_week')->nullable();
         });
 
         Schema::table('holidays', function (Blueprint $table) {

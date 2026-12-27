@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-class ScheduleOverridePolicy extends TeamResourcePolicy
+class SpecialDayPolicy extends TeamResourcePolicy
 {
     protected string $permission = 'schedules';
 }

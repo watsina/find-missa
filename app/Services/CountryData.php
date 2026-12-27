@@ -40,7 +40,7 @@ class CountryData
         'holidays' => [],
         'public_holidays' => [],
         'schedules' => ['church_id' => 'churches'],
-        'schedule_overrides' => ['scope_id' => 'scope_type'],
+        'special_days' => ['scope_id' => 'scope_type'],
     ];
 
     private const array TABLES_BY_TYPE = [
@@ -214,10 +214,8 @@ class CountryData
      */
     private function checkHolidays(array $tables): void
     {
-        $missing = collect($tables['schedule_overrides'])
-            ->flatMap(fn (array $override) => json_decode($override['holiday_slugs'] ?? '[]'))
-            ->concat(array_column($tables['schedules'], 'holiday_slug'))
-            ->filter()
+        $missing = collect($tables['special_days'])
+            ->flatMap(fn (array $specialDay) => json_decode($specialDay['holiday_slugs'] ?? '[]'))
             ->unique()
             ->diff(array_column($tables['holidays'], 'slug'))
             ->diff(Holiday::withoutGlobalScopes()->whereNull('team_id')->pluck('slug'));

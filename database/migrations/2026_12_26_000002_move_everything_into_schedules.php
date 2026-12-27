@@ -6,8 +6,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Migrations\Migration;
 
 /**
- * Copies regular, one-time, holiday and adoration chapel schedules into the
- * "schedules" table, and turns rules and chapel exceptions into overrides.
+ * Copies the usual times, and the hours of adoration chapels, into "schedules".
+ * Holiday schedules, one-time activities, overrides, rules and the exceptions
+ * of chapels become "special_days".
  *
  * The old tables aren't changed. If something can't be converted, nothing is
  * saved and the message says what to correct.
@@ -43,8 +44,8 @@ return new class extends Migration
             $this->moveOneTimeActivities();
             $this->moveHolidaySchedules();
             $this->moveAdorationChapels();
-            $this->turnRulesIntoOverrides();
-            $this->moveOverrideDays();
+            $this->moveRules();
+            $this->moveOverrides();
         });
     }
 
@@ -157,39 +158,46 @@ return new class extends Migration
         ];
     }
 
+    /**
+     * Activities on the same date at one church become one special day.
+     */
     private function moveOneTimeActivities(): void
     {
-        foreach (DB::table('one_time_activities')->orderBy('id')->get() as $activity) {
-            $this->insert([
-                ...$this->activity($activity, "one-time activity {$activity->id}"),
-                'day_pattern' => 'date',
-                'date' => $this->date($activity->date),
-                'note' => $activity->reason,
-            ]);
+        DB::table('one_time_activities')->orderBy('id')->get()
+            ->groupBy(fn ($activity) => implode('|', [$activity->church_id, $this->date($activity->date), $this->type($activity, "one-time activity {$activity->id}")]))
+            ->each(fn (Collection $activities) => $this->insertSpecialDay($activities->first(), [
+                ...$this->on($activities->first()->date),
+                'activity_type' => $this->type($activities->first(), ''),
+                'added_times' => $activities->map(fn ($activity) => $this->addedTime($activity, $activity->reason)),
+            ]));
+    }
+
+    /**
+     * The times of one church on one feast become one special day.
+     */
+    private function moveHolidaySchedules(): void
+    {
+        $times = DB::table('liturgical_schedule_times')->orderBy('id')->get()->groupBy('liturgical_schedule_id');
+        $holidays = DB::table('holidays')->pluck('slug', 'id');
+
+        foreach (DB::table('liturgical_schedules')->orderBy('id')->get() as $schedule) {
+            foreach ($times->get($schedule->id, collect())->groupBy(fn ($time) => $this->type($time, "holiday schedule time {$time->id}")) as $type => $sameType) {
+                $this->insertSpecialDay($schedule, [
+                    ...$schedule->year
+                        ? $this->on($this->dateOfHoliday($schedule))
+                        : ['kind' => 'feasts', 'holiday_slugs' => [$holidays[$schedule->holiday_id]]],
+                    'activity_type' => $type,
+                    'replaces_usual' => $schedule->replaces_regular_schedule,
+                    'added_times' => $sameType->map(fn ($time) => $this->addedTime($time, $schedule->notes)),
+                ]);
+            }
         }
     }
 
-    private function moveHolidaySchedules(): void
+    private function dateOfHoliday(object $schedule): string
     {
-        $times = DB::table('liturgical_schedule_times')
-            ->join('liturgical_schedules', 'liturgical_schedules.id', 'liturgical_schedule_id')
-            ->join('holidays', 'holidays.id', 'holiday_id')
-            ->orderBy('liturgical_schedule_times.id')
-            ->get([
-                'liturgical_schedule_times.*', 'liturgical_schedules.church_id', 'liturgical_schedules.team_id',
-                'liturgical_schedules.year', 'replaces_regular_schedule', 'notes', 'holidays.slug',
-            ]);
-
-        foreach ($times as $time) {
-            $this->insert([
-                ...$this->activity($time, "holiday schedule time {$time->id}"),
-                'day_pattern' => 'feast',
-                'holiday_slug' => $time->slug,
-                'year' => $time->year,
-                'replaces_regular' => $time->replaces_regular_schedule,
-                'note' => $time->notes,
-            ]);
-        }
+        return DB::table('holiday_instances')->where('holiday_id', $schedule->holiday_id)->where('year', $schedule->year)->value('date')
+            ?? $this->fail("holiday schedule {$schedule->id} is for {$schedule->year}, but its holiday has no date in that year");
     }
 
     /**
@@ -220,45 +228,24 @@ return new class extends Migration
     }
 
     /**
-     * The usual hours are cancelled for those days. Different hours become
-     * entries for single dates, which overrides don't affect.
+     * Cancel the usual hours for those days, and add the different ones.
      */
     private function moveChapelExceptions(object $chapel, Collection $usualHours): void
     {
         foreach (DB::table('adoration_chapel_exceptions')->where('adoration_chapel_id', $chapel->id)->get() as $exception) {
             $days = array_values(array_filter(self::DAYS, fn (string $day) => $this->covers($exception, $day)));
+            $hours = $this->openingHours($exception, $exception);
 
-            if ($usualHours->isNotEmpty()) {
-                DB::table('schedule_overrides')->insert([
-                    'team_id' => $chapel->team_id,
-                    'name' => Str::limit($exception->reason ?: 'Adoration chapel', 250),
-                    'reason' => $exception->reason,
-                    'scope_type' => 'church',
-                    'scope_id' => $chapel->church_id,
-                    'activity_type' => 'adoration',
-                    'target_times' => $usualHours->pluck('start_time')->unique()->values()->toJson(),
-                    'days_of_week' => $days === self::DAYS ? null : json_encode($days),
-                    'start_date' => $this->date($exception->start_date),
-                    'end_date' => $this->date($exception->end_date),
-                    'action' => 'exclude',
-                    'created_at' => $exception->created_at,
-                    'updated_at' => $exception->updated_at,
-                ]);
-            }
-
-            if ($hours = $this->openingHours($exception, $exception)) {
-                foreach (now()->parse($exception->start_date)->daysUntil($exception->end_date) as $date) {
-                    if (in_array($date->englishDayOfWeek, $days)) {
-                        $this->insert([
-                            ...$this->chapelActivity($chapel),
-                            ...$hours,
-                            'day_pattern' => 'date',
-                            'date' => $date->toDateString(),
-                            'note' => $exception->reason ?? $chapel->notes,
-                        ]);
-                    }
-                }
-            }
+            $this->insertSpecialDay($chapel, [
+                ...$this->on($exception->start_date, $exception->end_date),
+                'days_of_week' => $days === self::DAYS ? null : $days,
+                'activity_type' => 'adoration',
+                'cancelled_times' => $usualHours->pluck('start_time')->unique()->values(),
+                'added_times' => $hours ? [['activity_type_description' => 'adoration-chapel', ...$hours, 'language' => null, 'note' => null]] : null,
+                'reason' => $exception->reason,
+                'created_at' => $exception->created_at,
+                'updated_at' => $exception->updated_at,
+            ]);
         }
     }
 
@@ -298,46 +285,115 @@ return new class extends Migration
     /**
      * Rules cancelled times on certain feasts. Only that action ever worked.
      */
-    private function turnRulesIntoOverrides(): void
+    private function moveRules(): void
     {
-        $allHolidays = DB::table('holidays')->orderBy('id')->pluck('slug')->toJson();
+        $allHolidays = DB::table('holidays')->orderBy('id')->pluck('slug')->unique()->values();
 
         foreach (DB::table('schedule_rules')->where('action', 'exclude')->get() as $rule) {
             if ($rule->condition_type !== 'liturgical_day') {
                 $this->fail("rule {$rule->id} ({$rule->name}) applies to \"public holidays\", which meant every feast. Choose its feasts, or delete it");
             }
 
-            DB::table('schedule_overrides')->insert([
-                'team_id' => $rule->team_id,
-                'name' => $rule->name,
+            $this->insertSpecialDay($rule, [
+                ...$this->whatItCancels($rule),
+                'kind' => 'feasts',
+                'holiday_slugs' => json_decode($rule->condition_holidays ?? '') ?: $allHolidays,
                 'reason' => $rule->description,
-                'scope_type' => $rule->scope_type,
-                'scope_id' => $rule->scope_id,
-                'activity_type' => $rule->activity_type,
-                'target_times' => $rule->target_times,
-                'target_day_patterns' => $rule->target_day_patterns,
-                'holiday_slugs' => json_decode($rule->condition_holidays ?? '') ? $rule->condition_holidays : $allHolidays,
-                'action' => 'exclude',
-                'is_active' => $rule->is_active,
-                'created_at' => $rule->created_at,
-                'updated_at' => $rule->updated_at,
+            ]);
+        }
+    }
+
+    private function moveOverrides(): void
+    {
+        foreach (DB::table('schedule_overrides')->orderBy('id')->get() as $override) {
+            $targets = json_decode($override->target_times ?? '[]');
+
+            $moves = collect(json_decode($override->replacement_times ?? '[]'))
+                ->filter(fn ($move) => ! $targets || in_array($move->original, $targets))
+                ->map(fn ($move) => ['from' => $this->time($move->original), 'to' => $this->time($move->replacement)])
+                ->values();
+
+            $this->insertSpecialDay($override, [
+                ...$this->whatItCancels($override),
+                ...$this->on($override->start_date, $override->end_date),
+                ...$override->action === 'modify' ? ['replaces_usual' => false, 'cancelled_times' => null, 'moved_times' => $moves] : [],
+                'reason' => $override->reason,
             ]);
         }
     }
 
     /**
-     * Overrides chose day patterns, which had no effect. They now choose days.
+     * Rules and overrides without times cancelled everything.
+     *
+     * @return array<string, mixed>
      */
-    private function moveOverrideDays(): void
+    private function whatItCancels(object $row): array
     {
-        foreach (DB::table('schedule_overrides')->whereNotNull('target_day_patterns')->get() as $override) {
-            $patterns = json_decode($override->target_day_patterns) ?? [];
-            $days = array_intersect(self::DAYS, array_merge(...array_map(fn ($pattern) => self::PATTERN_DAYS[$pattern] ?? self::DAYS, $patterns)));
+        $times = array_map($this->time(...), json_decode($row->target_times ?? '[]') ?: []);
 
-            DB::table('schedule_overrides')->where('id', $override->id)->update([
-                'days_of_week' => in_array(count($days), [0, 7]) ? null : json_encode(array_values($days)),
-            ]);
-        }
+        return [
+            'scope_type' => $row->scope_type,
+            'scope_id' => $row->scope_id,
+            'activity_type' => $row->activity_type,
+            'days_of_week' => $this->daysOfPatterns(json_decode($row->target_day_patterns ?? '[]') ?: []),
+            'replaces_usual' => $times === [],
+            'cancelled_times' => $times ?: null,
+            'is_active' => $row->is_active,
+        ];
+    }
+
+    /**
+     * @param  array<int, string>  $patterns
+     * @return ?array<int, string>
+     */
+    private function daysOfPatterns(array $patterns): ?array
+    {
+        $days = array_intersect(self::DAYS, array_merge(...array_map(fn (string $pattern) => self::PATTERN_DAYS[$pattern] ?? self::DAYS, $patterns)));
+
+        return in_array(count($days), [0, 7]) ? null : array_values($days);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function on(string $start, ?string $end = null): array
+    {
+        return ['kind' => 'periods', 'periods' => [['start' => $this->date($start), 'end' => $this->date($end ?? $start)]]];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function addedTime(object $row, ?string $note): array
+    {
+        return [
+            'activity_type_description' => $row->activity_type_description ?: $row->type,
+            'start_time' => $this->time($row->start_time),
+            'end_time' => $this->time($row->end_time),
+            'language' => trim($row->language) ?: null,
+            'note' => $note,
+        ];
+    }
+
+    private function type(object $row, string $name): string
+    {
+        return self::TYPES[$row->type] ?? $this->fail("{$name} has an unknown type, {$row->type}");
+    }
+
+    /**
+     * @param  object  $source  The old record, which has the team and usually the church.
+     * @param  array<string, mixed>  $specialDay
+     */
+    private function insertSpecialDay(object $source, array $specialDay): void
+    {
+        DB::table('special_days')->insert(array_map(fn ($value) => is_iterable($value) ? collect($value)->toJson(JSON_UNESCAPED_UNICODE) : $value, [
+            'team_id' => $source->team_id,
+            'scope_type' => 'church',
+            'scope_id' => $source->church_id ?? null,
+            'created_at' => $source->created_at,
+            'updated_at' => $source->updated_at,
+            ...$specialDay,
+        ]));
     }
 
     /**
@@ -350,7 +406,7 @@ return new class extends Migration
         return [
             'team_id' => $row->team_id,
             'church_id' => $row->church_id,
-            'type' => self::TYPES[$row->type] ?? $this->fail("{$name} has an unknown type, {$row->type}"),
+            'type' => $this->type($row, $name),
             'activity_type_description' => $row->activity_type_description ?: $row->type,
             'start_time' => $this->time($row->start_time),
             'end_time' => $this->time($row->end_time),

@@ -5,10 +5,9 @@ namespace App\Enums;
 use App\Models\Schedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
-use App\Calendar\CountryCalendar;
 
 /**
- * When a schedule happens. This is the only place that decides it.
+ * On which days a schedule happens. This is the only place that decides it.
  */
 enum DayPattern: string
 {
@@ -18,9 +17,6 @@ enum DayPattern: string
     case Daily = 'daily';
     case Specific = 'specific';
     case MonthlyNth = 'monthly-nth';
-    case PublicHoliday = 'public-holiday';
-    case Feast = 'feast';
-    case Date = 'date';
 
     public const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -55,7 +51,7 @@ enum DayPattern: string
         return array_values(array_intersect(self::DAYS, $days));
     }
 
-    public function occursOn(CarbonImmutable $date, Schedule $schedule, CountryCalendar $calendar): bool
+    public function occursOn(CarbonImmutable $date, Schedule $schedule): bool
     {
         return match ($this) {
             self::Daily => true,
@@ -65,11 +61,6 @@ enum DayPattern: string
             self::Specific => in_array($date->dayName, $schedule->days_of_week ?? []),
             self::MonthlyNth => in_array($date->dayName, $schedule->days_of_week ?? [])
                 && $this->isInWeek($date, $schedule->week_of_month),
-            self::PublicHoliday => in_array($date->dayName, $schedule->days_of_week ?: self::WORKING_DAYS)
-                && $calendar->publicHolidayOn($date) !== null,
-            self::Feast => in_array($schedule->year, [null, $date->year])
-                && $calendar->holidaysOn($date)->contains('slug', $schedule->holiday_slug),
-            self::Date => $date->isSameDay($schedule->date),
         };
     }
 
@@ -81,10 +72,8 @@ enum DayPattern: string
     public function fields(): array
     {
         return match ($this) {
-            self::Specific, self::PublicHoliday => ['days_of_week'],
+            self::Specific => ['days_of_week'],
             self::MonthlyNth => ['days_of_week', 'week_of_month'],
-            self::Feast => ['holiday_slug', 'year'],
-            self::Date => ['date'],
             default => [],
         };
     }
@@ -92,7 +81,7 @@ enum DayPattern: string
     /**
      * Describe when a schedule happens, such as "First Friday of the month".
      */
-    public function describe(Schedule $schedule, CountryCalendar $calendar): string
+    public function describe(Schedule $schedule): string
     {
         return match ($this) {
             self::Daily => 'Every day',
@@ -101,11 +90,6 @@ enum DayPattern: string
             self::Sunday => 'Sunday',
             self::Specific => self::joinDays($schedule->days_of_week ?? []),
             self::MonthlyNth => self::WEEKS[$schedule->week_of_month].' '.self::joinDays($schedule->days_of_week ?? []).' of the month',
-            self::PublicHoliday => $schedule->days_of_week
-                ? 'Public holidays ('.self::joinDays($schedule->days_of_week).')'
-                : 'Public holidays',
-            self::Feast => $calendar->nameOf($schedule->holiday_slug).($schedule->year ? " {$schedule->year}" : ''),
-            self::Date => $schedule->date->format('l j F Y'),
         };
     }
 
@@ -115,8 +99,7 @@ enum DayPattern: string
     public function order(): int
     {
         return array_search($this, [
-            self::Daily, self::Weekdays, self::Specific, self::Saturday, self::Sunday,
-            self::MonthlyNth, self::PublicHoliday, self::Feast, self::Date,
+            self::Daily, self::Weekdays, self::Specific, self::Saturday, self::Sunday, self::MonthlyNth,
         ]);
     }
 

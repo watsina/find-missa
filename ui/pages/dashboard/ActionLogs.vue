@@ -24,9 +24,11 @@
       return `replaced all data of ${subject}`;
     }
 
-    // Such as "schedule-override" and "subParish".
-    const kind = entity_type.replace(/([A-Z])/g, '-$1').toLowerCase();
-    const name = { 'schedule-override': 'exception' }[kind] ?? kind.replaceAll('-', ' ');
+    // Such as "special-day" and "subParish".
+    const name = entity_type
+      .replace(/([A-Z])/g, '-$1')
+      .toLowerCase()
+      .replaceAll('-', ' ');
 
     return `${VERBS[action] ?? action} ${name}${subject ? `: ${subject}` : ''}`;
   }

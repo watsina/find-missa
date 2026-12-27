@@ -3,8 +3,7 @@
 use App\Models\Team;
 use App\Models\Church;
 use App\Models\Holiday;
-use App\Models\Schedule;
-use App\Models\ScheduleOverride;
+use App\Models\SpecialDay;
 use Illuminate\Support\Facades\Context;
 
 beforeEach(function () {
@@ -115,7 +114,7 @@ test('only shared holidays can be customised', function () {
     $this->postJson(route('holidays.customise', $theirs), holidayInput())->assertNotFound();
 });
 
-test('renaming a holiday keeps the slug that schedules use', function () {
+test('renaming a holiday keeps the slug that special days use', function () {
     $holiday = Holiday::factory()->for($this->team)->create(['slug' => 'martyrs']);
 
     $this->putJson(route('holidays.update', $holiday), holidayInput(['name' => 'Martyrs Day', 'is_observed' => false]))
@@ -129,21 +128,18 @@ test('changing the type clears the fields of the old type', function () {
         ->assertJson(['data' => ['fixed_month' => null, 'fixed_day' => null, 'easter_offset_days' => 10]]);
 });
 
-test('a holiday that schedules use is not deleted', function (\Closure $use) {
+test('a holiday that special days use is not deleted', function () {
     $holiday = Holiday::factory()->for($this->team)->create(['name' => 'Martyrs', 'slug' => 'martyrs']);
-    $use(Church::factory()->for($this->team)->create());
+    SpecialDay::factory()->at(Church::factory()->for($this->team)->create())->onFeasts('christmas', 'martyrs')->create();
 
     $this->deleteJson(route('holidays.destroy', $holiday))->assertJsonValidationErrorFor('holiday');
     $this->assertModelExists($holiday);
-})->with([
-    'a schedule' => [fn (Church $church) => Schedule::factory()->at($church)->onFeast('martyrs')->create()],
-    'an override' => [fn (Church $church) => ScheduleOverride::factory()->forChurch($church)->for($church->team)->create(['holiday_slugs' => ['christmas', 'martyrs']])],
-]);
+});
 
-test("another country's schedules don't matter, unless the holiday is shared", function () {
+test("another country's special days don't matter, unless the holiday is shared", function () {
     Context::scope(function () {
         Team::factory()->create()->makeCurrent();
-        Schedule::factory()->at(Church::factory()->create())->onFeast('martyrs')->create();
+        SpecialDay::factory()->at(Church::factory()->create())->onFeasts('martyrs')->create();
     });
     $ours = Holiday::factory()->for($this->team)->create(['slug' => 'martyrs']);
 

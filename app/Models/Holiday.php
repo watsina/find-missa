@@ -163,16 +163,13 @@ class Holiday extends Model
     }
 
     /**
-     * Whether schedules or overrides refer to it, in any country that uses it.
+     * Whether special days refer to it, in any country that uses it.
      */
     public function isInUse(): bool
     {
-        return collect([
-            Schedule::where('holiday_slug', $this->slug),
-            ScheduleOverride::whereJsonContains('holiday_slugs', $this->slug),
-        ])->contains(fn (Builder $query) => $query
-            ->withoutGlobalScopes()
+        return SpecialDay::withoutGlobalScopes()
+            ->whereJsonContains('holiday_slugs', $this->slug)
             ->when(! $this->isShared(), fn (Builder $query) => $query->where('team_id', $this->team_id))
-            ->exists());
+            ->exists();
     }
 }

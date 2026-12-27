@@ -51,7 +51,6 @@
       schedule.effective_until && `Until ${date(schedule.effective_until)}`,
       schedule.season &&
         `Replaces the usual times in ${SEASONS.find(({ value }) => value === schedule.season).title}`,
-      schedule.day_pattern === 'feast' && !schedule.replaces_regular && 'Next to the usual times',
       schedule.note,
     ]
       .filter(Boolean)
@@ -73,7 +72,7 @@
   async function remove(schedule) {
     const isDeleted = await deleteRecord(`/api/v1/schedules/${schedule.id}`, {
       question: `Delete ${schedule.activity_label} at ${schedule.start_time}, ${schedule.days_label}?`,
-      message: 'Schedule was deleted.',
+      message: 'Usual time was deleted.',
     });
 
     if (isDeleted) {
@@ -85,9 +84,9 @@
 </script>
 
 <template>
-  <v-card title="Schedules">
+  <v-card title="Usual times">
     <template v-if="canEdit" #append>
-      <v-btn color="primary" :prepend-icon="mdiPlus" @click="open()">Add Schedule</v-btn>
+      <v-btn color="primary" :prepend-icon="mdiPlus" @click="open()">Add Usual Time</v-btn>
     </template>
 
     <ScheduleModal
@@ -112,7 +111,7 @@
       :items="visible"
       :items-per-page="-1"
       :loading="isLoading"
-      no-data-text="Nothing is scheduled yet."
+      no-data-text="There are no usual times yet."
     >
       <template #item.time="{ item }">
         {{ item.start_time }}{{ item.end_time ? ` - ${item.end_time}` : '' }}

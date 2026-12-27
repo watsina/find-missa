@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Models\Church;
 use App\Models\Diocese;
 use App\Models\Schedule;
+use App\Models\SpecialDay;
 use App\Models\UserActionLog;
 
 test('a single change is saved straight away, with who made it and in which team', function () {
@@ -81,6 +82,7 @@ test('it names what was changed', function () {
 
     $church->update(['city' => 'Kampala']);
     $schedule->update(['start_time' => '09:00']);
+    SpecialDay::factory()->at($church)->create();
     Diocese::factory()->for($church->team)->create(['name' => 'Lira'])->delete();
     // The app had this kind of record before.
     UserActionLog::create(['event_id' => 'old', 'name' => 'created', 'entity_type' => 'activity-time', 'entity_id' => 1, 'after' => ['start_time' => '07:00'], 'occurred_at' => now()]);
@@ -90,6 +92,7 @@ test('it names what was changed', function () {
     expect($logs->map(fn (array $log) => "{$log['action']} {$log['entity_type']}: {$log['subject']}")->values()->all())->toBe([
         'updated church: Christ the King',
         'updated schedule: Christ the King',
+        'created special-day: Christ the King',
         'created diocese: Lira',
         'deleted diocese: Lira',
         'created activity-time: ',

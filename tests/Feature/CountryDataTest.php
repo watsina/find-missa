@@ -9,10 +9,10 @@ use App\Models\Diocese;
 use App\Models\Holiday;
 use App\Models\Schedule;
 use App\Models\SubParish;
+use App\Models\SpecialDay;
 use Laravel\Fortify\Fortify;
 use App\Models\PublicHoliday;
 use App\Models\UserActionLog;
-use App\Models\ScheduleOverride;
 use Illuminate\Http\UploadedFile;
 use PragmaRX\Google2FA\Google2FA;
 use Illuminate\Support\Facades\DB;
@@ -55,10 +55,9 @@ function fillCountry(): void
     Holiday::factory()->create(['name' => 'Saint Kizito', 'slug' => 'saint-kizito', 'team_id' => $diocese->team_id]);
     PublicHoliday::factory()->create();
     Schedule::factory()->at($church)->create(['note' => 'Outside', 'days_of_week' => ['Monday', 'Friday'], 'day_pattern' => 'specific']);
-    Schedule::factory()->at($chapel)->onFeast('christmas', 2026)->create();
-    Schedule::factory()->at($chapel)->onFeast('saint-kizito')->create();
-    ScheduleOverride::factory()->forChurch($chapel)->create(['target_times' => ['07:00']]);
-    ScheduleOverride::factory()->forDiocese($diocese->id)->create(['holiday_slugs' => ['christmas']]);
+    SpecialDay::factory()->at($chapel)->onFeasts('saint-kizito')->replacedBy('10:00')->create();
+    SpecialDay::factory()->at($chapel)->cancelling('07:00')->create();
+    SpecialDay::factory()->at($diocese)->onFeasts('christmas')->create();
 }
 
 function exportedData(): array
@@ -127,7 +126,7 @@ test('an export has everything of the country, and nothing of another one', func
         'roles', 'team_invitations', 'team_members', 'user_action_logs',
         // Nothing uses these any more. A later release removes them.
         'activity_schedules', 'activity_time_exceptions', 'activity_times', 'adoration_chapel_exceptions', 'adoration_chapels',
-        'global_activity_time_exceptions', 'liturgical_schedules', 'one_time_activities', 'schedule_periods', 'schedule_rules',
+        'global_activity_time_exceptions', 'liturgical_schedules', 'one_time_activities', 'schedule_overrides', 'schedule_periods', 'schedule_rules',
     ]);
 });
 
@@ -174,7 +173,7 @@ test('a file with a problem is refused before anything is deleted', function (\C
     'something else' => [fn (array $data) => ['name' => 'find-missa'], 'not a complete export'],
     'an unknown column' => [fn (array $data) => data_set($data, 'tables.churches.0.colour', 'red'), 'these columns of churches: colour'],
     'a missing parent' => [fn (array $data) => data_set($data, 'tables.schedules.0.church_id', 999), 'Row 1 of schedules belongs to a record that isn\'t in the file (church_id 999).'],
-    'an unknown holiday' => [fn (array $data) => data_set($data, 'tables.schedules.1.holiday_slug', 'martyrs'), 'These holidays don\'t exist here: martyrs.'],
+    'an unknown holiday' => [fn (array $data) => data_set($data, 'tables.special_days.0.holiday_slugs', '["martyrs"]'), 'These holidays don\'t exist here: martyrs.'],
 ]);
 
 test('a failure while saving leaves the country as it was', function () {

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Church;
 use App\Models\Schedule;
 use Illuminate\Http\Response;
-use App\Calendar\CountryCalendar;
 use App\Http\Requests\ScheduleRequest;
 use App\Http\Resources\ScheduleResource;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -14,14 +13,13 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class ScheduleController extends Controller
 {
     /**
-     * List everything that is scheduled at a church, in the order of its
-     * timetable. One church has few schedules, so there are no pages.
+     * List the usual times of a church, in the order of its timetable. One church has few schedules, so there are no pages.
      */
     #[Authorize('viewAny', Schedule::class)]
     public function index(Church $church): AnonymousResourceCollection
     {
         return ScheduleResource::collection(
-            $church->schedules->sortBy(fn (Schedule $schedule) => $schedule->timetableOrder(CountryCalendar::current()))
+            $church->schedules->sortBy(fn (Schedule $schedule) => $schedule->timetableOrder())
         );
     }
 

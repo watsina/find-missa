@@ -43,17 +43,17 @@ export const sections = [
   },
   {
     id: 'schedules',
-    title: 'Schedules',
+    title: 'Usual times',
     icon: mdiCalendarClock,
     routes: ['churches.show'],
     load: () => import('./sections/Schedules.vue'),
   },
   {
-    id: 'exceptions',
-    title: 'Exceptions',
+    id: 'special-days',
+    title: 'Special days',
     icon: mdiCalendarAlert,
     routes: ['churches.show', 'dioceses.show'],
-    load: () => import('./sections/Exceptions.vue'),
+    load: () => import('./sections/SpecialDays.vue'),
   },
   {
     id: 'holidays',

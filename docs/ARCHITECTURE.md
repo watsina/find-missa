@@ -6,8 +6,8 @@
 |---|---|
 | **Team** | Manages the churches of one country. |
 | **Diocese → parish → church** | A parish can also have sub-parishes with churches of their own. |
-| **Schedule** | One time at one church, such as "Mass at 07:00 on weekdays". |
-| **Override** | Cancels or moves the usual times for some days, for a church or a whole diocese. The app calls it an *exception*. |
+| **Schedule** | One usual time at one church, such as "Mass at 07:00 on weekdays". |
+| **Special day** | What is different on public holidays, feasts or certain dates, for a church or a whole diocese. It cancels, moves or adds times. |
 | **Holiday** | A feast of the Church, such as Easter. Returns every year, and its date is calculated. |
 | **Public holiday** | A day off work. Added for each year, because governments announce them. |
 
@@ -18,12 +18,13 @@
 `DaySchedule` works out everything that happens in a country on one day, and caches it. The search only filters that list. To work out a day, it:
 
 1. Loads the schedules of the country, and keeps those that happen on that day. [`DayPattern`](../app/Enums/DayPattern.php) knows which days "the first Friday" or "weekdays" are, and [`Season`](../app/Enums/Season.php) knows when Lent is.
-2. Chooses one timetable for each church and activity. The most specific one wins: **feast, public holiday, season, usual times**.
-3. Applies overrides to the usual times.
+2. Chooses the usual times for each church and activity. Those for a season replace the others.
+3. Lets every [`SpecialDay`](../app/Models/SpecialDay.php) of that day change them, one after the other. The most precise one comes last, so it has the last word: **longer periods, public holidays, feasts, single dates**.
+   On feasts without usual activities, such as Good Friday, only feasts and single dates count.
 
 [`CountryCalendar`](../app/Calendar/CountryCalendar.php) has the feasts and public holidays of a country. Nothing about dates is stored or generated in advance.
 
-Saving a schedule, church, holiday or override clears all cached days, through the [`ClearsDaySchedules`](../app/Models/Concerns/ClearsDaySchedules.php) trait. Visitors see a change right away.
+Saving a schedule, church, holiday or special day clears all cached days, through the [`ClearsDaySchedules`](../app/Models/Concerns/ClearsDaySchedules.php) trait. Visitors see a change right away.
 
 The page of a church shows its whole week instead of one day. [`ChurchTimetable`](../app/Calendar/ChurchTimetable.php) makes that.
 

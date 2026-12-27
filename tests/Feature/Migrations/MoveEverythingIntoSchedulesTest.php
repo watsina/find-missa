@@ -3,7 +3,9 @@
 use App\Models\Church;
 use App\Models\Holiday;
 use App\Models\Schedule;
-use App\Models\ScheduleOverride;
+use App\Models\SpecialDay;
+use App\Enums\ActivityType;
+use App\Enums\SpecialDayKind;
 use Illuminate\Support\Facades\DB;
 
 /*
@@ -101,17 +103,41 @@ test('seasons return every year, and other periods become dates', function () {
     ]);
 });
 
-test('one-time activities and holiday schedules are copied', function () {
-    $holiday = Holiday::factory()->create(['slug' => 'christmas']);
-    insertOld('one_time_activities', ['type' => 'mass', 'activity_type_description' => 'easter-mass', 'start_time' => '09:00', 'language' => 'English', 'date' => '2026-04-05', 'reason' => 'Easter']);
-    $id = insertOld('liturgical_schedules', ['holiday_id' => $holiday->id, 'year' => 2026, 'replaces_regular_schedule' => false, 'notes' => 'In the hall']);
-    insertOld('liturgical_schedule_times', ['liturgical_schedule_id' => $id, 'type' => 'mass', 'start_time' => '10:00', 'language' => 'English']);
+test('one-time activities on the same date become one special day', function () {
+    foreach (['09:00', '11:00'] as $time) {
+        insertOld('one_time_activities', ['type' => 'mass', 'activity_type_description' => 'easter-mass', 'start_time' => $time, 'language' => 'English', 'date' => '2026-04-05', 'reason' => 'Easter']);
+    }
 
     migrateSchedules();
 
-    expect(moved('day_pattern', 'date', 'holiday_slug', 'year', 'replaces_regular', 'note', 'start_time', 'activity_type_description'))->toBe([
-        ['date', '2026-04-05', null, null, 1, 'Easter', '09:00', 'easter-mass'],
-        ['feast', null, 'christmas', 2026, 0, 'In the hall', '10:00', 'mass'],
+    expect(SpecialDay::sole())
+        ->scope_id->toBe($this->church->id)
+        ->kind->toBe(SpecialDayKind::Periods)
+        ->periods->toBe([['start' => '2026-04-05', 'end' => '2026-04-05']])
+        ->activity_type->toBe(ActivityType::Mass)
+        ->replaces_usual->toBeFalse()
+        ->added_times->toBe([
+            ['activity_type_description' => 'easter-mass', 'start_time' => '09:00', 'end_time' => null, 'language' => 'English', 'note' => 'Easter'],
+            ['activity_type_description' => 'easter-mass', 'start_time' => '11:00', 'end_time' => null, 'language' => 'English', 'note' => 'Easter'],
+        ]);
+});
+
+test('holiday schedules become one special day per activity, or a date if they were for one year', function () {
+    $holiday = Holiday::factory()->create(['slug' => 'christmas']);
+    DB::table('holiday_instances')->insert(['holiday_id' => $holiday->id, 'year' => 2026, 'date' => '2026-12-25']);
+    $everyYear = insertOld('liturgical_schedules', ['holiday_id' => $holiday->id, 'replaces_regular_schedule' => true]);
+    $oneYear = insertOld('liturgical_schedules', ['holiday_id' => $holiday->id, 'year' => 2026, 'replaces_regular_schedule' => false]);
+
+    foreach ([[$everyYear, 'mass', '08:00'], [$everyYear, 'mass', '10:00'], [$everyYear, 'confession', '07:00'], [$oneYear, 'mass', '12:00']] as [$id, $type, $time]) {
+        insertOld('liturgical_schedule_times', ['liturgical_schedule_id' => $id, 'type' => $type, 'start_time' => $time, 'language' => 'English']);
+    }
+
+    migrateSchedules();
+
+    expect(SpecialDay::all()->map(fn (SpecialDay $day) => [$day->holiday_slugs, $day->periods, $day->activity_type->value, $day->replaces_usual, array_column($day->added_times, 'start_time')])->all())->toBe([
+        [['christmas'], null, 'mass', true, ['08:00', '10:00']],
+        [['christmas'], null, 'confession', true, ['07:00']],
+        [null, [['start' => '2026-12-25', 'end' => '2026-12-25']], 'mass', false, ['12:00']],
     ]);
 });
 
@@ -139,19 +165,22 @@ test("a chapel's exceptions cancel its hours and add the different ones", functi
 
     migrateSchedules();
 
-    expect(moved('day_pattern', 'date', 'start_time'))->toBe([
-        ['daily', null, '06:00'],
-        ['date', '2026-06-13', '09:00'],
-        ['date', '2026-06-14', '09:00'],
-    ]);
-    expect(ScheduleOverride::first())
-        ->start_date->toDateString()->toBe('2026-06-01')
+    expect(moved('day_pattern', 'start_time'))->toBe([['daily', '06:00']]);
+
+    [$closed, $different] = SpecialDay::all()->all();
+    expect($closed)
+        ->periods->toBe([['start' => '2026-06-01', 'end' => '2026-06-07']])
         ->days_of_week->toBe(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'])
-        ->target_times->toBe(['06:00'])
+        ->cancelled_times->toBe(['06:00'])
+        ->added_times->toBeNull()
         ->reason->toBe('Retreat');
+    expect($different)
+        ->days_of_week->toBeNull()
+        ->cancelled_times->toBe(['06:00'])
+        ->added_times->toBe([['activity_type_description' => 'adoration-chapel', 'start_time' => '09:00', 'end_time' => '10:00', 'language' => null, 'note' => null]]);
 });
 
-test('rules become overrides for the same feasts', function () {
+test('rules cancel times on the same feasts', function () {
     insertOld('schedule_rules', [
         'name' => 'No confession at Christmas', 'scope_type' => 'church', 'scope_id' => $this->church->id, 'activity_type' => 'confession',
         'condition_type' => 'liturgical_day', 'condition_holidays' => '["christmas"]', 'action' => 'exclude', 'target_day_patterns' => '["weekdays","saturday"]',
@@ -159,11 +188,30 @@ test('rules become overrides for the same feasts', function () {
 
     migrateSchedules();
 
-    expect(ScheduleOverride::first())
+    expect(SpecialDay::sole())
+        ->kind->toBe(SpecialDayKind::Feasts)
         ->holiday_slugs->toBe(['christmas'])
-        ->start_date->toBeNull()
-        ->activity_type->toBe('confession')
+        ->replaces_usual->toBeTrue()
+        ->activity_type->toBe(ActivityType::Confession)
         ->days_of_week->toBe(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
+});
+
+test('overrides cancel or move the same times', function () {
+    $override = ['name' => 'Holidays', 'scope_type' => 'church', 'scope_id' => $this->church->id, 'start_date' => '2026-06-01', 'end_date' => '2026-08-23', 'reason' => 'Holidays'];
+    insertOld('schedule_overrides', [...$override, 'action' => 'exclude', 'target_times' => '["13:00:00"]']);
+    insertOld('schedule_overrides', [...$override, 'action' => 'exclude']);
+    insertOld('schedule_overrides', [...$override, 'action' => 'modify', 'replacement_times' => '[{"original":"19:00","replacement":"18:00"}]']);
+
+    migrateSchedules();
+
+    expect(SpecialDay::all()->map->only('periods', 'replaces_usual', 'cancelled_times', 'moved_times', 'reason')->all())->toEqual(array_map(
+        fn (array $change) => ['periods' => [['start' => '2026-06-01', 'end' => '2026-08-23']], 'cancelled_times' => null, 'moved_times' => null, 'reason' => 'Holidays', ...$change],
+        [
+            ['replaces_usual' => false, 'cancelled_times' => ['13:00']],
+            ['replaces_usual' => true],
+            ['replaces_usual' => false, 'moved_times' => [['from' => '19:00', 'to' => '18:00']]],
+        ],
+    ));
 });
 
 test('it saves nothing when something can\'t be converted', function () {

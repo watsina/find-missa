@@ -2,10 +2,8 @@
   import TimetableTimes from './TimetableTimes.vue';
 
   defineProps({
-    /** The days with their schedules, as the API returns them. */
+    /** The days, as the API returns them. The slot can show something else than their schedules. */
     days: { type: Array, required: true },
-    /** Say what each time is, for a table with more than one type of activity. */
-    showDescriptions: { type: Boolean, default: false },
   });
 </script>
 
@@ -20,7 +18,7 @@
           </div>
         </th>
         <td class="tw:py-3!">
-          <TimetableTimes :schedules="day.schedules" :show-descriptions="showDescriptions" />
+          <slot :day="day"><TimetableTimes :schedules="day.schedules" /></slot>
         </td>
       </tr>
     </tbody>

@@ -87,6 +87,17 @@ class CountryCalendar
         return $holiday?->is_observed ? $holiday->dateIn($year) : null;
     }
 
+    /**
+     * Get the date of a feast from a day on. Null if this country doesn't
+     * observe it.
+     */
+    public function nextDateOf(string $holidaySlug, CarbonImmutable $today): ?CarbonImmutable
+    {
+        $thisYear = $this->dateOf($holidaySlug, $today->year);
+
+        return $thisYear?->gte($today) ? $thisYear : $this->dateOf($holidaySlug, $today->year + 1);
+    }
+
     public function nameOf(string $holidaySlug): string
     {
         return $this->holidays->get($holidaySlug)->name ?? $holidaySlug;

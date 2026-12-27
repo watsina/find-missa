@@ -33,9 +33,6 @@ export const DAY_PATTERNS = [
   { value: 'daily', title: 'Every day' },
   { value: 'specific', title: 'Some days of the week' },
   { value: 'monthly-nth', title: 'Once a month, such as the first Friday' },
-  { value: 'public-holiday', title: 'Public holidays' },
-  { value: 'feast', title: 'A feast, such as Christmas' },
-  { value: 'date', title: 'One date only' },
 ];
 
 export const WEEKS = [

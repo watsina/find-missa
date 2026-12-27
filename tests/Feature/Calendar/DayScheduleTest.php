@@ -9,14 +9,14 @@ use App\Models\Holiday;
 use App\Models\Schedule;
 use App\Enums\DayPattern;
 use App\Models\SubParish;
+use App\Models\SpecialDay;
 use App\Enums\ActivityType;
 use Carbon\CarbonImmutable;
 use App\Calendar\DaySchedule;
 use App\Models\PublicHoliday;
-use App\Models\ScheduleOverride;
 use Illuminate\Support\Facades\DB;
-use App\Enums\ActivityTypeDescription;
 use Database\Factories\ScheduleFactory;
+use Database\Factories\SpecialDayFactory;
 
 beforeEach(function () {
     $this->team = Team::factory()->create();
@@ -28,9 +28,9 @@ function schedule(): ScheduleFactory
     return Schedule::factory()->at(test()->church);
 }
 
-function override(array $attributes): ScheduleOverride
+function specialDay(): SpecialDayFactory
 {
-    return ScheduleOverride::factory()->for(test()->team)->forChurch(test()->church)->create($attributes);
+    return SpecialDay::factory()->at(test()->church);
 }
 
 /**
@@ -61,7 +61,6 @@ test('a schedule happens on its days', function (array $when, array $on, array $
     'chosen days' => [['day_pattern' => 'specific', 'days_of_week' => ['Tuesday', 'Friday']], ['2026-06-02', '2026-06-05'], ['2026-06-03']],
     'first Friday' => [['day_pattern' => 'monthly-nth', 'days_of_week' => ['Friday'], 'week_of_month' => 1], ['2026-06-05'], ['2026-06-12', '2026-06-04']],
     'last Friday' => [['day_pattern' => 'monthly-nth', 'days_of_week' => ['Friday'], 'week_of_month' => 5], ['2026-06-26', '2026-07-31'], ['2026-06-19', '2026-07-24']],
-    'a single date' => [['day_pattern' => 'date', 'date' => '2026-06-05'], ['2026-06-05'], ['2027-06-05']],
     'between dates' => [['day_pattern' => 'daily', 'effective_from' => '2026-06-05', 'effective_until' => '2026-06-07'], ['2026-06-05', '2026-06-07'], ['2026-06-04', '2026-06-08']],
     'every Lent' => [['day_pattern' => 'daily', 'season' => 'lent'], ['2026-02-18', '2027-02-10'], ['2026-02-17', '2026-08-01']],
 ]);
@@ -74,13 +73,13 @@ test('activities are sorted by time, and only include this country', function ()
     expect(timesOn('2026-06-07'))->toBe(['06:30 Confession', '09:00 Mass']);
 });
 
-describe('which timetable applies', function () {
+describe('seasons', function () {
     beforeEach(function () {
         schedule()->on(DayPattern::Weekdays)->create();
         schedule()->on(DayPattern::Weekdays)->create(['type' => ActivityType::Confession, 'start_time' => '08:00']);
     });
 
-    test('a season replaces the regular times of the same type, on its days only', function () {
+    test('a season replaces the other times of the same type, on its days only', function () {
         schedule()->onDays(['Friday'])->create(['season' => Season::Lent, 'start_time' => '17:00']);
 
         expect(timesOn('2026-03-06'))->toBe(['08:00 Confession', '17:00 Mass'])
@@ -93,73 +92,6 @@ describe('which timetable applies', function () {
         schedule()->on(DayPattern::Weekdays)->create(['season' => Season::HolyWeek, 'start_time' => '18:00']);
 
         expect(timesOn('2026-03-30'))->toBe(['08:00 Confession', '18:00 Mass']);
-    });
-
-    test('a public holiday timetable replaces the regular one', function () {
-        PublicHoliday::factory()->for($this->team)->create(['date' => '2026-10-09']);
-        schedule()->on(DayPattern::PublicHoliday)->create(['start_time' => '09:00']);
-
-        expect(timesOn('2026-10-09'))->toBe(['08:00 Confession', '09:00 Mass'])
-            ->and(timesOn('2026-10-12'))->toBe(['07:00 Mass', '08:00 Confession']);
-    });
-
-    test('it applies from Monday to Friday unless the church chooses other days', function () {
-        PublicHoliday::factory()->for($this->team)->create(['date' => '2026-10-10']);
-        schedule()->on(DayPattern::Saturday)->create();
-        $timetable = schedule()->on(DayPattern::PublicHoliday)->create(['start_time' => '09:00']);
-
-        expect(timesOn('2026-10-10'))->toBe(['07:00 Mass']);
-
-        $timetable->update(['days_of_week' => ['Saturday']]);
-
-        expect(timesOn('2026-10-10'))->toBe(['09:00 Mass']);
-    });
-
-    test('a cancelled public holiday is a normal day', function () {
-        $holiday = PublicHoliday::factory()->for($this->team)->create(['date' => '2026-10-09']);
-        schedule()->on(DayPattern::PublicHoliday)->create(['start_time' => '09:00']);
-        $holiday->update(['is_cancelled' => true]);
-
-        expect(timesOn('2026-10-09'))->toBe(['07:00 Mass', '08:00 Confession']);
-    });
-
-    test('a feast replaces a public holiday, which replaces the season', function () {
-        Holiday::factory()->fixed(12, 25)->create(['slug' => 'christmas']);
-        schedule()->on(DayPattern::Daily)->create(['season' => Season::Christmas, 'start_time' => '10:00']);
-
-        expect(timesOn('2026-12-25'))->toBe(['08:00 Confession', '10:00 Mass']);
-
-        PublicHoliday::factory()->for($this->team)->create(['date' => '2026-12-25']);
-        schedule()->on(DayPattern::PublicHoliday)->create(['start_time' => '09:00']);
-
-        expect(timesOn('2026-12-25'))->toBe(['08:00 Confession', '09:00 Mass']);
-
-        schedule()->onFeast('christmas')->create(['start_time' => '00:00', 'activity_type_description' => ActivityTypeDescription::ChristmasMass]);
-
-        expect(timesOn('2026-12-25'))->toBe(['00:00 Christmas Mass', '08:00 Confession']);
-    });
-
-    test('a feast schedule can be added to the regular one instead', function () {
-        Holiday::factory()->fixed(12, 25)->create(['slug' => 'christmas']);
-        schedule()->onFeast('christmas')->create(['start_time' => '10:00', 'replaces_regular' => false]);
-
-        expect(timesOn('2026-12-25'))->toBe(['07:00 Mass', '08:00 Confession', '10:00 Mass']);
-    });
-
-    test('a feast schedule for one year replaces the one for every year', function () {
-        Holiday::factory()->fixed(12, 25)->create(['slug' => 'christmas']);
-        schedule()->onFeast('christmas')->create(['start_time' => '09:00']);
-        schedule()->onFeast('christmas', 2026)->create(['start_time' => '10:00']);
-
-        expect(timesOn('2026-12-25'))->toBe(['08:00 Confession', '10:00 Mass'])
-            ->and(timesOn('2028-12-25'))->toBe(['08:00 Confession', '09:00 Mass']);
-    });
-
-    test('a single date is added, and replaces what happens at the same time', function () {
-        schedule()->onDate('2026-06-05')->create(['start_time' => '07:00', 'language' => 'Luganda', 'activity_type_description' => ActivityTypeDescription::AnticipationMass]);
-        schedule()->onDate('2026-06-05')->create(['start_time' => '12:00']);
-
-        expect(timesOn('2026-06-05'))->toBe(['07:00 Anticipation Mass', '08:00 Confession', '12:00 Mass']);
     });
 });
 
@@ -179,97 +111,164 @@ test('an adoration chapel can open several times a day, next to other adoration'
     expect(timesOn('2026-03-06'))->toBe(['06:00 Adoration chapel', '15:00 Adoration chapel', '17:00 Adoration']);
 });
 
-describe('feasts without regular activities', function () {
+describe('special days', function () {
+    beforeEach(function () {
+        // 9 October 2026 is a Friday, and 10 October a Saturday.
+        PublicHoliday::factory()->for($this->team)->create(['date' => '2026-10-09']);
+        PublicHoliday::factory()->for($this->team)->create(['date' => '2026-10-10']);
+        Holiday::factory()->fixed(10, 9)->create(['slug' => 'our-feast']);
+
+        schedule()->on(DayPattern::Daily)->create();
+        schedule()->on(DayPattern::Daily)->create(['start_time' => '13:00']);
+        schedule()->on(DayPattern::Daily)->create(['type' => ActivityType::Confession, 'start_time' => '17:00', 'end_time' => '17:45']);
+    });
+
+    test('they cancel, move and add times, and keep the others', function () {
+        specialDay()->onDates('2026-06-05')->adding('09:00')->create([
+            'activity_type' => null,
+            'cancelled_times' => ['13:00'],
+            'moved_times' => [['from' => '17:00', 'to' => '18:30']],
+        ]);
+
+        expect(timesOn('2026-06-05'))->toBe(['07:00 Mass', '09:00 Mass', '18:30 Confession'])
+            ->and(timesOn('2026-06-06'))->toBe(['07:00 Mass', '13:00 Mass', '17:00 Confession']);
+    });
+
+    test('they can replace all usual times', function () {
+        specialDay()->onDates('2026-06-05')->replacedBy('09:00')->create();
+        specialDay()->onDates('2026-06-06')->create(['activity_type' => null]);
+
+        expect(timesOn('2026-06-05'))->toBe(['09:00 Mass', '17:00 Confession'])
+            ->and(timesOn('2026-06-06'))->toBe([]);
+    });
+
+    test('moving a time moves its end as well', function () {
+        specialDay()->onDates('2026-06-05')->moving('17:00', '18:30')->create();
+
+        $confession = DaySchedule::get($this->team, CarbonImmutable::parse('2026-06-05'))['activities'][2];
+
+        expect($confession)->toMatchArray(['start_time' => '18:30', 'end_time' => '19:15']);
+    });
+
+    test('an added time takes the place of the usual one at the same time', function () {
+        specialDay()->onDates('2026-06-05')->create(['replaces_usual' => false, 'added_times' => [
+            ['activity_type_description' => 'christmas-mass', 'start_time' => '07:00'],
+        ]]);
+
+        expect(timesOn('2026-06-05'))->toBe(['07:00 Christmas Mass', '13:00 Mass', '17:00 Confession']);
+    });
+
+    test('they can be limited', function (array $limits, string $date, array $times) {
+        specialDay()->onDates('2026-06-01', '2026-06-30')->create($limits);
+
+        expect(timesOn($date))->toBe($times);
+    })->with([
+        'to an activity' => [['activity_type' => 'confession'], '2026-06-05', ['07:00 Mass', '13:00 Mass']],
+        'to days of the week' => [['days_of_week' => ['Friday']], '2026-06-05', []],
+        'to other days of the week' => [['days_of_week' => ['Friday']], '2026-06-06', ['07:00 Mass', '13:00 Mass', '17:00 Confession']],
+        'by turning them off' => [['is_active' => false], '2026-06-05', ['07:00 Mass', '13:00 Mass', '17:00 Confession']],
+    ]);
+
+    test('one can have several periods', function () {
+        specialDay()->cancelling('13:00')->create(['periods' => [
+            ['start' => '2026-05-30', 'end' => '2026-06-05'],
+            ['start' => '2026-12-01', 'end' => '2026-12-31'],
+        ]]);
+
+        expect(timesOn('2026-06-05'))->not->toContain('13:00 Mass')
+            ->and(timesOn('2026-06-06'))->toContain('13:00 Mass')
+            ->and(timesOn('2026-12-15'))->not->toContain('13:00 Mass');
+    });
+
+    test('feasts return every year', function () {
+        specialDay()->onFeasts('our-feast')->cancelling('13:00')->create();
+
+        expect(timesOn('2026-10-09'))->not->toContain('13:00 Mass')
+            ->and(timesOn('2027-10-09'))->not->toContain('13:00 Mass')
+            ->and(timesOn('2026-10-08'))->toContain('13:00 Mass');
+    });
+
+    test('public holidays count from Monday to Friday unless the church chooses other days', function () {
+        $specialDay = specialDay()->onPublicHolidays()->cancelling('13:00')->create(['days_of_week' => []]);
+
+        expect(timesOn('2026-10-09'))->not->toContain('13:00 Mass')
+            ->and(timesOn('2026-10-10'))->toContain('13:00 Mass');
+
+        $specialDay->update(['days_of_week' => ['Saturday']]);
+
+        expect(timesOn('2026-10-09'))->toContain('13:00 Mass')
+            ->and(timesOn('2026-10-10'))->not->toContain('13:00 Mass');
+    });
+
+    test('a cancelled public holiday is a normal day', function () {
+        specialDay()->onPublicHolidays()->cancelling('13:00')->create();
+        PublicHoliday::whereDate('date', '2026-10-09')->first()->update(['is_cancelled' => true]);
+
+        expect(timesOn('2026-10-09'))->toContain('13:00 Mass');
+    });
+
+    test('the most precise one has the last word, whichever was added first', function () {
+        $church = fn () => specialDay()->state(['activity_type' => 'mass']);
+        $masses = fn () => array_values(array_diff(timesOn('2026-10-09'), ['17:00 Confession']));
+
+        $church()->onDates('2026-10-09')->replacedBy('12:00')->create(['is_active' => false]);
+        $church()->onFeasts('our-feast')->replacedBy('11:00')->create(['is_active' => false]);
+        $church()->onPublicHolidays()->replacedBy('10:00')->create(['is_active' => false]);
+        $church()->onDates('2026-10-01', '2026-10-31')->replacedBy('09:00')->create(['is_active' => false]);
+
+        // Turn them on from the last to the first.
+        foreach (['09:00', '10:00', '11:00', '12:00'] as $time) {
+            SpecialDay::where('is_active', false)->latest('id')->first()->update(['is_active' => true]);
+
+            expect($masses())->toBe(["{$time} Mass"]);
+        }
+    });
+
+    test('cancelled times add up', function () {
+        specialDay()->onDates('2026-10-01', '2026-10-31')->cancelling('07:00')->create();
+        specialDay()->onPublicHolidays()->cancelling('13:00')->create();
+
+        expect(timesOn('2026-10-09'))->toBe(['17:00 Confession']);
+    });
+
+    test('a church can add times when its diocese cancels everything', function () {
+        $parish = Parish::factory()->for(Diocese::factory()->for($this->team))->create();
+        $subParish = SubParish::factory()->for($parish)->create();
+        $this->church->parishable()->associate($subParish)->save();
+
+        specialDay()->onDates('2026-06-05')->replacedBy('09:00')->create();
+        SpecialDay::factory()->at($parish->diocese)->onDates('2026-06-05')->create();
+
+        expect(timesOn('2026-06-05'))->toBe(['09:00 Mass']);
+    });
+});
+
+describe('feasts without usual activities', function () {
     beforeEach(function () {
         $this->goodFriday = Holiday::factory()->goodFriday()->create();
         PublicHoliday::factory()->for($this->team)->create(['date' => '2026-04-03']);
         schedule()->on(DayPattern::Weekdays)->create();
-        schedule()->on(DayPattern::PublicHoliday)->create(['start_time' => '09:00']);
         schedule()->adorationChapel()->create();
-        schedule()->onDate('2026-04-03')->create(['start_time' => '12:00']);
-        schedule()->onFeast('good-friday')->create(['start_time' => '15:00', 'activity_type_description' => ActivityTypeDescription::GoodFridayService]);
+        specialDay()->onPublicHolidays()->adding('09:00')->create();
+        specialDay()->onDates('2026-04-03')->adding('12:00')->create();
+        specialDay()->onFeasts('good-friday')->adding('15:00')->create();
     });
 
-    test('only feast schedules, single dates and adoration chapels remain', function () {
-        expect(timesOn('2026-04-03'))->toBe(['06:00 Adoration chapel', '12:00 Mass', '15:00 Good Friday Service']);
+    test('only the times for that feast or date and adoration chapels remain', function () {
+        expect(timesOn('2026-04-03'))->toBe(['06:00 Adoration chapel', '12:00 Mass', '15:00 Mass']);
     });
 
     test('a feast can close adoration chapels too', function () {
         $this->goodFriday->update(['closes_adoration_chapels' => true]);
 
-        expect(timesOn('2026-04-03'))->toBe(['12:00 Mass', '15:00 Good Friday Service']);
-    });
-});
-
-describe('overrides', function () {
-    beforeEach(function () {
-        schedule()->on(DayPattern::Daily)->create();
-        schedule()->on(DayPattern::Daily)->create(['type' => ActivityType::Confession, 'start_time' => '17:00', 'end_time' => '17:45']);
-    });
-
-    test('they cancel everything between two dates', function () {
-        override(['start_date' => '2026-06-05', 'end_date' => '2026-06-06']);
-
-        expect(timesOn('2026-06-05'))->toBe([])
-            ->and(timesOn('2026-06-06'))->toBe([])
-            ->and(timesOn('2026-06-07'))->toHaveCount(2);
-    });
-
-    test('they can be limited to a type, a time or certain days', function (array $limits, string $date, array $times) {
-        override(['start_date' => '2026-06-01', 'end_date' => '2026-06-30', ...$limits]);
-
-        expect(timesOn($date))->toBe($times);
-    })->with([
-        'type' => [['activity_type' => 'confession'], '2026-06-05', ['07:00 Mass']],
-        'time' => [['target_times' => ['07:00']], '2026-06-05', ['17:00 Confession']],
-        'on the day' => [['days_of_week' => ['Friday']], '2026-06-05', []],
-        'on another day' => [['days_of_week' => ['Friday']], '2026-06-06', ['07:00 Mass', '17:00 Confession']],
-        'inactive' => [['is_active' => false], '2026-06-05', ['07:00 Mass', '17:00 Confession']],
-    ]);
-
-    test('they can apply on chosen feasts every year', function () {
-        Holiday::factory()->fixed(8, 15)->create(['slug' => 'assumption']);
-        override(['start_date' => null, 'end_date' => null, 'holiday_slugs' => ['assumption']]);
-
-        expect(timesOn('2026-08-15'))->toBe([])
-            ->and(timesOn('2027-08-15'))->toBe([])
-            ->and(timesOn('2026-08-16'))->toHaveCount(2);
-    });
-
-    test('moving a time moves its end as well', function () {
-        override([
-            'start_date' => '2026-06-05', 'end_date' => '2026-06-05', 'action' => 'modify',
-            'replacement_times' => [['original' => '17:00', 'replacement' => '18:30']],
-        ]);
-
-        $confession = DaySchedule::get($this->team, CarbonImmutable::parse('2026-06-05'))['activities'][1];
-
-        expect($confession)->toMatchArray(['start_time' => '18:30', 'end_time' => '19:15']);
-    });
-
-    test('they never affect feast schedules or single dates', function () {
-        Holiday::factory()->fixed(6, 5)->create(['slug' => 'our-feast']);
-        schedule()->onFeast('our-feast')->create(['start_time' => '10:00']);
-        schedule()->onDate('2026-06-05')->create(['start_time' => '12:00']);
-        override(['start_date' => '2026-06-05', 'end_date' => '2026-06-05']);
-
-        expect(timesOn('2026-06-05'))->toBe(['10:00 Mass', '12:00 Mass']);
-    });
-
-    test('one for a diocese affects all its churches', function () {
-        $parish = Parish::factory()->for(Diocese::factory())->create();
-        $subParish = SubParish::factory()->for($parish)->create();
-        $this->church->parishable()->associate($subParish)->save();
-        override(['start_date' => '2026-06-05', 'end_date' => '2026-06-05', 'scope_type' => 'diocese', 'scope_id' => $parish->diocese_id]);
-
-        expect(timesOn('2026-06-05'))->toBe([]);
+        expect(timesOn('2026-04-03'))->toBe(['12:00 Mass', '15:00 Mass']);
     });
 });
 
 test('it explains what kind of day it is', function () {
     Holiday::factory()->christmas()->create();
     PublicHoliday::factory()->for($this->team)->create(['date' => '2026-12-25', 'name' => 'Christmas Day']);
-    schedule()->onFeast('christmas')->create();
+    specialDay()->onFeasts('christmas')->replacedBy('10:00')->create();
 
     $day = DaySchedule::get($this->team, CarbonImmutable::parse('2026-12-25'));
 
@@ -280,7 +279,7 @@ test('it explains what kind of day it is', function () {
 
 test('times for public holidays say which one it is', function () {
     PublicHoliday::factory()->for($this->team)->create(['date' => '2026-10-09']);
-    schedule()->on(DayPattern::PublicHoliday)->create(['start_time' => '09:00']);
+    specialDay()->onPublicHolidays()->adding('09:00')->create();
 
     expect(DaySchedule::get($this->team, CarbonImmutable::parse('2026-10-09'))['activities'][0])
         ->toMatchArray(['start_time' => '09:00', 'occasion' => 'Independence Day']);
@@ -316,7 +315,7 @@ test('changing anything that affects a day shows straight away', function (\Clos
     'a new schedule' => [fn () => schedule()->create(['start_time' => '09:00']), fn () => timesOn('2026-06-07') === ['07:00 Mass', '09:00 Mass']],
     'an edited schedule' => [fn (Schedule $schedule) => $schedule->update(['start_time' => '08:00']), fn () => timesOn('2026-06-07') === ['08:00 Mass']],
     'a deleted schedule' => [fn (Schedule $schedule) => $schedule->delete(), fn () => timesOn('2026-06-07') === []],
-    'an override' => [fn () => override(['start_date' => '2026-06-07', 'end_date' => '2026-06-07']), fn () => timesOn('2026-06-07') === []],
+    'a special day' => [fn () => specialDay()->onDates('2026-06-07')->create(), fn () => timesOn('2026-06-07') === []],
     'a holiday' => [fn () => Holiday::factory()->fixed(6, 7)->suppressesRegularSchedule()->create(), fn () => timesOn('2026-06-07') === []],
     'a renamed church' => [
         fn () => test()->church->update(['name' => 'New name']),

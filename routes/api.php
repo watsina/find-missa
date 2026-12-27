@@ -61,7 +61,7 @@ Route::middleware(['auth', 'team'])->group(function () {
     Route::apiResource('public-holidays', Controllers\PublicHolidayController::class)->except('show');
 
     Route::apiResource('churches.schedules', Controllers\ScheduleController::class)->shallow()->except('show');
-    Route::apiResource('schedule-overrides', Controllers\ScheduleOverrideController::class)->except('show');
+    Route::apiResource('special-days', Controllers\SpecialDayController::class)->except('show');
 
     Route::apiResource('roles', Controllers\Acl\RolesController::class)->except('show');
     Route::get('permissions/categories', [Controllers\Acl\PermissionsController::class, 'categories'])->name('permissions.categories');

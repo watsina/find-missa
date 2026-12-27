@@ -36,7 +36,7 @@ return new class extends Migration
         }
 
         foreach (['church' => 'churches', 'diocese' => 'dioceses'] as $type => $parent) {
-            $this->whereMissing('schedule_overrides', 'scope_id', $parent)
+            $this->whereMissing('special_days', 'scope_id', $parent)
                 ->where('scope_type', $type)
                 ->delete();
         }

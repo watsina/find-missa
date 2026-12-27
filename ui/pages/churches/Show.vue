@@ -13,7 +13,7 @@
   import AppLayout from '@/layouts/AppLayout.vue';
   import EntityDetails from '@/components/EntityDetails.vue';
   import PrimaryButton from '@/components/PrimaryButton.vue';
-  import OverridesTable from '@/pages/schedules/OverridesTable.vue';
+  import SpecialDaysTable from '@/pages/schedules/SpecialDaysTable.vue';
   import SchedulesTable from '@/pages/schedules/SchedulesTable.vue';
   import useAuthStore from '@/stores/useAuthStore';
   import ChurchModal from './ChurchModal.vue';
@@ -71,7 +71,7 @@
 
         <template v-if="authStore.hasPermission('schedules.read')">
           <SchedulesTable :church-id="record.id" />
-          <OverridesTable :scope-id="record.id" scope-type="church" />
+          <SpecialDaysTable :scope-id="record.id" scope-type="church" />
         </template>
       </div>
     </v-container>

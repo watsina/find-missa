@@ -6,7 +6,7 @@
   import EntityDetails from '@/components/EntityDetails.vue';
   import PrimaryButton from '@/components/PrimaryButton.vue';
   import ImportModal from '@/components/ImportModal.vue';
-  import OverridesTable from '@/pages/schedules/OverridesTable.vue';
+  import SpecialDaysTable from '@/pages/schedules/SpecialDaysTable.vue';
   import ParishesTable from '@/pages/parishes/ParishesTable.vue';
   import useAuthStore from '@/stores/useAuthStore';
   import DioceseModal from './DioceseModal.vue';
@@ -78,7 +78,7 @@
           v-model:parishes="record.parishes"
           :diocese="record"
         />
-        <OverridesTable
+        <SpecialDaysTable
           v-if="authStore.hasPermission('schedules.read')"
           :scope-id="record.id"
           scope-type="diocese"

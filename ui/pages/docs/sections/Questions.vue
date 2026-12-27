@@ -4,7 +4,7 @@
     <ul>
       <li>Check its first and last day, and its season.</li>
       <li>
-        Check if there is an exception for that day, on the page of the church or of its diocese.
+        Check if there is a special day for that date, on the page of the church or of its diocese.
       </li>
       <li>
         Check if there is a feast or public holiday that day. Its times can replace the usual ones.
@@ -24,8 +24,8 @@
     <h2>How do I cancel one Mass?</h2>
     <p>
       Add
-      <router-link :to="{ name: 'docs', params: { section: 'exceptions' } }"
-        >an exception</router-link
+      <router-link :to="{ name: 'docs', params: { section: 'special-days' } }"
+        >a special day</router-link
       >
       with the same first and last day, and enter the time of that Mass.
     </p>

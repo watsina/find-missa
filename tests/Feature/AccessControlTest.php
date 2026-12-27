@@ -19,7 +19,7 @@ $resources = [
     'priests' => ['priests', Models\Priest::class, 'priests'],
     'public holidays' => ['public-holidays', Models\PublicHoliday::class, 'holidays'],
     'roles' => ['roles', Models\Role::class, 'roles'],
-    'schedule overrides' => ['schedule-overrides', Models\ScheduleOverride::class, 'schedules'],
+    'special days' => ['special-days', Models\SpecialDay::class, 'schedules'],
     // Listing and adding schedules happens within a church (see ScheduleControllerTest).
     'schedules' => ['schedules', Models\Schedule::class, 'schedules'],
     'sub-parishes' => ['sub-parishes', Models\SubParish::class, 'sub-parishes'],
@@ -169,16 +169,15 @@ test("a team can't share its own holiday", function () {
         ->assertJsonValidationErrors('is_shared');
 });
 
-test("a schedule override can't target another team's church", function () {
+test("a special day can't be for another team's church", function () {
     $otherChurch = recordOf(Models\Church::class, Team::factory()->create());
 
     $this->actingAsUserWithTeam();
 
-    $this->postJson(route('schedule-overrides.store'), [
+    $this->postJson(route('special-days.store'), [
         'scope_type' => 'church',
         'scope_id' => $otherChurch->id,
-        'start_date' => '2026-12-25',
-        'end_date' => '2026-12-25',
-        'action' => 'cancel',
+        'kind' => 'public-holidays',
+        'replaces_usual' => true,
     ])->assertJsonValidationErrors('scope_id');
 });

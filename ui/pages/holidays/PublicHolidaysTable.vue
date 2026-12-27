@@ -92,7 +92,7 @@
 
     <div class="tw:mb-4 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4">
       <p class="tw:text-gray-700">
-        Days off work in {{ year }}. On these days, churches use their times for public holidays.
+        Days off work in {{ year }}. Churches can have other times on these days.
       </p>
       <div v-if="canEdit" class="tw:flex tw:gap-2">
         <v-btn :prepend-icon="mdiCalendarPlus" variant="outlined" @click="open()">Add</v-btn>

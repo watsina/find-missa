@@ -1,7 +1,6 @@
 <script setup>
   import { computed, ref } from 'vue';
   import {
-    mdiCalendarAlert,
     mdiChurch,
     mdiCity,
     mdiDirections,
@@ -18,8 +17,8 @@
   import { ACTIVITY_TYPES } from '@/utils/activitySearch';
   import AppUserLayout from '@/layouts/AppUserLayout';
   import EntityDetails from '@/components/EntityDetails.vue';
+  import SpecialDayChanges from './SpecialDayChanges.vue';
   import TimetableTable from './TimetableTable.vue';
-  import TimetableTimes from './TimetableTimes.vue';
 
   const props = defineProps({
     churchId: { type: [String, Number], required: true },
@@ -27,7 +26,7 @@
 
   const CONTRIBUTE_URL = 'https://forms.gle/kGiX1A36dW3is1BJA';
 
-  /** The church, with its usual times, what's coming up, holidays, changes and public holidays. */
+  /** The church, with its usual times, what's coming up, special days and public holidays. */
   const page = ref(null);
   const isLoading = ref(true);
   const error = ref(null);
@@ -94,25 +93,14 @@
           </template>
         </EntityDetails>
 
-        <v-alert
-          v-if="page.changes.length"
-          color="warning"
-          :icon="mdiCalendarAlert"
-          title="Changes to the usual times"
-          variant="tonal"
-        >
-          <p v-for="change in page.changes" :key="`${change.days} ${change.change}`">
-            <strong>{{ change.days }}:</strong> {{ change.change }}
-            <template v-if="change.reason"> ({{ change.reason }})</template>
-          </p>
-        </v-alert>
-
         <v-card
           v-if="page.coming_up.length"
-          subtitle="The usual times may be different on these days."
-          title="Coming up"
+          subtitle="The usual times are different on these days."
+          title="In the next two weeks"
         >
-          <TimetableTable :days="page.coming_up" show-descriptions />
+          <TimetableTable v-slot="{ day }" :days="page.coming_up">
+            <SpecialDayChanges :changes="day.changes" />
+          </TimetableTable>
         </v-card>
 
         <v-card
@@ -130,12 +118,12 @@
         </v-card>
 
         <v-card
-          v-if="page.holidays.length"
-          subtitle="The usual times may be different on these days."
+          v-if="page.special_days.length"
+          subtitle="The usual times are different on these days."
           title="Holidays and special days"
         >
           <v-expansion-panels class="tw:mt-2" elevation="0" multiple>
-            <v-expansion-panel v-for="day in page.holidays" :key="day.label">
+            <v-expansion-panel v-for="day in page.special_days" :key="day.label">
               <v-expansion-panel-title>
                 <div class="tw:grid tw:grow tw:gap-1 tw:sm:grid-cols-2">
                   <span class="tw:font-medium">{{ day.label }}</span>
@@ -143,7 +131,7 @@
                 </div>
               </v-expansion-panel-title>
               <v-expansion-panel-text>
-                <TimetableTimes :schedules="day.schedules" show-descriptions />
+                <SpecialDayChanges :changes="day.changes" />
               </v-expansion-panel-text>
             </v-expansion-panel>
           </v-expansion-panels>

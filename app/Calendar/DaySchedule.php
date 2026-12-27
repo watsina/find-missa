@@ -4,17 +4,18 @@ namespace App\Calendar;
 
 use App\Models\Team;
 use App\Models\Church;
-use App\Models\Holiday;
 use App\Models\Schedule;
-use App\Enums\DayPattern;
 use App\Models\SubParish;
+use App\Models\SpecialDay;
 use App\Enums\ActivityType;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
-use App\Models\ScheduleOverride;
+use App\Enums\SpecialDayKind;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use App\Enums\ActivityTypeDescription;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
@@ -28,12 +29,12 @@ class DaySchedule
     private const string VERSION_KEY = 'day-schedule:version';
 
     /**
-     * @param  Collection<int, ScheduleOverride>  $overrides  The ones that apply on this day.
+     * @param  Collection<int, SpecialDay>  $specialDays  The ones that cover this day, the last word last.
      */
     private function __construct(
         private CarbonImmutable $date,
         private CountryCalendar $calendar,
-        private Collection $overrides,
+        private Collection $specialDays,
     ) {}
 
     /**
@@ -65,17 +66,18 @@ class DaySchedule
     {
         $calendar = CountryCalendar::for($team);
 
-        $overrides = ScheduleOverride::whereBelongsTo($team)
+        $specialDays = SpecialDay::whereBelongsTo($team)
             ->where('is_active', true)
             ->get()
-            ->filter(fn (ScheduleOverride $override) => $override->coversDay($date, $calendar));
+            ->filter(fn (SpecialDay $specialDay) => $specialDay->coversDay($date, $calendar))
+            ->sortBy(fn (SpecialDay $specialDay) => $specialDay->priority($date));
 
         return [
             'holidays' => $calendar->holidaysOn($date)
                 ->map->only('name', 'description', 'is_holy_day_of_obligation', 'liturgical_color')
                 ->all(),
             'public_holiday' => $calendar->publicHolidayOn($date),
-            'activities' => (new self($date, $calendar, $overrides))->activities($team),
+            'activities' => (new self($date, $calendar, $specialDays))->activities($team),
         ];
     }
 
@@ -84,114 +86,98 @@ class DaySchedule
      */
     private function activities(Team $team): array
     {
-        $churches = Church::whereBelongsTo($team)
-            ->with(['parishable' => fn (MorphTo $parishable) => $parishable->morphWith([SubParish::class => ['parish']])])
-            ->get()
-            ->keyBy('id');
-
-        return Schedule::whereBelongsTo($team)
-            ->where(fn ($query) => $query->whereNull('date')->orWhereDate('date', $this->date))
+        $schedules = Schedule::whereBelongsTo($team)
             ->get()
             ->filter(fn (Schedule $schedule) => $schedule->occursOn($this->date, $this->calendar))
-            ->each(fn (Schedule $schedule) => $schedule->setRelation('church', $churches[$schedule->church_id]))
-            ->groupBy(fn (Schedule $schedule) => implode('|', [$schedule->church_id, $schedule->type->value, $schedule->isAdorationChapel()]))
-            ->flatMap($this->timetable(...))
-            ->map($this->toActivity(...))
+            ->groupBy(fn (Schedule $schedule) => "{$schedule->church_id}-{$schedule->type->value}");
+
+        return Church::whereBelongsTo($team)
+            ->with(['parishable' => fn (MorphTo $parishable) => $parishable->morphWith([SubParish::class => ['parish']])])
+            ->get()
+            ->flatMap(fn (Church $church) => collect(ActivityType::cases())->flatMap(
+                fn (ActivityType $type) => $this->timetable($church, $type, $schedules->get("{$church->id}-{$type->value}", new Collection))
+            ))
             ->sortBy([['start_time', 'asc'], ['church.name', 'asc']])
             ->values()
             ->all();
     }
 
     /**
-     * Choose what happens from the schedules of one type at one church.
-     *
-     * The most specific timetable replaces the others: a feast, then a public
-     * holiday, then a season, then the regular one. Feast schedules can also
-     * be added next to the others, and single dates always are.
+     * Work out the times of one activity at one church. It starts with the
+     * usual times, and then every special day changes them.
      *
      * @param  Collection<int, Schedule>  $schedules
-     * @return Collection<int, Schedule>
+     * @return array<int, array<string, mixed>>
      */
-    private function timetable(Collection $schedules): Collection
+    private function timetable(Church $church, ActivityType $type, Collection $schedules): array
     {
-        // Feast schedules for one year replace the ones for every year.
-        $feasts = $schedules->where('day_pattern', DayPattern::Feast)
-            ->groupBy('holiday_slug')
-            ->flatMap(fn (Collection $feast) => $this->mostSpecific($feast));
+        $specialDays = $this->specialDays->filter(fn (SpecialDay $specialDay) => $specialDay->isAbout($church, $type));
 
-        $regular = $feasts->contains('replaces_regular', true) || $this->isHiddenByFeast($schedules->first())
-            ? new Collection
-            : $this->mostSpecific($schedules->filter->isRegular())
-                ->map($this->applyOverrides(...))
-                ->filter();
+        // Some feasts hide everything except what is entered for that feast or date.
+        [$general, $close] = $specialDays->partition(fn (SpecialDay $specialDay) => ! $specialDay->isCloserThanFeast($this->date));
+        $change = fn (Collection $times, SpecialDay $specialDay) => $this->change($times, $specialDay, $type);
+        $times = $general->reduce($change, $this->usualTimes($schedules))->reject($this->isHiddenByFeast(...));
 
-        return $schedules->where('day_pattern', DayPattern::Date)
-            ->concat($feasts)
-            ->concat($regular)
-            ->groupBy('start_time')
-            // At the same time, a more specific entry replaces the usual one.
-            ->flatMap(fn (Collection $sameTime) => $this->mostSpecific($sameTime)->unique(
-                fn (Schedule $schedule) => [$schedule->language, $schedule->activity_type_description]
-            ));
+        return $close->reduce($change, $times)->map(fn (array $time) => [
+            'church' => $church->only('name', 'code_name', 'city', 'district'),
+            'occasion' => null,
+            ...Arr::except($time, 'usual_time'),
+        ])->all();
     }
 
     /**
+     * The ones for a season replace the others, and Holy Week replaces Lent.
+     * Adoration chapels have their own hours, next to other adoration.
+     *
      * @param  Collection<int, Schedule>  $schedules
-     * @return Collection<int, Schedule>
+     * @return Collection<int, non-empty-array<string, mixed>>
      */
-    private function mostSpecific(Collection $schedules): Collection
+    private function usualTimes(Collection $schedules): Collection
     {
         return $schedules
-            ->groupBy(fn (Schedule $schedule) => $schedule->specificity())
-            ->sortKeysDesc()
-            ->first() ?? new Collection;
+            ->groupBy(fn (Schedule $schedule) => (int) $schedule->isAdorationChapel())
+            ->flatMap(fn (Collection $schedules) => $schedules
+                ->where(fn (Schedule $schedule) => $schedule->specificity() === $schedules->max->specificity())
+                ->unique(fn (Schedule $schedule) => [$schedule->start_time, $schedule->language, $schedule->activity_type_description]))
+            // Special days refer to a time by when it usually starts.
+            ->map(fn (Schedule $schedule) => [...$schedule->toActivity(), 'usual_time' => $schedule->start_time]);
     }
 
     /**
-     * Some feasts, such as Good Friday, have no regular activities at all.
-     * Adoration chapels stay open, unless the feast closes them too.
+     * @param  Collection<int, non-empty-array<string, mixed>>  $times
+     * @return Collection<int, non-empty-array<string, mixed>>
      */
-    private function isHiddenByFeast(Schedule $schedule): bool
+    private function change(Collection $times, SpecialDay $specialDay, ActivityType $type): Collection
+    {
+        $added = $specialDay->addedActivities($type)->map(fn (array $time) => [
+            ...$time,
+            'usual_time' => $time['start_time'],
+            'occasion' => match ($specialDay->kind) {
+                SpecialDayKind::Feasts => $this->calendar->holidaysOn($this->date)->whereIn('slug', $specialDay->holiday_slugs)->first()?->name,
+                SpecialDayKind::PublicHolidays => $this->calendar->publicHolidayOn($this->date),
+                SpecialDayKind::Periods => null,
+            },
+        ]);
+
+        return $specialDay->changeUsualTimes($times)
+            // At the same time, the added one takes the place of the usual one.
+            ->whereNotIn('start_time', $added->pluck('start_time'))
+            ->concat($added);
+    }
+
+    /**
+     * Some feasts, such as Good Friday, have no usual activities at all.
+     * Adoration chapels stay open, unless the feast closes them too.
+     *
+     * @param  array<string, mixed>  $time
+     */
+    private function isHiddenByFeast(array $time): bool
     {
         return $this->calendar->holidaysOn($this->date)->contains(
-            fn (Holiday $holiday) => $schedule->isAdorationChapel()
-                ? $holiday->closes_adoration_chapels
-                : $holiday->suppresses_regular_schedule
+            $time['description'] === ActivityTypeDescription::AdorationChapel->label()
+                ? 'closes_adoration_chapels'
+                : 'suppresses_regular_schedule',
+            true
         );
-    }
-
-    /**
-     * Cancel or move a schedule. Returns null when it's cancelled.
-     */
-    private function applyOverrides(Schedule $schedule): ?Schedule
-    {
-        $overrides = $this->overrides->filter(fn (ScheduleOverride $override) => $override->affects($schedule));
-
-        if ($overrides->contains(fn (ScheduleOverride $override) => $override->cancels())) {
-            return null;
-        }
-
-        return $overrides->reduce(fn (Schedule $schedule, ScheduleOverride $override) => $override->move($schedule), $schedule);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function toActivity(Schedule $schedule): array
-    {
-        return [
-            'church' => $schedule->church->only('name', 'code_name', 'city', 'district'),
-            'type' => $schedule->type->value,
-            'description' => $schedule->activity_type_description->label(),
-            'start_time' => $schedule->start_time,
-            'end_time' => $schedule->type === ActivityType::Mass ? null : $schedule->end_time,
-            'language' => $schedule->language,
-            'note' => $schedule->note,
-            'occasion' => match ($schedule->day_pattern) {
-                DayPattern::Feast => $this->calendar->nameOf($schedule->holiday_slug),
-                DayPattern::PublicHoliday => $this->calendar->publicHolidayOn($this->date),
-                default => null,
-            },
-        ];
     }
 }

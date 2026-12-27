@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Schedule;
+use App\Models\SpecialDay;
 use App\Models\UserActionLog;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Resources\UserActionLogResource;
@@ -24,7 +25,7 @@ class UserActionLogController extends Controller
         // Old entries can be about kinds of records that the app no longer has.
         $logs->getCollection()
             ->whereIn('entity_type', array_keys(Relation::morphMap()))
-            ->load(['entity' => fn (MorphTo $entity) => $entity->morphWith([Schedule::class => ['church']])]);
+            ->load(['entity' => fn (MorphTo $entity) => $entity->morphWith([Schedule::class => ['church'], SpecialDay::class => ['place']])]);
 
         return UserActionLogResource::collection($logs);
     }

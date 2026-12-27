@@ -6,7 +6,7 @@ use App\Models\Church;
 use App\Models\Diocese;
 
 /**
- * What an override applies to.
+ * Who a special day is for.
  */
 enum ScheduleScope: string
 {

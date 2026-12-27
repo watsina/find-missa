@@ -37,7 +37,7 @@ class UserActionLog extends Model
 
     /**
      * Get the name of what was changed, such as "Christ the King". A schedule
-     * has no name, so it uses the name of its church.
+     * or special day has no name, so it uses the name of its church.
      *
      * @return Attribute<?string, never>
      */
@@ -46,7 +46,7 @@ class UserActionLog extends Model
         return Attribute::get(function (): ?string {
             $entity = $this->relationLoaded('entity') ? $this->entity : null;
 
-            return $entity->name ?? $entity->church->name ?? $this->before['name'] ?? $this->after['name'] ?? null;
+            return $entity->name ?? $entity->church->name ?? $entity->place->name ?? $this->before['name'] ?? $this->after['name'] ?? null;
         });
     }
 }
