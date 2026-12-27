@@ -55,10 +55,8 @@ test('an unknown church is not found', function () {
 });
 
 test('it lists the timetable by day, from general to special', function () {
-    Holiday::factory()->christmas()->create();
     $schedule = Schedule::factory()->at($this->church);
 
-    $schedule->onFeast('christmas')->create(['start_time' => '10:00']);
     $schedule->on(DayPattern::PublicHoliday)->create(['start_time' => '09:00']);
     $schedule->onDays(['Friday'])->create(['season' => Season::Lent, 'start_time' => '17:00']);
     $schedule->on(DayPattern::Sunday)->create(['start_time' => '08:00']);
@@ -76,7 +74,6 @@ test('it lists the timetable by day, from general to special', function () {
         'First Friday of the month' => ['07:00'],
         'Friday in Lent' => ['17:00'],
         'Public holidays' => ['09:00'],
-        'Christmas' => ['10:00'],
     ]);
 });
 
@@ -106,7 +103,51 @@ test('it leaves out times that have passed and explains future ones', function (
 
     expect(timesByLabel($page->json('timetable.0.days')))->toBe(['Sunday' => ['07:00', '08:00']])
         ->and($page->json('timetable.0.days.0.schedules.*.period'))->toBe(['until 20 December 2026', 'from 3 January 2027'])
-        ->and(timesByLabel($page->json('special_dates')))->toBe(['Thursday 24 December 2026' => ['20:00']]);
+        ->and(timesByLabel($page->json('coming_up')))->toBe(['Thursday 24 December 2026' => ['20:00']]);
+});
+
+test('holidays are apart from the usual times, in the order of their next date', function () {
+    Holiday::factory()->christmas()->create();
+    Holiday::factory()->easter()->create();
+    Holiday::factory()->goodFriday()->create();
+    Holiday::factory()->fixed(6, 3)->create(['name' => 'Martyrs Day', 'slug' => 'martyrs-day']);
+    $schedule = Schedule::factory()->at($this->church);
+
+    $schedule->on(DayPattern::Sunday)->create();
+    $schedule->onFeast('martyrs-day')->create(['start_time' => '09:00']);
+    $schedule->onFeast('easter-sunday')->create(['start_time' => '06:45']);
+    $schedule->onFeast('good-friday')->create(['start_time' => '15:00']);
+    $schedule->onFeast('christmas')->create(['start_time' => '10:00']);
+    $schedule->onDate('2027-05-01')->create(['start_time' => '11:00']);
+
+    $page = churchPage();
+
+    expect(timesByLabel($page->json('timetable.0.days')))->toBe(['Sunday' => ['07:00']])
+        ->and($page->json('coming_up.*.label'))->toBe(['Christmas'])
+        ->and($page->json('coming_up.*.date'))->toBe(['Friday 25 December 2026'])
+        ->and(timesByLabel($page->json('holidays')))->toBe([
+            'Good Friday' => ['15:00'],
+            'Easter Sunday' => ['06:45'],
+            'Saturday 1 May 2027' => ['11:00'],
+            'Martyrs Day' => ['09:00'],
+        ])
+        ->and($page->json('holidays.*.date'))->toBe(['Friday 26 March 2027', 'Sunday 28 March 2027', null, 'Thursday 3 June 2027']);
+
+    $this->travelTo('2026-12-26');
+    expect(churchPage()->json('coming_up'))->toBe([])
+        ->and(churchPage()->json('holidays.4.date'))->toBe('Saturday 25 December 2027');
+});
+
+test('holiday times for one year replace the ones for every year', function () {
+    Holiday::factory()->christmas()->create();
+    $schedule = Schedule::factory()->at($this->church);
+
+    $schedule->onFeast('christmas')->create(['start_time' => '10:00']);
+    $schedule->onFeast('christmas', 2026)->create(['start_time' => '08:00']);
+    expect(timesByLabel(churchPage()->json('coming_up')))->toBe(['Christmas 2026' => ['08:00']]);
+
+    $this->travelTo('2026-12-26');
+    expect(timesByLabel(churchPage()->json('holidays')))->toBe(['Christmas' => ['10:00']]);
 });
 
 test('it mentions changes to the usual times', function () {

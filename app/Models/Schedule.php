@@ -107,6 +107,20 @@ class Schedule extends BaseModel
     }
 
     /**
+     * Get the next date of a feast, or the date of a schedule for a single date.
+     */
+    public function nextDate(CarbonImmutable $today, CountryCalendar $calendar): ?CarbonImmutable
+    {
+        if ($this->holiday_slug === null || $this->year) {
+            return $this->year ? $calendar->dateOf($this->holiday_slug, $this->year) : $this->date;
+        }
+
+        $thisYear = $calendar->dateOf($this->holiday_slug, $today->year);
+
+        return $thisYear?->lt($today) ? $calendar->dateOf($this->holiday_slug, $today->year + 1) : $thisYear;
+    }
+
+    /**
      * Whether another schedule of the same church would be a duplicate.
      */
     public function isSameAs(self $other): bool

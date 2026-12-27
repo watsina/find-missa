@@ -19,6 +19,7 @@
   import AppUserLayout from '@/layouts/AppUserLayout';
   import EntityDetails from '@/components/EntityDetails.vue';
   import TimetableTable from './TimetableTable.vue';
+  import TimetableTimes from './TimetableTimes.vue';
 
   const props = defineProps({
     churchId: { type: [String, Number], required: true },
@@ -26,7 +27,7 @@
 
   const CONTRIBUTE_URL = 'https://forms.gle/kGiX1A36dW3is1BJA';
 
-  /** The church, with its timetable, special dates, changes and public holidays. */
+  /** The church, with its usual times, what's coming up, holidays, changes and public holidays. */
   const page = ref(null);
   const isLoading = ref(true);
   const error = ref(null);
@@ -106,8 +107,12 @@
           </p>
         </v-alert>
 
-        <v-card v-if="page.special_dates.length" title="Coming up">
-          <TimetableTable :days="page.special_dates" show-descriptions />
+        <v-card
+          v-if="page.coming_up.length"
+          subtitle="The usual times may be different on these days."
+          title="Coming up"
+        >
+          <TimetableTable :days="page.coming_up" show-descriptions />
         </v-card>
 
         <v-card
@@ -122,6 +127,26 @@
               send them to us</a
             >.
           </v-card-text>
+        </v-card>
+
+        <v-card
+          v-if="page.holidays.length"
+          subtitle="The usual times may be different on these days."
+          title="Holidays and special days"
+        >
+          <v-expansion-panels class="tw:mt-2" elevation="0" multiple>
+            <v-expansion-panel v-for="day in page.holidays" :key="day.label">
+              <v-expansion-panel-title>
+                <div class="tw:grid tw:grow tw:gap-1 tw:sm:grid-cols-2">
+                  <span class="tw:font-medium">{{ day.label }}</span>
+                  <span class="tw:text-sm tw:text-gray-600">{{ day.date }}</span>
+                </div>
+              </v-expansion-panel-title>
+              <v-expansion-panel-text>
+                <TimetableTimes :schedules="day.schedules" show-descriptions />
+              </v-expansion-panel-text>
+            </v-expansion-panel>
+          </v-expansion-panels>
         </v-card>
 
         <v-card v-if="page.public_holidays.length" title="Next public holidays">

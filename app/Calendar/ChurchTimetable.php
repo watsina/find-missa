@@ -17,6 +17,9 @@ use Illuminate\Support\Collection;
  */
 class ChurchTimetable
 {
+    /** How soon a holiday or single date has to be, to show it above the usual times. */
+    private const int DAYS_COMING_UP = 14;
+
     private const int DAYS_AHEAD = 60;
 
     private function __construct(
@@ -26,7 +29,7 @@ class ChurchTimetable
     ) {}
 
     /**
-     * @return array{timetable: array<int, mixed>, special_dates: array<int, mixed>, changes: array<int, mixed>, public_holidays: array<int, mixed>}
+     * @return array{timetable: array<int, mixed>, coming_up: array<int, mixed>, holidays: array<int, mixed>, changes: array<int, mixed>, public_holidays: array<int, mixed>}
      */
     public static function for(Church $church): array
     {
@@ -34,23 +37,27 @@ class ChurchTimetable
     }
 
     /**
-     * @return array{timetable: array<int, mixed>, special_dates: array<int, mixed>, changes: array<int, mixed>, public_holidays: array<int, mixed>}
+     * @return array{timetable: array<int, mixed>, coming_up: array<int, mixed>, holidays: array<int, mixed>, changes: array<int, mixed>, public_holidays: array<int, mixed>}
      */
     private function toArray(): array
     {
-        [$singleDates, $recurring] = $this->church->schedules
+        [$usual, $special] = $this->church->schedules
             ->sortBy(fn (Schedule $schedule) => $schedule->timetableOrder($this->calendar))
             ->reject(fn (Schedule $schedule) => $schedule->hasPassed($this->today, $this->calendar))
-            ->partition(fn (Schedule $schedule) => $schedule->day_pattern === DayPattern::Date);
+            ->partition(fn (Schedule $schedule) => $schedule->isRegular());
+
+        [$comingUp, $holidays] = $this->byNextDate($special)
+            ->partition(fn (Schedule $schedule) => $this->nextDate($schedule)->lte($this->today->addDays(self::DAYS_COMING_UP)));
 
         return [
             'timetable' => collect(ActivityType::cases())
                 ->map(fn (ActivityType $type) => [
                     'type' => $type->value,
-                    'days' => $this->byDay($recurring->where('type', $type)),
+                    'days' => $this->byDay($usual->where('type', $type)),
                 ])
                 ->all(),
-            'special_dates' => $this->byDay($singleDates),
+            'coming_up' => $this->byDay($comingUp),
+            'holidays' => $this->byDay($holidays),
             'changes' => $this->changes(),
             'public_holidays' => $this->calendar->publicHolidaysFrom($this->today)
                 ->take(3)
@@ -64,8 +71,32 @@ class ChurchTimetable
     }
 
     /**
+     * Sort feasts and single dates by when they are next. As on the day itself,
+     * the times for one year replace the ones for every year.
+     *
      * @param  Collection<int, Schedule>  $schedules
-     * @return array<int, array{label: string, schedules: array<int, array<string, mixed>>}>
+     * @return Collection<int, Schedule>
+     */
+    private function byNextDate(Collection $schedules): Collection
+    {
+        return $schedules
+            ->filter(fn (Schedule $schedule) => ($date = $this->nextDate($schedule)) && $schedule->occursOn($date, $this->calendar))
+            ->reject(fn (Schedule $schedule) => $schedule->day_pattern === DayPattern::Feast
+                && $schedule->year === null
+                && $schedules->contains(fn (Schedule $other) => $other->holiday_slug === $schedule->holiday_slug
+                    && $other->type === $schedule->type
+                    && $other->year === $this->nextDate($schedule)->year))
+            ->sortBy(fn (Schedule $schedule) => $this->nextDate($schedule)->toDateString());
+    }
+
+    private function nextDate(Schedule $schedule): ?CarbonImmutable
+    {
+        return $schedule->nextDate($this->today, $this->calendar);
+    }
+
+    /**
+     * @param  Collection<int, Schedule>  $schedules
+     * @return array<int, array{label: string, date: ?string, schedules: array<int, array<string, mixed>>}>
      */
     private function byDay(Collection $schedules): array
     {
@@ -73,6 +104,8 @@ class ChurchTimetable
             ->groupBy(fn (Schedule $schedule) => $schedule->describeDays($this->calendar))
             ->map(fn (Collection $sameDays, string $label) => [
                 'label' => $label,
+                // The label of a single date already says it.
+                'date' => $sameDays->first()->holiday_slug ? $this->nextDate($sameDays->first())->format('l j F Y') : null,
                 'schedules' => $sameDays->map(fn (Schedule $schedule) => [
                     'start_time' => $schedule->start_time,
                     'end_time' => $schedule->type === ActivityType::Mass ? null : $schedule->end_time,
