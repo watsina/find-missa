@@ -5,7 +5,6 @@ namespace App\Calendar;
 use App\Models\Team;
 use App\Models\Church;
 use App\Models\Schedule;
-use App\Models\SubParish;
 use App\Models\SpecialDay;
 use App\Enums\ActivityType;
 use Carbon\CarbonImmutable;
@@ -16,7 +15,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use App\Enums\ActivityTypeDescription;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
  * Works out everything that happens in a country on one day.
@@ -92,7 +90,7 @@ class DaySchedule
             ->groupBy(fn (Schedule $schedule) => "{$schedule->church_id}-{$schedule->type->value}");
 
         return Church::whereBelongsTo($team)
-            ->with(['parishable' => fn (MorphTo $parishable) => $parishable->morphWith([SubParish::class => ['parish']])])
+            ->withParish()
             ->get()
             ->flatMap(fn (Church $church) => collect(ActivityType::cases())->flatMap(
                 fn (ActivityType $type) => $this->timetable($church, $type, $schedules->get("{$church->id}-{$type->value}", new Collection))

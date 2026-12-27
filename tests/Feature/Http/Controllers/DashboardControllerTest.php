@@ -4,9 +4,13 @@ use App\Models\Church;
 use App\Models\Parish;
 use App\Models\Priest;
 use App\Models\Diocese;
+use App\Models\Holiday;
 use App\Models\Schedule;
+use App\Enums\DayPattern;
 use App\Models\SubParish;
+use App\Models\SpecialDay;
 use App\Models\PublicHoliday;
+use Database\Factories\SpecialDayFactory;
 
 test('it counts what the team manages', function () {
     $this->actingAsUserWithTeam();
@@ -49,6 +53,67 @@ test('it reminds editors of dates that are close and not confirmed', function ()
     PublicHoliday::factory()->create(['name' => 'Cancelled', 'date' => '2026-05-11', 'is_tentative' => true, 'is_cancelled' => true]);
 
     expect($this->getJson(route('dashboard.index'))->json('public_holidays.unconfirmed.*.name'))->toBe(['Eid']);
+});
+
+describe('churches without times for a holiday', function () {
+    beforeEach(function () {
+        $this->travelTo('2027-03-01');
+        $this->actingAsMember('schedules.write', 'churches.read');
+        $this->church = Church::factory()->for(Parish::factory()->for(Diocese::factory()), 'parishable')->create();
+        Schedule::factory()->at($this->church)->on(DayPattern::Weekdays)->create();
+        Holiday::factory()->goodFriday()->create();
+        // A Friday that is also a feast without usual times, a Saturday and two weekdays.
+        foreach (['2027-03-26', '2027-03-06', '2027-03-08', '2027-03-10'] as $date) {
+            PublicHoliday::factory()->create(['date' => $date]);
+        }
+    });
+
+    $missing = fn () => test()->getJson(route('dashboard.index'))->assertOk()->collect('missing_times')
+        ->mapWithKeys(fn (array $holiday) => [$holiday['date'] => array_column($holiday['churches'], 'id')])->all();
+
+    test('it lists feasts that hide the usual times, and the next public holiday on a weekday', function () {
+        $this->getJson(route('dashboard.index'))
+            ->assertJsonPath('missing_times.*.date', ['2027-03-08', '2027-03-26'])
+            ->assertJsonPath('missing_times.*.hides_usual_times', [false, true])
+            ->assertJsonPath('missing_times.0.churches', [$this->church->only('id', 'name', 'city')]);
+    });
+
+    test('only churches that usually have Mass on that day count', function () use ($missing) {
+        Schedule::query()->update(['type' => 'confession']);
+        Schedule::factory()->at($this->church)->on(DayPattern::Sunday)->create();
+
+        expect($missing())->toBe([]);
+    });
+
+    test('a special day for the holiday is enough', function (\Closure $specialDay, array $stillMissing) use ($missing) {
+        $specialDay(SpecialDay::factory()->at($this->church));
+
+        expect(array_keys($missing()))->toBe($stillMissing);
+    })->with([
+        'public holidays' => [fn (SpecialDayFactory $day) => $day->onPublicHolidays()->cancelling('07:00')->create(), ['2027-03-26']],
+        'the feast' => [fn (SpecialDayFactory $day) => $day->onFeasts('good-friday')->create(), ['2027-03-08']],
+        'the date' => [fn (SpecialDayFactory $day) => $day->onDates('2027-03-08')->create(), ['2027-03-26']],
+        'the whole diocese' => [fn (SpecialDayFactory $day) => $day->at(test()->church->parish->diocese)->onFeasts('good-friday')->create(), ['2027-03-08']],
+        'a long period says nothing about holidays' => [fn (SpecialDayFactory $day) => $day->onDates('2027-03-01', '2027-04-30')->create(), ['2027-03-08', '2027-03-26']],
+        'only for confession' => [fn (SpecialDayFactory $day) => $day->onPublicHolidays()->create(['activity_type' => 'confession']), ['2027-03-08', '2027-03-26']],
+        'turned off' => [fn (SpecialDayFactory $day) => $day->onPublicHolidays()->create(['is_active' => false]), ['2027-03-08', '2027-03-26']],
+    ]);
+
+    test('holidays more than three months away can wait', function () use ($missing) {
+        $this->travelTo('2026-12-01');
+
+        expect($missing())->toBe([]);
+    });
+
+    test('only people who can add special days see them', function (string ...$permissions) use ($missing) {
+        $this->actingAsMember(...$permissions);
+        Schedule::factory()->at(Church::factory()->create())->on(DayPattern::Weekdays)->create();
+
+        expect($missing())->toBe([]);
+    })->with([
+        'reading schedules' => ['schedules.read', 'churches.read'],
+        'no access to churches' => ['schedules.write', 'holidays.read'],
+    ]);
 });
 
 test('people who cannot edit holidays get no reminders', function () {

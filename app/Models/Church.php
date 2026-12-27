@@ -5,8 +5,10 @@ namespace App\Models;
 use Laravel\Scout\Searchable;
 use App\Models\Concerns\HasCodeName;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use App\Models\Concerns\ClearsDaySchedules;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -64,6 +66,17 @@ class Church extends BaseModel
     public function parishable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * Load what "parish" and "diocese_id" need.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withParish(Builder $query): void
+    {
+        $query->with(['parishable' => fn (MorphTo $parishable) => $parishable->morphWith([SubParish::class => ['parish']])]);
     }
 
     /**

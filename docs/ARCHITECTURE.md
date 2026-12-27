@@ -26,7 +26,7 @@
 
 Saving a schedule, church, holiday or special day clears all cached days, through the [`ClearsDaySchedules`](../app/Models/Concerns/ClearsDaySchedules.php) trait. Visitors see a change right away.
 
-The page of a church shows its whole week instead of one day. [`ChurchTimetable`](../app/Calendar/ChurchTimetable.php) makes that.
+The page of a church shows its whole week instead of one day. [`ChurchTimetable`](../app/Calendar/ChurchTimetable.php) makes that. The dashboard lists the churches that still need times for the coming holidays, from [`MissingTimes`](../app/Calendar/MissingTimes.php).
 
 ## Teams and permissions
 

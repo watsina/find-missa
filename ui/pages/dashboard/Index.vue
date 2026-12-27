@@ -6,6 +6,7 @@
   import PrimaryButton from '@/components/PrimaryButton.vue';
   import useAuthStore from '@/stores/useAuthStore';
   import ActionLogs from './ActionLogs.vue';
+  import MissingTimes from './MissingTimes.vue';
   import PublicHolidayReminders from './PublicHolidayReminders.vue';
 
   const authStore = useAuthStore();
@@ -59,6 +60,8 @@
         :missing-years="dashboard.public_holidays.missing_years"
         :unconfirmed="dashboard.public_holidays.unconfirmed"
       />
+
+      <MissingTimes v-if="dashboard?.missing_times.length" :holidays="dashboard.missing_times" />
 
       <div class="tw:grid tw:gap-6 tw:sm:grid-cols-2 tw:md:grid-cols-3">
         <v-card v-for="{ stat, title, page } in CARDS" :key="stat" :subtitle="title">

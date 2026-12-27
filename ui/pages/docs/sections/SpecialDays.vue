@@ -62,6 +62,19 @@
       Choose other days if your church does it differently.
     </p>
 
+    <h2>Which churches still need times</h2>
+    <p>
+      The dashboard lists them for the holidays of the next three months. It shows churches that
+      usually have Mass on that day of the week, but have no special day for that holiday.
+    </p>
+    <ul>
+      <li>
+        On feasts without usual activities, such as Good Friday, visitors see no times for these
+        churches.
+      </li>
+      <li>On other public holidays, visitors see their usual times, which may be wrong.</li>
+    </ul>
+
     <h2>More than one on the same day</h2>
     <p>
       The most precise one has the last word: a single date, then a feast, then public holidays,
