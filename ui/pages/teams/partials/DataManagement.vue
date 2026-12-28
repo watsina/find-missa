@@ -20,6 +20,9 @@
   const isDownloading = ref(false);
   let hasBackup = false;
 
+  /** Temporary: schedules to check after importing a file of the old version. */
+  const notes = ref([]);
+
   function open() {
     form.reset('code');
     form.clearErrors();
@@ -45,7 +48,8 @@
 
     form.post('/api/v1/country-data', {
       headers: { 'Content-Type': 'multipart/form-data' },
-      onSuccess: ({ imported }) => {
+      onSuccess: ({ imported, notes: schedulesToCheck }) => {
+        notes.value = schedulesToCheck;
         isConfirming.value = false;
         form.reset();
         notify.success(
@@ -110,6 +114,20 @@
             :error="form.errors.file"
             label="File from “Download all data”"
           />
+          <!-- Temporary: importing files of the old version. -->
+          <p class="tw:text-sm tw:text-gray-500">
+            A file from “Export” in the old version of Find Missa works too. Public holidays then
+            stay as they are, because the old version didn’t have them.
+          </p>
+          <v-alert v-if="notes.length" title="Check these schedules" type="warning" variant="tonal">
+            <p>
+              They were different on some days in the old version, but its file doesn’t say how.
+              They now have the same time and language on all their days.
+            </p>
+            <ul class="tw:mt-2 tw:list-disc tw:pl-5">
+              <li v-for="note in notes" :key="note">{{ note }}</li>
+            </ul>
+          </v-alert>
           <PrimaryButton
             color="warning"
             :disabled="!form.file"

@@ -38,5 +38,10 @@
       and by email. If the email can’t be sent, nothing is deleted. To go back, replace the data
       with that copy.
     </p>
+    <!-- Temporary: see OldCountryData. -->
+    <p>
+      A file from the old version of Find Missa works too. Some schedules were different on some
+      days, but that file doesn’t say how. After the import you see which ones to check.
+    </p>
   </div>
 </template>

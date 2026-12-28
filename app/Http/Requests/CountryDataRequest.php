@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Laravel\Fortify\Fortify;
+use App\Services\OldCountryData;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Validation\Validator;
 use Illuminate\Validation\Rules\File;
@@ -58,7 +59,12 @@ class CountryDataRequest extends FormRequest
     {
         $data = json_decode($this->file('file')->get(), true);
 
-        return is_array($data) ? $data : [];
+        if (! is_array($data)) {
+            return [];
+        }
+
+        // Temporary: see OldCountryData.
+        return OldCountryData::isOld($data) ? (new OldCountryData)->convert($data) : $data;
     }
 
     private function hasValidCode(): bool

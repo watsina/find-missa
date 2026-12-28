@@ -25,7 +25,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 class CountryData
 {
     /** Change this when a file from before the change can't be imported any more. */
-    private const int VERSION = 2;
+    public const int VERSION = 2;
 
     /**
      * Every table to copy, after the tables it refers to. For each column with

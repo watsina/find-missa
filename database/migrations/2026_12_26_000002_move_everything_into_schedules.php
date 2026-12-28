@@ -37,24 +37,59 @@ return new class extends Migration
         'exposition' => 'adoration',
     ];
 
+    private const array OLD_TABLES = [
+        'activity_schedules', 'schedule_day_details', 'schedule_periods', 'one_time_activities',
+        'liturgical_schedules', 'liturgical_schedule_times', 'holidays', 'holiday_instances',
+        'adoration_chapels', 'adoration_chapel_schedules', 'adoration_chapel_schedule_details', 'adoration_chapel_exceptions',
+        'schedule_rules', 'schedule_overrides',
+    ];
+
+    /** @var array<string, Collection<int, stdClass>> The old rows, by table and in the order of their IDs. */
+    private array $old;
+
+    /** @var array{schedules: array<int, array<string, mixed>>, special_days: array<int, array<string, mixed>>} */
+    private array $new;
+
     public function up(): void
     {
         DB::transaction(function () {
-            $this->moveRegularSchedules();
-            $this->moveOneTimeActivities();
-            $this->moveHolidaySchedules();
-            $this->moveAdorationChapels();
-            $this->moveRules();
-            $this->moveOverrides();
+            $old = collect(self::OLD_TABLES)->mapWithKeys(fn (string $table) => [$table => DB::table($table)->orderBy('id')->get()]);
+
+            foreach ($this->convert($old->all()) as $table => $rows) {
+                foreach ($rows as $row) {
+                    DB::table($table)->insert($row);
+                }
+            }
         });
+    }
+
+    /**
+     * Also used to import a file of the old version (see OldCountryData).
+     *
+     * @param  array<string, Collection<int, stdClass>>  $old  The old rows, by table and in the order of their IDs.
+     * @return array{schedules: array<int, array<string, mixed>>, special_days: array<int, array<string, mixed>>}
+     */
+    public function convert(array $old): array
+    {
+        $this->old = $old;
+        $this->new = ['schedules' => [], 'special_days' => []];
+
+        $this->moveRegularSchedules();
+        $this->moveOneTimeActivities();
+        $this->moveHolidaySchedules();
+        $this->moveAdorationChapels();
+        $this->moveRules();
+        $this->moveOverrides();
+
+        return $this->new;
     }
 
     private function moveRegularSchedules(): void
     {
-        $variations = DB::table('schedule_day_details')->get()->groupBy('activity_schedule_id');
-        $periods = DB::table('schedule_periods')->get()->keyBy('id');
+        $variations = $this->old['schedule_day_details']->groupBy('activity_schedule_id');
+        $periods = $this->old['schedule_periods']->keyBy('id');
 
-        foreach (DB::table('activity_schedules')->orderBy('id')->get() as $schedule) {
+        foreach ($this->old['activity_schedules'] as $schedule) {
             $shared = [
                 ...$this->activity($schedule, "schedule {$schedule->id}"),
                 ...$this->period($schedule, $periods->get($schedule->schedule_period_id)),
@@ -163,7 +198,7 @@ return new class extends Migration
      */
     private function moveOneTimeActivities(): void
     {
-        DB::table('one_time_activities')->orderBy('id')->get()
+        $this->old['one_time_activities']
             ->groupBy(fn ($activity) => implode('|', [$activity->church_id, $this->date($activity->date), $this->type($activity, "one-time activity {$activity->id}")]))
             ->each(fn (Collection $activities) => $this->insertSpecialDay($activities->first(), [
                 ...$this->on($activities->first()->date),
@@ -177,15 +212,17 @@ return new class extends Migration
      */
     private function moveHolidaySchedules(): void
     {
-        $times = DB::table('liturgical_schedule_times')->orderBy('id')->get()->groupBy('liturgical_schedule_id');
-        $holidays = DB::table('holidays')->pluck('slug', 'id');
+        $times = $this->old['liturgical_schedule_times']->groupBy('liturgical_schedule_id');
+        $holidays = $this->old['holidays']->pluck('slug', 'id');
 
-        foreach (DB::table('liturgical_schedules')->orderBy('id')->get() as $schedule) {
+        foreach ($this->old['liturgical_schedules'] as $schedule) {
+            $holiday = $holidays[$schedule->holiday_id] ?? $this->fail("holiday schedule {$schedule->id} is for an unknown holiday, {$schedule->holiday_id}");
+
             foreach ($times->get($schedule->id, collect())->groupBy(fn ($time) => $this->type($time, "holiday schedule time {$time->id}")) as $type => $sameType) {
                 $this->insertSpecialDay($schedule, [
                     ...$schedule->year
                         ? $this->on($this->dateOfHoliday($schedule))
-                        : ['kind' => 'feasts', 'holiday_slugs' => [$holidays[$schedule->holiday_id]]],
+                        : ['kind' => 'feasts', 'holiday_slugs' => [$holiday]],
                     'activity_type' => $type,
                     'replaces_usual' => $schedule->replaces_regular_schedule,
                     'added_times' => $sameType->map(fn ($time) => $this->addedTime($time, $schedule->notes)),
@@ -196,7 +233,7 @@ return new class extends Migration
 
     private function dateOfHoliday(object $schedule): string
     {
-        return DB::table('holiday_instances')->where('holiday_id', $schedule->holiday_id)->where('year', $schedule->year)->value('date')
+        return $this->old['holiday_instances']->where('holiday_id', $schedule->holiday_id)->where('year', $schedule->year)->first()->date
             ?? $this->fail("holiday schedule {$schedule->id} is for {$schedule->year}, but its holiday has no date in that year");
     }
 
@@ -206,9 +243,9 @@ return new class extends Migration
      */
     private function moveAdorationChapels(): void
     {
-        foreach (DB::table('adoration_chapels')->get() as $chapel) {
-            $schedules = DB::table('adoration_chapel_schedules')->where('adoration_chapel_id', $chapel->id)->orderBy('id')->get();
-            $details = DB::table('adoration_chapel_schedule_details')->get()->groupBy('adoration_chapel_schedule_id');
+        foreach ($this->old['adoration_chapels'] as $chapel) {
+            $schedules = $this->old['adoration_chapel_schedules']->where('adoration_chapel_id', $chapel->id);
+            $details = $this->old['adoration_chapel_schedule_details']->groupBy('adoration_chapel_schedule_id');
 
             $hours = collect(self::DAYS)
                 ->mapWithKeys(function (string $day) use ($schedules, $details) {
@@ -232,7 +269,7 @@ return new class extends Migration
      */
     private function moveChapelExceptions(object $chapel, Collection $usualHours): void
     {
-        foreach (DB::table('adoration_chapel_exceptions')->where('adoration_chapel_id', $chapel->id)->get() as $exception) {
+        foreach ($this->old['adoration_chapel_exceptions']->where('adoration_chapel_id', $chapel->id) as $exception) {
             $days = array_values(array_filter(self::DAYS, fn (string $day) => $this->covers($exception, $day)));
             $hours = $this->openingHours($exception, $exception);
 
@@ -287,9 +324,9 @@ return new class extends Migration
      */
     private function moveRules(): void
     {
-        $allHolidays = DB::table('holidays')->orderBy('id')->pluck('slug')->unique()->values();
+        $allHolidays = $this->old['holidays']->pluck('slug')->unique()->values();
 
-        foreach (DB::table('schedule_rules')->where('action', 'exclude')->get() as $rule) {
+        foreach ($this->old['schedule_rules']->where('action', 'exclude') as $rule) {
             if ($rule->condition_type !== 'liturgical_day') {
                 $this->fail("rule {$rule->id} ({$rule->name}) applies to \"public holidays\", which meant every feast. Choose its feasts, or delete it");
             }
@@ -305,7 +342,7 @@ return new class extends Migration
 
     private function moveOverrides(): void
     {
-        foreach (DB::table('schedule_overrides')->orderBy('id')->get() as $override) {
+        foreach ($this->old['schedule_overrides'] as $override) {
             $targets = json_decode($override->target_times ?? '[]');
 
             $moves = collect(json_decode($override->replacement_times ?? '[]'))
@@ -386,14 +423,14 @@ return new class extends Migration
      */
     private function insertSpecialDay(object $source, array $specialDay): void
     {
-        DB::table('special_days')->insert(array_map(fn ($value) => is_iterable($value) ? collect($value)->toJson(JSON_UNESCAPED_UNICODE) : $value, [
+        $this->new['special_days'][] = array_map(fn ($value) => is_iterable($value) ? collect($value)->toJson(JSON_UNESCAPED_UNICODE) : $value, [
             'team_id' => $source->team_id,
             'scope_type' => 'church',
             'scope_id' => $source->church_id ?? null,
             'created_at' => $source->created_at,
             'updated_at' => $source->updated_at,
             ...$specialDay,
-        ]));
+        ]);
     }
 
     /**
@@ -458,7 +495,7 @@ return new class extends Migration
      */
     private function insert(array $schedule): void
     {
-        DB::table('schedules')->insert($schedule);
+        $this->new['schedules'][] = $schedule;
     }
 
     private function fail(string $problem): never

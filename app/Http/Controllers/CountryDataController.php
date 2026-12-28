@@ -26,8 +26,12 @@ class CountryDataController extends Controller
 
     public function update(CountryDataRequest $request, CountryData $countryData): JsonResponse
     {
+        $data = $request->contents();
+
         return response()->json([
-            'imported' => $countryData->import($request->user(), $request->contents()),
+            'imported' => $countryData->import($request->user(), $data),
+            // Temporary: see OldCountryData.
+            'notes' => $data['notes'] ?? [],
         ]);
     }
 }
