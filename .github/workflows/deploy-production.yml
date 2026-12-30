@@ -45,16 +45,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # local-deploy has no release yet, so this builds it from the same commit as below.
-      - name: Install local-deploy
-        run: go install github.com/geneowak/local-deploy@73dddc61fbb77c86d56dc26758f1fee3e20cbac5
-        env:
-          GOBIN: ${{ runner.temp }}/bin
-
-      - name: Deploy
-        uses: geneowak/local-deploy@73dddc61fbb77c86d56dc26758f1fee3e20cbac5
+      - uses: geneowak/local-deploy@v0.1.0-beta.1
         with:
-          binary: ${{ runner.temp }}/bin/local-deploy
+          version: v0.1.0-beta.1
           config: ${{ secrets.DEPLOY_CONFIG_PRODUCTION }}
           args: deploy --force
         env:
