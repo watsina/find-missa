@@ -25,7 +25,7 @@ COPY ui ./ui
 RUN npm run build
 
 # --- PHP with the extensions the app needs ------------------------------------
-FROM php:8.4-fpm-alpine AS php
+FROM php:8.6-fpm-alpine AS php
 WORKDIR /var/www/html
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
