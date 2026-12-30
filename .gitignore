@@ -20,17 +20,13 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
-/draft.yaml
 /.blueprint
 *.testing
-/storage/exports
 *.zip
 /database/exports
 
-# Deployment configuration files (contain secrets)
-.env.deploy
-.env.deploy.*
-deploy/*.tar.gz
-/tmp/*.tar.gz
+# Deployment settings hold secrets
+.env.deploy*
+!.env.deploy.example
 /.opencode/plans
 .opencode/package-lock.json

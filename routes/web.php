@@ -1,22 +1,24 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AcceptTeamInvitationController;
+use App\Http\Controllers\PageController;
 
-Route::get('team-invitations/{invitation}/accept', AcceptTeamInvitationController::class)
-    ->middleware(['signed'])
-    ->name('team-invitations.accept');
+Route::controller(PageController::class)->group(function () {
+    Route::get('/', 'home');
+    Route::get('faqs', 'faqs');
+    Route::get('church-details/{church}', 'church');
 
-Route::get('auth/reset-password/{token}', fn () => view('index'))
-    ->middleware(['guest:'.config('fortify.guard')])
-    ->name('password.reset');
+    Route::get('sitemap.xml', 'sitemap');
+    Route::get('robots.txt', 'robots');
 
-Route::get('auth/forgot-password', fn () => view('index'))
-    ->middleware(['guest:'.config('fortify.guard')])
-    ->name('forgot-password');
+    // Fortify needs this name for the link in its emails.
+    Route::get('auth/reset-password/{token}', 'private')->middleware('guest')->name('password.reset');
 
-Route::get('{view?}', function (Request $request) {
-    return view('index')->with(['auth' => with($request->user())?->info()]);
-})
-    ->where('view', '^(?!(api)).*$');
+    // Every other address that the Vue router knows (see ui/routes).
+    Route::get('{section}/{page?}', 'private')
+        ->whereIn('section', ['auth', 'backoffice', 'errors', 'invitations'])
+        ->where('page', '.*');
+});
+
+// As a route, so that the 404 page knows who is signed in.
+Route::fallback(fn () => abort(404))->where('fallbackPlaceholder', '(?!api/).*');

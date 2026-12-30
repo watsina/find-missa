@@ -1,3 +1,23 @@
+<script setup>
+  import { ref, watch } from 'vue';
+  import { mdiClockTimeFourOutline } from '@mdi/js';
+
+  defineProps({
+    format: { type: String, default: '24hr' },
+    error: { type: [String, Array], default: '' },
+  });
+
+  const emit = defineEmits(['close']);
+
+  const dialog = ref(false);
+  const model = defineModel({
+    type: [String, Number],
+    required: true,
+  });
+
+  watch(dialog, (isOpen) => !isOpen && emit('close'));
+</script>
+
 <template>
   <v-text-field
     v-bind="$attrs"
@@ -30,19 +50,3 @@
     </v-menu>
   </v-text-field>
 </template>
-
-<script setup>
-  import { ref } from 'vue';
-  import { mdiClockTimeFourOutline } from '@mdi/js';
-
-  defineProps({
-    format: { type: String, default: '24hr' },
-    error: { type: [String, Array], default: '' },
-  });
-
-  const dialog = ref(false);
-  const model = defineModel({
-    type: [String, Number],
-    required: true,
-  });
-</script>

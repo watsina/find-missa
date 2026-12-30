@@ -4,83 +4,53 @@ namespace App\Models\Concerns;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 trait HasProfilePhoto
 {
-    /**
-     * Update the user's profile photo.
-     *
-     * @param  string  $storagePath
-     * @return void
-     */
-    public function updateProfilePhoto(UploadedFile $photo, $storagePath = 'profile-photos')
+    public function updateProfilePhoto(UploadedFile $photo): void
     {
-        tap($this->profile_photo_path, function ($previous) use ($photo, $storagePath) {
-            $this->forceFill([
-                'profile_photo_path' => $photo->storePublicly(
-                    $storagePath,
-                    ['disk' => $this->profilePhotoDisk()]
-                ),
-            ])->save();
+        $this->replaceProfilePhoto($photo->storePublicly('profile-photos', ['disk' => config('app.profile_photo_disk', 'public')]));
+    }
 
-            if ($previous) {
-                Storage::disk($this->profilePhotoDisk())->delete($previous);
-            }
-        });
+    public function deleteProfilePhoto(): void
+    {
+        $this->replaceProfilePhoto(null);
     }
 
     /**
-     * Delete the user's profile photo.
+     * Get the address of the photo, or of a picture with the user's initials.
      *
-     * @return void
+     * @return Attribute<string, never>
      */
-    public function deleteProfilePhoto()
+    protected function profilePhotoUrl(): Attribute
     {
-        if (is_null($this->profile_photo_path)) {
-            return;
+        return Attribute::get(fn (): string => $this->profile_photo_path
+            ? $this->profilePhotoDisk()->url($this->profile_photo_path)
+            : $this->initialsUrl());
+    }
+
+    private function replaceProfilePhoto(?string $path): void
+    {
+        $previous = $this->profile_photo_path;
+
+        $this->forceFill(['profile_photo_path' => $path])->save();
+
+        if ($previous) {
+            $this->profilePhotoDisk()->delete($previous);
         }
-
-        Storage::disk($this->profilePhotoDisk())->delete($this->profile_photo_path);
-
-        $this->forceFill([
-            'profile_photo_path' => null,
-        ])->save();
     }
 
-    /**
-     * Get the URL to the user's profile photo.
-     */
-    public function profilePhotoUrl(): Attribute
+    private function initialsUrl(): string
     {
-        return Attribute::get(function (): string {
-            return $this->profile_photo_path
-                ? Storage::disk($this->profilePhotoDisk())->url($this->profile_photo_path)
-                : $this->defaultProfilePhotoUrl();
-        });
+        $initials = collect(explode(' ', $this->name))->map(fn (string $name) => mb_substr($name, 0, 1))->join(' ');
+
+        return 'https://ui-avatars.com/api/?name='.urlencode(trim($initials)).'&color=7F9CF5&background=EBF4FF';
     }
 
-    /**
-     * Get the default profile photo URL if no profile photo has been uploaded.
-     *
-     * @return string
-     */
-    protected function defaultProfilePhotoUrl()
+    private function profilePhotoDisk(): Filesystem
     {
-        $name = trim(collect(explode(' ', $this->name))->map(function ($segment) {
-            return mb_substr($segment, 0, 1);
-        })->join(' '));
-
-        return 'https://ui-avatars.com/api/?name='.urlencode($name).'&color=7F9CF5&background=EBF4FF';
-    }
-
-    /**
-     * Get the disk that profile photos should be stored on.
-     *
-     * @return string
-     */
-    protected function profilePhotoDisk()
-    {
-        return config('app.profile_photo_disk', 'public');
+        return Storage::disk(config('app.profile_photo_disk', 'public'));
     }
 }

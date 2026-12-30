@@ -1,122 +1,68 @@
 <?php
 
 use App\Http\Controllers;
-use Illuminate\Http\Request;
-use App\Features\DataImportExport;
 use App\Http\Controllers\AppUsers;
 use Illuminate\Support\Facades\Route;
-use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
 require __DIR__.'/auth.php';
 
-// V1 search API disabled - use v2 instead
-// Route::get('/search', AppUsers\SearchActivitiesController::class)->name('search');
-Route::get('/search-v2', AppUsers\SearchActivitiesV2Controller::class)->name('search.v2');
-Route::get('/church-details/{church}', AppUsers\GetChurchDetailsController::class)->name('church-details');
-Route::get('/holiday-info', AppUsers\HolidayInfoController::class)->name('holiday-info');
-
-Route::middleware(['auth:sanctum'])->get('/auth/user', function (Request $request) {
-    return $request->user();
-})->name('auth.user');
-
-// ACL - Permission categories (must be defined before apiResource to avoid route conflict)
-Route::middleware(['auth', 'userWithTeam'])
-    ->get('permissions/categories', [Controllers\Acl\PermissionsController::class, 'categories'])
-    ->name('permissions.categories');
-
-// Super-admin-only routes (hard abort(403) for non-admins)
-Route::middleware('auth', 'admin')->group(function () {
-    Route::delete('clear-data', Controllers\ClearDataController::class)->name('clear-data');
-    Route::apiResource('users', Controllers\UserController::class)->except('destroy');
+// Only our own pages may use these. They have their own limits instead of the usual one.
+Route::middleware(['our-pages', 'throttle:public'])->withoutMiddleware('throttle:api')->group(function () {
+    Route::get('search', AppUsers\SearchActivitiesController::class)->name('search');
+    Route::get('church-details/{church}', AppUsers\ShowChurchController::class)->name('church-details');
 });
 
-// Authenticated routes that require a team context and use permission-based authorization
-Route::middleware('auth', 'userWithTeam')->group(function () {
-    // Data import/export (authorized via Gate checks in controllers)
-    Route::get('import-templates/{type}', Controllers\DownloadImportTemplateController::class)->name('import-templates.download');
-    Route::post('import-data', Controllers\ImportDataController::class)->name('import-data');
-    Route::post('import-churches/{diocese}', Controllers\ImportDioceseChurchesController::class)->name('import-churches');
-    Route::post('import-activities/{diocese}', Controllers\ImportActivitiesController::class)->name('import-activities');
-    Route::post('export-data', Controllers\ExportDataController::class)->name('export-data');
+Route::middleware('auth')->group(function () {
+    // These work without a team, so people can always get to one.
+    Route::get('countries', Controllers\CountryController::class)->name('countries.index');
+    Route::post('teams', [Controllers\TeamController::class, 'store'])->name('teams.store');
+    Route::put('switch-team', Controllers\SwitchTeamController::class)->name('switch-team');
 
-    // Full data export/import (JSON format) - Protected by feature flag + Gate checks
-    Route::get('full-export', Controllers\FullDataExportController::class)
-        ->middleware(EnsureFeaturesAreActive::class.':'.DataImportExport::class)
-        ->name('full-export');
-    Route::post('full-import', Controllers\FullDataImportController::class)
-        ->middleware(EnsureFeaturesAreActive::class.':'.DataImportExport::class)
-        ->name('full-import');
-    Route::get('import-status/{importId}', Controllers\ImportStatusController::class)
-        ->middleware(EnsureFeaturesAreActive::class.':'.DataImportExport::class)
-        ->name('import-status');
-
-    Route::apiResource('team.invitations', Controllers\TeamInvitationController::class)->only('index', 'store', 'destroy');
-    Route::apiResource('teams', Controllers\TeamController::class)->except('destroy');
-
-    Route::get('action-logs', Controllers\UserActionLogController::class);
-
-    // ACL - Viewing permissions/roles (authorized via Gate checks in controllers)
-    Route::get('roles-permissions', Controllers\Acl\GetRolesAndPermissionsController::class);
-    Route::get('permissions', [Controllers\Acl\PermissionsController::class, 'index'])->name('permissions.index');
+    Route::middleware('admin')->group(function () {
+        Route::apiResource('users', Controllers\UserController::class)->only('index', 'store', 'update')->middlewareFor('update', 'throttle:5,1');
+    });
 });
 
-Route::middleware('auth', 'userWithTeam')->group(function () {
-
+// Everything below is limited to the user's current team.
+Route::middleware(['auth', 'team'])->group(function () {
     Route::get('dashboard', Controllers\DashboardController::class)->name('dashboard.index');
-    Route::put('switch-team', Controllers\SwitchTeamController::class);
-    Route::apiResource('team.members', Controllers\TeamMemberController::class)->only('index', 'show', 'update', 'destroy');
+    Route::get('action-logs', Controllers\UserActionLogController::class)->name('action-logs.index');
 
-    // Sync Code Name Routes
+    Route::singleton('team', Controllers\TeamController::class)->only('show', 'update');
+    Route::apiResource('team-members', Controllers\TeamMemberController::class)->only('update', 'destroy');
+    Route::apiResource('team-invitations', Controllers\TeamInvitationController::class)->only('store', 'destroy');
+
+    Route::get('import-templates/{type}', [Controllers\ImportController::class, 'show'])->name('import-templates.show');
+    Route::post('imports/{type}', [Controllers\ImportController::class, 'store'])->name('imports.store');
+    Route::get('churches-export', Controllers\ExportChurchesController::class)->name('churches-export');
+
+    // An import replaces a whole country's data, so only super admins may run one.
+    Route::middleware('admin')->group(function () {
+        Route::get('country-data', [Controllers\CountryDataController::class, 'show'])->name('country-data.show');
+        Route::post('country-data', [Controllers\CountryDataController::class, 'update'])->middleware('throttle:5,1')->name('country-data.update');
+    });
+
+    // Change the web address of a record, so that it matches the current name.
     Route::post('churches/{church}/sync-codename', [Controllers\ChurchController::class, 'syncCodeName'])->name('churches.sync-codename');
     Route::post('parishes/{parish}/sync-codename', [Controllers\ParishController::class, 'syncCodeName'])->name('parishes.sync-codename');
-    Route::post('sub-parishes/{subParish}/sync-codename', [Controllers\SubParishController::class, 'syncCodeName'])->name('sub-parishes.sync-codename');
+    Route::post('sub-parishes/{sub_parish}/sync-codename', [Controllers\SubParishController::class, 'syncCodeName'])->name('sub-parishes.sync-codename');
     Route::post('dioceses/{diocese}/sync-codename', [Controllers\DioceseController::class, 'syncCodeName'])->name('dioceses.sync-codename');
 
     Route::apiResource('churches', Controllers\ChurchController::class)->except('destroy');
     Route::apiResource('dioceses', Controllers\DioceseController::class)->except('destroy');
     Route::apiResource('parishes', Controllers\ParishController::class)->except('destroy');
-    Route::apiResource('priests', Controllers\PriestController::class)->except('destroy');
+    Route::apiResource('priests', Controllers\PriestController::class)->except('show', 'destroy');
     Route::apiResource('sub-parishes', Controllers\SubParishController::class)->except('destroy');
-    Route::apiResource('activity-times', Controllers\ActivityTimeController::class);
-    Route::apiResource('activity-time-exceptions', Controllers\ActivityTimeExceptionController::class);
-    Route::apiResource('global-activity-time-exceptions', Controllers\GlobalActivityTimeExceptionController::class);
 
-    // Holidays - custom routes must come before apiResource to avoid route conflicts
-    Route::get('holidays/instances/{year}', [Controllers\HolidayController::class, 'instances'])->name('holidays.instances');
-    Route::get('holidays/in-range', [Controllers\HolidayController::class, 'inRange'])->name('holidays.in-range');
-    Route::get('holidays/check-date', [Controllers\HolidayController::class, 'checkDate'])->name('holidays.check-date');
+    Route::post('holidays/{holiday}/customise', Controllers\CustomiseHolidayController::class)->name('holidays.customise');
     Route::apiResource('holidays', Controllers\HolidayController::class);
+    Route::get('public-holidays/review/{year}', [Controllers\PublicHolidayReviewController::class, 'show'])->whereNumber('year')->name('public-holidays.review');
+    Route::post('public-holidays/review', [Controllers\PublicHolidayReviewController::class, 'store'])->name('public-holidays.review.store');
+    Route::apiResource('public-holidays', Controllers\PublicHolidayController::class)->except('show');
 
-    // Schedule Periods - custom routes must come before apiResource to avoid route conflicts
-    Route::get('schedule-periods/current', [Controllers\SchedulePeriodController::class, 'current'])->name('schedule-periods.current');
-    Route::get('schedule-periods/upcoming', [Controllers\SchedulePeriodController::class, 'upcoming'])->name('schedule-periods.upcoming');
-    Route::get('schedule-periods/check-overlap', [Controllers\SchedulePeriodController::class, 'checkOverlap'])->name('schedule-periods.check-overlap');
-    Route::apiResource('schedule-periods', Controllers\SchedulePeriodController::class);
+    Route::apiResource('churches.schedules', Controllers\ScheduleController::class)->shallow()->except('show');
+    Route::apiResource('special-days', Controllers\SpecialDayController::class)->except('show');
 
-    // Activity Schedules v2
-    Route::apiResource('activity-schedules', Controllers\ActivityScheduleController::class);
-    Route::apiResource('one-time-activities', Controllers\OneTimeActivityController::class);
-    Route::apiResource('schedule-rules', Controllers\ScheduleRuleController::class);
-    Route::apiResource('schedule-overrides', Controllers\ScheduleOverrideController::class);
-    Route::apiResource('liturgical-schedules', Controllers\LiturgicalScheduleController::class);
-
-    // Adoration Chapel (nested under churches - one per church)
-    Route::get('churches/{church}/adoration-chapel', [Controllers\AdorationChapelController::class, 'show'])->name('churches.adoration-chapel.show');
-    Route::post('churches/{church}/adoration-chapel', [Controllers\AdorationChapelController::class, 'store'])->name('churches.adoration-chapel.store');
-    Route::put('churches/{church}/adoration-chapel', [Controllers\AdorationChapelController::class, 'update'])->name('churches.adoration-chapel.update');
-    Route::delete('churches/{church}/adoration-chapel', [Controllers\AdorationChapelController::class, 'destroy'])->name('churches.adoration-chapel.destroy');
-
-    // Adoration Chapel Schedules (nested under chapel - individual CRUD)
-    Route::post('churches/{church}/adoration-chapel/schedules', [Controllers\AdorationChapelScheduleController::class, 'store'])->name('churches.adoration-chapel.schedules.store');
-    Route::put('churches/{church}/adoration-chapel/schedules/{schedule}', [Controllers\AdorationChapelScheduleController::class, 'update'])->name('churches.adoration-chapel.schedules.update');
-    Route::delete('churches/{church}/adoration-chapel/schedules/{schedule}', [Controllers\AdorationChapelScheduleController::class, 'destroy'])->name('churches.adoration-chapel.schedules.destroy');
-
-    // Adoration Chapel Exceptions (nested under chapel)
-    Route::post('churches/{church}/adoration-chapel/exceptions', [Controllers\AdorationChapelExceptionController::class, 'store'])->name('churches.adoration-chapel.exceptions.store');
-    Route::put('churches/{church}/adoration-chapel/exceptions/{exception}', [Controllers\AdorationChapelExceptionController::class, 'update'])->name('churches.adoration-chapel.exceptions.update');
-    Route::delete('churches/{church}/adoration-chapel/exceptions/{exception}', [Controllers\AdorationChapelExceptionController::class, 'destroy'])->name('churches.adoration-chapel.exceptions.destroy');
-
-    // ACL - Team-scoped roles (authorization handled in form requests)
-    Route::apiResource('roles', Controllers\Acl\RolesController::class)->only('index', 'show', 'store', 'update', 'destroy');
-    Route::apiResource('user.roles', Controllers\Acl\UserRolesController::class)->only('index', 'store');
+    Route::apiResource('roles', Controllers\Acl\RolesController::class)->except('show');
+    Route::get('permissions/categories', [Controllers\Acl\PermissionsController::class, 'categories'])->name('permissions.categories');
 });

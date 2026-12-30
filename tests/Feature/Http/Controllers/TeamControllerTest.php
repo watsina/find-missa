@@ -1,73 +1,81 @@
 <?php
 
-namespace Tests\Feature\Http\Controllers;
-
+use App\Models\Role;
 use App\Models\Team;
-use App\Actions\Teams\CreateTeam;
-use App\Actions\Teams\UpdateTeamName;
+use App\Models\User;
+use App\Models\TeamInvitation;
 
-test('index behaves as expected', function (): void {
-    $this->actingAsSuperAdminWithTeam();
+test('a super admin creates a team and starts working in it', function () {
+    $this->actingAsSuperAdmin();
 
-    // actingAsSuperAdminWithTeam() already creates 1 team for the user
-    Team::factory(3)->create();
+    $this->postJson(route('teams.store'), ['name' => 'Team Kenya', 'country' => 'Kenya'])
+        ->assertCreated()
+        ->assertJsonPath('data.name', 'Team Kenya');
 
-    $this->get('/api/v1/teams')
-        ->assertOk()
-        ->assertJsonCount(4, 'data');
+    $team = Team::firstWhere('country', 'Kenya');
+    expect($team->user_id)->toBe(auth()->id())
+        ->and(auth()->user()->fresh()->current_team_id)->toBe($team->id);
 });
 
-test('store works as expected', function () {
-    $this->actingAsSuperAdminWithTeam()
-        ->post('/api/v1/teams', [
-            'name' => 'Test Team',
-            'country' => 'Uganda',
-        ])
-        ->assertCreated();
+test('team owners cannot create more teams', function () {
+    $this->actingAsUserWithTeam();
+
+    $this->postJson(route('teams.store'), ['name' => 'Team Kenya', 'country' => 'Kenya'])->assertForbidden();
 });
 
-test('store uses the create team action...', function () {
-    $team = Team::factory()->create();
+test('each country has one team', function () {
+    $this->actingAsSuperAdmin();
+    Team::factory()->create(['country' => 'Kenya']);
 
-    $spy = $this->spy(CreateTeam::class);
-    $spy->shouldReceive('handle')->andReturn($team);
-
-    $this->actingAsSuperAdminWithTeam()
-        ->post('/api/v1/teams', [
-            'name' => 'Test Team',
-            'country' => 'Uganda',
-        ]);
-
-    $spy->shouldHaveReceived('handle');
+    $this->postJson(route('teams.store'), ['name' => 'Another', 'country' => 'Kenya'])->assertJsonValidationErrors('country');
+    $this->postJson(route('teams.store'), ['name' => 'Another', 'country' => 'Narnia'])->assertJsonValidationErrors('country');
 });
 
-test('show behaves as expected', function (): void {
-    $this->actingAsSuperAdminWithTeam();
+test('the owner sees members with their roles in this team only, and pending invitations', function () {
+    $this->actingAsUserWithTeam();
+    $team = auth()->user()->currentTeam;
 
-    $team = Team::factory()->create();
+    $member = User::factory()->memberOf($team)->create();
+    $otherTeam = Team::factory()->create();
+    $otherTeam->members()->attach($member);
+    \DB::table('user_roles')->insert([
+        'user_id' => $member->id,
+        'role_id' => \DB::table('roles')->insertGetId(['team_id' => $otherTeam->id, 'name' => 'elsewhere']),
+    ]);
+    TeamInvitation::factory()->create(['role_id' => Role::factory()->create()->id]);
 
-    $this->getJson('/api/v1/teams/'.$team->id)
-        ->assertOk()
-        ->assertJsonStructure([]);
+    $response = $this->getJson(route('team.show'))->assertOk()
+        ->assertJsonCount(1, 'data.invitations')
+        ->assertJsonPath('data.owner.id', auth()->id());
+
+    $row = collect($response->json('data.members'))->firstWhere('user.id', $member->id);
+    expect($row['user']['roles'])->toHaveCount(1);
 });
 
-test('update works as expected', function () {
-    $this->actingAsSuperAdminWithTeam();
-    $team = Team::factory()->create();
+test('members need a permission to open the team page', function () {
+    $this->actingAsMember();
+    $this->getJson(route('team.show'))->assertForbidden();
 
-    $this->put('/api/v1/teams/'.$team->id, [
-        'name' => 'Update Team',
-    ])->assertNoContent();
+    $this->actingAsMember('team-members.read');
+    $this->getJson(route('team.show'))->assertOk();
 });
 
-test('udpate uses the update team action...', function () {
-    $spy = $this->spy(UpdateTeamName::class);
+test('only the owner renames the team', function () {
+    $this->actingAsMember('team-members.write');
+    $this->putJson(route('team.update'), ['name' => 'Renamed'])->assertForbidden();
 
-    $team = Team::factory()->create();
-    $this->actingAsSuperAdminWithTeam()
-        ->put('/api/v1/teams/'.$team->id, [
-            'name' => 'Update Team',
-        ]);
+    $this->actingAsUserWithTeam();
+    $country = auth()->user()->currentTeam->country;
+    $this->putJson(route('team.update'), ['name' => 'Renamed', 'country' => 'Kenya'])->assertOk();
 
-    $spy->shouldHaveReceived('handle');
+    expect(auth()->user()->currentTeam->fresh())->name->toBe('Renamed')->country->toBe($country);
+});
+
+test('a new team gets a country that has no team yet', function () {
+    $this->actingAsSuperAdmin();
+    Team::factory()->create(['country' => 'Kenya']);
+
+    $countries = $this->getJson(route('countries.index'))->assertOk()->json('data');
+
+    expect($countries)->toContain('Rwanda', 'Réunion')->not->toContain('Kenya');
 });

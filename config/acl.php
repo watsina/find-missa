@@ -15,12 +15,9 @@ return [
         'parish' => 'Parish',
         'subParish' => 'Sub Parish',
         'church' => 'Church',
-        'activityTime' => 'Activity Time',
+        'schedule' => 'Schedules',
         'priest' => 'Priest',
         'holiday' => 'Holiday',
-        'schedulePeriod' => 'Schedule Period',
-        'globalException' => 'Global Exceptions',
-        'team' => 'Team',
         'teamMember' => 'Team Member',
         'role' => 'Roles & Permissions',
         'data' => 'Data Import/Export',
@@ -53,9 +50,9 @@ return [
             ['name' => 'churches.write', 'description' => 'Create and update church(es)'],
             ['name' => 'churches.read', 'description' => 'View church(es)'],
         ],
-        'activityTime' => [
-            ['name' => 'activity-times.write', 'description' => 'Create and update activity time(s)'],
-            ['name' => 'activity-times.read', 'description' => 'View activity time(s)'],
+        'schedule' => [
+            ['name' => 'schedules.write', 'description' => 'Create, update and delete schedules'],
+            ['name' => 'schedules.read', 'description' => 'View schedules'],
         ],
         'priest' => [
             ['name' => 'priests.write', 'description' => 'Create and update priest(s)'],
@@ -64,18 +61,6 @@ return [
         'holiday' => [
             ['name' => 'holidays.write', 'description' => 'Create and update holiday(s)'],
             ['name' => 'holidays.read', 'description' => 'View holiday(s)'],
-        ],
-        'schedulePeriod' => [
-            ['name' => 'schedule-periods.write', 'description' => 'Create and update schedule period(s)'],
-            ['name' => 'schedule-periods.read', 'description' => 'View schedule period(s)'],
-        ],
-        'globalException' => [
-            ['name' => 'global-exceptions.read', 'description' => 'View global activity exceptions'],
-            ['name' => 'global-exceptions.write', 'description' => 'Create and update global exceptions'],
-        ],
-        'team' => [
-            ['name' => 'teams.read', 'description' => 'View team(s)'],
-            ['name' => 'teams.write', 'description' => 'Create and update team(s)'],
         ],
         'teamMember' => [
             ['name' => 'team-members.read', 'description' => 'View team member(s)'],

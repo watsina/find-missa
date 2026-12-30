@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers\Auth;
 
-use Laravel\Fortify\Features;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Http\Requests\ProfileUpdateRequest;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 class ProfileController extends Controller
 {
@@ -15,24 +13,14 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): UserResource
     {
-        $data = $request->validated();
+        $user = $request->user();
 
-        if (isset($data['photo'])) {
-            $request->user()->updateprofilephoto($data['photo']);
+        if ($request->hasFile('photo')) {
+            $user->updateProfilePhoto($request->file('photo'));
         }
 
-        $request->user()->fill([
-            'name' => $data['name'],
-            'email' => $data['email'],
-        ]);
+        $user->update($request->safe(['name', 'email']));
 
-        if ($request->user()->isDirty('email') && $request->user() instanceof MustVerifyEmail && Features::enabled(Features::emailVerification())) {
-            $request->user()->email_verified_at = null;
-            $request->user()->sendEmailVerificationNotification();
-        }
-
-        $request->user()->save();
-
-        return new UserResource($request->user());
+        return new UserResource($user);
     }
 }

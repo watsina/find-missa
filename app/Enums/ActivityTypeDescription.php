@@ -2,15 +2,14 @@
 
 namespace App\Enums;
 
-use App\Concerns\EnumToArray;
+use Illuminate\Support\Str;
 
 enum ActivityTypeDescription: string
 {
-    use EnumToArray;
-
     case Mass = 'mass';
     case Confession = 'confession';
     case Adoration = 'adoration';
+    case AdorationChapel = 'adoration-chapel';
     case Benediction = 'benediction';
     case Exposition = 'exposition';
     case TraditionalLatinMass = 'traditional-latin-mass';
@@ -23,24 +22,21 @@ enum ActivityTypeDescription: string
     case ChristmasVigilMass = 'christmas-vigil-mass';
     case ChristmasMass = 'christmas-mass';
 
-    public static function getValidDescriptionsForType(string $type): array
+    public function label(): string
     {
-        return match ($type) {
-            ActivityType::Mass->value => [
-                self::Mass->value,
-                self::TraditionalLatinMass->value,
-                self::AnticipationMass->value,
-                self::MassOfTheLordsSupper->value,
-                self::GoodFridayService->value,
-                self::EasterVigilMass->value,
-                self::EasterMass->value,
-                self::EasterMondayMass->value,
-                self::ChristmasVigilMass->value,
-                self::ChristmasMass->value,
-            ],
-            ActivityType::Confession->value => [self::Confession->value],
-            ActivityType::Adoration->value => [self::Adoration->value, self::Exposition->value, self::Benediction->value],
-            default => [],
+        return match ($this) {
+            self::AdorationChapel => 'Adoration chapel',
+            self::MassOfTheLordsSupper => "Mass of the Lord's Supper",
+            default => Str::headline($this->value),
+        };
+    }
+
+    public function type(): ActivityType
+    {
+        return match ($this) {
+            self::Confession => ActivityType::Confession,
+            self::Adoration, self::AdorationChapel, self::Benediction, self::Exposition => ActivityType::Adoration,
+            default => ActivityType::Mass,
         };
     }
 }

@@ -3,54 +3,24 @@
 namespace App\Http\Controllers\Auth;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Response;
 use App\Http\Controllers\Controller;
-use Illuminate\Contracts\Auth\StatefulGuard;
-use Laravel\Fortify\Actions\ConfirmPassword;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Auth;
 
 class OtherBrowserSessionsController extends Controller
 {
     /**
-     * Log out from other browser sessions.
+     * Log out everywhere except in this browser.
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * Laravel saves a new hash of the same password. Sanctum then ends every
+     * session that still has the old one, on its next request.
      */
-    public function destroy(Request $request, StatefulGuard $guard)
+    public function destroy(Request $request): Response
     {
-        $confirmed = app(ConfirmPassword::class)(
-            $guard,
-            $request->user(),
-            $request->password
-        );
+        $validated = $request->validate(['password' => ['required', 'current_password']]);
 
-        if (! $confirmed) {
-            throw ValidationException::withMessages([
-                'password' => __('The password is incorrect.'),
-            ]);
-        }
-
-        $guard->logoutOtherDevices($request->password);
-
-        $this->deleteOtherSessionRecords($request);
+        Auth::logoutOtherDevices($validated['password']);
 
         return response()->noContent();
-    }
-
-    /**
-     * Delete the other browser session records from storage.
-     *
-     * @return void
-     */
-    protected function deleteOtherSessionRecords(Request $request)
-    {
-        if (config('session.driver') !== 'database') {
-            return;
-        }
-
-        DB::connection(config('session.connection'))->table(config('session.table', 'sessions'))
-            ->where('user_id', $request->user()->getAuthIdentifier())
-            ->where('id', '!=', $request->session()->getId())
-            ->delete();
     }
 }

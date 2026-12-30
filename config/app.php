@@ -54,8 +54,6 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
-    'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
-
     'asset_url' => env('ASSET_URL'),
 
     /*
@@ -70,6 +68,18 @@ return [
     */
 
     'profile_photo_disk' => 'public',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Public API
+    |--------------------------------------------------------------------------
+    |
+    | The public API only answers our own pages. Turn this off to log requests
+    | from elsewhere without refusing them, for example on staging.
+    |
+    */
+
+    'block_other_sites' => env('BLOCK_OTHER_SITES', true),
 
     /*
     |--------------------------------------------------------------------------

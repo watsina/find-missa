@@ -15,7 +15,13 @@ export default defineConfig(({ mode }) => {
       alias: {
         '@': fileURLToPath(new URL('./ui', import.meta.url)),
       },
-      extensions: ['.gql', '.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue'],
+      extensions: ['.js', '.vue'],
+    },
+    // Find every package before the first page opens. Otherwise the dev server
+    // finds them one page at a time, and reloads the page for each.
+    optimizeDeps: {
+      entries: ['ui/**/*.{js,vue}'],
+      exclude: ['vuetify'],
     },
     css: {
       preprocessorOptions: {
@@ -27,7 +33,6 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'esnext',
       minify: 'esbuild',
-      rollupOptions: {},
     },
     plugins: [
       laravel({

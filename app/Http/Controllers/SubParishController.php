@@ -2,69 +2,53 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Church;
 use App\Models\SubParish;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\SubParishRequest;
 use App\Http\Resources\SubParishResource;
-use App\Http\Resources\SubParishCollection;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class SubParishController extends Controller
 {
-    public function index(Request $request): SubParishCollection
+    #[Authorize('viewAny', SubParish::class)]
+    public function index(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', SubParish::class);
-
-        $subParishes = SubParish::search($request->search)
-            ->query(fn ($q) => $q->with('parish')->withCount('churches'))
-            ->paginate($perPage = $this->getItemsPerPage($request), $pageName = 'page', $page = $request->page ?? 1);
-
-        return new SubParishCollection($subParishes);
+        return SubParishResource::collection(
+            SubParish::search($request->search)
+                ->query(fn ($query) => $query->with('parish')->withCount('churches'))
+                ->paginate($this->getItemsPerPage($request))
+        );
     }
 
+    #[Authorize('create', SubParish::class)]
     public function store(SubParishRequest $request): SubParishResource
     {
-        Gate::authorize('view', SubParish::class);
-
         $subParish = SubParish::create($request->validated());
 
-        $subParish->loadMissing('parish');
-
-        return new SubParishResource($subParish);
+        return new SubParishResource($subParish->load('parish'));
     }
 
-    public function show(Request $request, SubParish $subParish): SubParishResource
+    #[Authorize('view', 'sub_parish')]
+    public function show(SubParish $subParish): SubParishResource
     {
-        Gate::authorize('view', $subParish);
+        $this->loadVisible($subParish, ['churches' => Church::class]);
 
-        $subParish->loadMissing('parish', 'churches');
-
-        return new SubParishResource($subParish);
+        return new SubParishResource($subParish->load('parish'));
     }
 
+    #[Authorize('update', 'sub_parish')]
     public function update(SubParishRequest $request, SubParish $subParish): SubParishResource
     {
-        Gate::authorize('update', $subParish);
-
         $subParish->update($request->validated());
 
-        return new SubParishResource($subParish);
+        return new SubParishResource($subParish->load('parish'));
     }
 
-    public function destroy(Request $request, SubParish $subParish): Response
+    #[Authorize('update', 'sub_parish')]
+    public function syncCodeName(SubParish $subParish): SubParishResource
     {
-        Gate::authorize('delete', $subParish);
-
-        $subParish->delete();
-
-        return response()->noContent();
-    }
-
-    public function syncCodeName(Request $request, SubParish $subParish): SubParishResource
-    {
-        Gate::authorize('update', $subParish);
-
         $subParish->generateCodeName();
         $subParish->save();
 

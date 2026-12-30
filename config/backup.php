@@ -20,13 +20,20 @@ return [
          */
         'name' => env('BACKUP_FOLDER', 'production'),
 
+        /*
+         * A URL to visit after each successful backup, from a service such as
+         * healthchecks.io. The service warns you when the visits stop, which is
+         * the only way to notice that the scheduler itself no longer runs.
+         */
+        'heartbeat_url' => env('BACKUP_HEARTBEAT_URL'),
+
         'source' => [
             'files' => [
                 /*
                  * The list of directories and files that will be included in the backup.
                  */
                 'include' => [
-                    base_path(),
+                    storage_path('app/public'),
                 ],
 
                 /*
@@ -34,10 +41,7 @@ return [
                  *
                  * Directories used by the backup process will automatically be excluded.
                  */
-                'exclude' => [
-                    base_path('vendor'),
-                    base_path('node_modules'),
-                ],
+                'exclude' => [],
 
                 /*
                  * Determines if symlinks should be followed.
@@ -54,7 +58,7 @@ return [
                  * Set to `null` to include complete absolute path
                  * Example: base_path()
                  */
-                'relative_path' => null,
+                'relative_path' => storage_path('app'),
             ],
 
             /*
@@ -187,6 +191,11 @@ return [
         'encryption' => 'default',
 
         /*
+         * Open the archive after it's made, to check that it isn't broken.
+         */
+        'verify_backup' => true,
+
+        /*
          * The number of attempts, in case the backup command encounters an exception
          */
         'tries' => 1,
@@ -272,17 +281,6 @@ return [
                 MaximumStorageInMegabytes::class => 5000,
             ],
         ],
-
-        /*
-        [
-            'name' => 'name of the second app',
-            'disks' => ['local', 's3'],
-            'health_checks' => [
-                \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays::class => 1,
-                \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes::class => 5000,
-            ],
-        ],
-        */
     ],
 
     'cleanup' => [

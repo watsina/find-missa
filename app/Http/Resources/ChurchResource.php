@@ -5,10 +5,13 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin \App\Models\Church
+ */
 class ChurchResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
+     * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
@@ -32,7 +35,6 @@ class ChurchResource extends JsonResource
             'parishable_type' => $this->parishable_type,
             'parish' => $this->whenLoaded('parishable'),
             'priest_id' => $this->priest_id,
-            'activities' => ActivityTimeResource::collection($this->whenLoaded('activities')),
         ];
     }
 }

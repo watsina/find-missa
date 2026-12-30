@@ -1,116 +1,74 @@
 <script setup>
-  import { ref, reactive, nextTick } from 'vue';
+  import { ref } from 'vue';
+  import { http, notify, useForm } from '@/plugins';
   import DialogModal from './DialogModal.vue';
-  import InputError from './InputError.vue';
   import PrimaryButton from './PrimaryButton.vue';
   import SecondaryButton from './SecondaryButton.vue';
   import TextInput from './TextInput.vue';
-  import http from '@/plugins/http';
 
+  /**
+   * Put a button in this component to ask for the password before it works.
+   * Fortify remembers the answer for a while, so it isn't asked every time.
+   */
   const emit = defineEmits(['confirmed']);
 
-  defineProps({
-    title: {
-      type: String,
-      default: 'Confirm Password',
-    },
-    content: {
-      type: String,
-      default: 'For your security, please confirm your password to continue.',
-    },
-    button: {
-      type: String,
-      default: 'Confirm',
-    },
-  });
+  const isAsking = ref(false);
+  const form = useForm({ password: '' });
 
-  const confirmingPassword = ref(false);
+  const start = async () => {
+    try {
+      const { data } = await http.get('/api/v1/user/confirmed-password-status');
+      data.confirmed ? emit('confirmed') : (isAsking.value = true);
+    } catch (error) {
+      notify.errorFromResponse(error);
+    }
+  };
 
-  const form = reactive({
-    password: '',
-    error: '',
-    processing: false,
-  });
+  const close = () => {
+    isAsking.value = false;
+    form.reset();
+    form.clearErrors();
+  };
 
-  const passwordInput = ref(null);
-
-  const startConfirmingPassword = () => {
-    http.get('/api/v1/user/confirmed-password-status').then((response) => {
-      if (response.data.confirmed) {
+  const confirm = () =>
+    form.post('/api/v1/user/confirm-password', {
+      onSuccess: () => {
+        close();
         emit('confirmed');
-      } else {
-        confirmingPassword.value = true;
-
-        setTimeout(() => passwordInput.value.focus(), 250);
-      }
+      },
     });
-  };
-
-  const confirmPassword = () => {
-    form.processing = true;
-
-    http
-      .post('/api/v1/user/confirm-password/', {
-        password: form.password,
-      })
-      .then(() => {
-        form.processing = false;
-
-        closeModal();
-        nextTick().then(() => emit('confirmed'));
-      })
-      .catch((error) => {
-        form.processing = false;
-        form.error = error.response.data.errors.password[0];
-        passwordInput.value.focus();
-      });
-  };
-
-  const closeModal = () => {
-    confirmingPassword.value = false;
-    form.password = '';
-    form.error = '';
-  };
 </script>
 
 <template>
   <span>
-    <span @click="startConfirmingPassword">
-      <slot />
-    </span>
+    <span @click="start"><slot /></span>
 
-    <DialogModal :show="confirmingPassword" @close="closeModal">
-      <template #title>
-        {{ title }}
-      </template>
+    <DialogModal v-if="isAsking" @close="close">
+      <template #title>Confirm your password</template>
 
       <template #content>
-        {{ content }}
-
-        <div class="tw:mt-4">
+        <form id="confirm-password" @submit.prevent="confirm">
+          <p class="tw:mb-4">Please enter your password to continue.</p>
           <TextInput
-            ref="passwordInput"
             v-model="form.password"
-            class="tw:block tw:w-3/4 tw:mt-1"
-            placeholder="Password"
+            autocomplete="current-password"
+            autofocus
+            :error="form.errors.password"
+            label="Password"
             type="password"
-            @keyup.enter="confirmPassword"
           />
-
-          <InputError class="tw:mt-2" :message="form.error" />
-        </div>
+        </form>
       </template>
 
       <template #footer>
-        <SecondaryButton @click="closeModal"> Cancel </SecondaryButton>
-
+        <SecondaryButton @click="close">Cancel</SecondaryButton>
         <PrimaryButton
           class="tw:ml-3"
-          :class="{ 'tw:opacity-25': form.processing }"
-          :disabled="form.processing"
-          @click="confirmPassword"
+          form="confirm-password"
+          :loading="form.processing"
+          type="submit"
         >
-          {{ button }}
+          Confirm
         </PrimaryButton>
       </template>
     </DialogModal>

@@ -5,61 +5,23 @@ namespace App\Policies;
 use App\Models\Team;
 use App\Models\User;
 
+/**
+ * Only super admins create teams, and they skip policies altogether.
+ */
 class TeamPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
-    {
-        return $user->can('teams.read');
-    }
-
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, Team $team): bool
     {
-        return $user->can('teams.read');
+        return $user->ownsTeam($team) || $user->can('team-members.read');
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return $user->can('teams.write');
+        return false;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Team $team): bool
     {
-        return $user->can('teams.write');
-    }
-
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Team $team): bool
-    {
-        return $user->is_admin;
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Team $team): bool
-    {
-        return $user->is_admin;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Team $team): bool
-    {
-        return $user->is_admin;
+        return $user->ownsTeam($team);
     }
 }

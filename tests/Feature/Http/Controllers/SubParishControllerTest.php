@@ -1,87 +1,41 @@
 <?php
 
-namespace Tests\Feature\Http\Controllers;
-
+use App\Models\Church;
+use App\Models\Parish;
 use App\Models\SubParish;
 
-use function Pest\Laravel\get;
-use function Pest\Laravel\put;
-use function Pest\Laravel\post;
-use function Pest\Laravel\delete;
+beforeEach(fn () => $this->actingAsUserWithTeam());
 
-use App\Http\Requests\SubParishRequest;
-use App\Http\Controllers\SubParishController;
+test('sub-parishes are listed with their parish, and how many churches they have', function () {
+    $subParish = SubParish::factory()->create();
+    Church::factory()->for($subParish, 'parishable')->create();
 
-use function Pest\Laravel\assertModelMissing;
-
-beforeEach(fn () => $this->actingAsSuperAdminWithTeam());
-
-test('index behaves as expected', function (): void {
-    $subParishes = SubParish::factory()->count(3)->create();
-
-    $response = get(route('sub-parishes.index'));
-
-    $response->assertOk();
-    $response->assertJsonStructure([]);
+    $this->getJson(route('sub-parishes.index'))
+        ->assertOk()
+        ->assertJsonPath('data.0.parish.name', $subParish->parish->name)
+        ->assertJsonPath('data.0.churches_count', 1);
 });
 
-test('store uses form request validation')
-    ->assertActionUsesFormRequest(
-        SubParishController::class,
-        'store',
-        SubParishRequest::class
-    );
+test('a sub-parish is added to a parish', function () {
+    $parish = Parish::factory()->create();
+    $data = ['name' => 'Bukoto', 'parish_id' => $parish->id, 'city' => 'Ntinda', 'district' => 'Kampala'];
 
-test('store saves', function (): void {
-    $data = SubParish::factory()->raw();
+    $this->postJson(route('sub-parishes.store'), $data)->assertCreated()->assertJsonPath('data.parish.id', $parish->id);
 
-    $response = post(route('sub-parishes.store'), $data);
-
-    $response->assertCreated();
-    $response->assertJsonStructure([]);
-
-    $subParishes = SubParish::query()
-        ->where('name', $data['name'])
-        ->get();
-    expect($subParishes)->toHaveCount(1);
+    $this->assertDatabaseHas('sub_parishes', [...$data, 'code_name' => 'bukoto-ntinda', 'team_id' => $parish->team_id]);
 });
 
-test('show behaves as expected', function (): void {
+test('a sub-parish shows its churches', function () {
+    $subParish = SubParish::factory()->create();
+    $church = Church::factory()->for($subParish, 'parishable')->create();
+
+    $this->getJson(route('sub-parishes.show', $subParish))->assertOk()->assertJsonPath('data.churches.0.id', $church->id);
+});
+
+test('a sub-parish is updated', function () {
     $subParish = SubParish::factory()->create();
 
-    $response = get(route('sub-parishes.show', $subParish));
+    $this->putJson(route('sub-parishes.update', $subParish), [...$subParish->only('parish_id', 'city', 'district'), 'name' => 'Bukoto'])->assertOk();
 
-    $response->assertOk();
-    $response->assertJsonStructure([]);
+    expect($subParish->fresh()->name)->toBe('Bukoto');
 });
-
-test('update uses form request validation')
-    ->assertActionUsesFormRequest(
-        SubParishController::class,
-        'update',
-        SubParishRequest::class
-    );
-
-test('update behaves as expected', function (): void {
-    $subParish = SubParish::factory()->create();
-    $data = SubParish::factory()->raw();
-
-    $response = put(route('sub-parishes.update', $subParish), $data);
-
-    $response->assertOk();
-    $response->assertJsonStructure([]);
-
-    $subParish->refresh();
-
-    expect($data['name'])->toEqual($subParish->name);
-});
-
-test('destroy deletes and responds with', function (): void {
-    $subParish = SubParish::factory()->create();
-
-    $response = delete(route('sub-parishes.destroy', $subParish));
-
-    $response->assertNoContent();
-
-    assertModelMissing($subParish);
-})->todo('Not supported at the moment.');

@@ -2,22 +2,21 @@
 
 namespace App\Listeners;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Login;
 
+/**
+ * Picks a team for people who don't have one yet, or lost access to theirs.
+ */
 class SetCurrentTeamOnLogin
 {
-    /**
-     * Handle the event.
-     */
-    public function handle(Login $event)
+    public function handle(Login $event): void
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = $event->user;
-        // check if tht user has a current team, if not set the team for them
-        if (! $user->current_team_id && $team = $user->allTeams()->first()) {
-            return $user->switchTeam($team);
-        }
 
-        session()->put('current_team_id', $user?->current_team_id);
+        if (! $user->currentTeam || ! $user->canAccessTeam($user->currentTeam)) {
+            $user->switchTeam($user->allTeams()->first());
+        }
     }
 }

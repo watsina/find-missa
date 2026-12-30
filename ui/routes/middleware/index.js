@@ -1,28 +1,18 @@
 import useAuthStore from '@/stores/useAuthStore';
 
-export async function ensureUserIsAuthorized(to, from, next) {
-  if (['errors.404', 'errors.403'].includes(to.name) || to?.meta?.requiresAuth === false) {
-    return next();
+/**
+ * Pages are for signed-in users, unless their route says otherwise in `meta`:
+ * - `requiresAuth: false` is open to everyone.
+ * - `guestOnly: true` is for signing in, so signed-in users go to the dashboard.
+ */
+export function ensureUserIsAuthorized(to, from, next) {
+  const { hasUser } = useAuthStore();
+
+  if (to.meta.guestOnly) {
+    return next(hasUser ? { name: 'dashboard.index' } : undefined);
   }
 
-  const store = useAuthStore();
-
-  const isNavigatingToLogin = to.name === 'auth.login';
-  const isNavigatingToTwoFactor = to.name === 'auth.two-factor-challenge';
-  const isNavigatingToForgotPassword = to.name === 'auth.forgot-password';
-  const isNavigatingToResetPassword = to.name === 'auth.reset-password';
-
-  const isNonAuthRoute =
-    isNavigatingToTwoFactor ||
-    isNavigatingToLogin ||
-    isNavigatingToForgotPassword ||
-    isNavigatingToResetPassword;
-
-  if (isNonAuthRoute && store.hasUser) {
-    return next({ name: 'dashboard.index' });
-  }
-
-  if (!isNonAuthRoute && !store.hasUser) {
+  if (to.meta.requiresAuth !== false && !hasUser) {
     return next({ name: 'auth.login' });
   }
 

@@ -8,22 +8,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 trait BelongsToTeam
 {
-    /**
-     * The "booted" method of the model.
-     *
-     * @return void
-     */
-    protected static function bootBelongsToTeam()
+    protected static function bootBelongsToTeam(): void
     {
         static::addGlobalScope(new TeamScope);
 
+        // Whatever a request sends, new records belong to the team it works in.
         static::creating(function ($model) {
-            if ($teamId = session()->get('current_team_id')) {
+            if ($teamId = Team::currentId()) {
                 $model->team_id = $teamId;
             }
         });
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);

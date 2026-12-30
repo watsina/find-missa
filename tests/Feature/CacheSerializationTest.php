@@ -2,35 +2,27 @@
 
 use App\Models\User;
 use App\Models\Church;
-use App\Models\Parish;
 use Livewire\Livewire;
-use App\Models\Diocese;
-use App\Models\Holiday;
-use App\Models\SubParish;
-use App\Models\ActivitySchedule;
-use App\Services\HolidayService;
+use App\Models\Schedule;
+use App\Enums\DayPattern;
+use Carbon\CarbonImmutable;
+use App\Calendar\DaySchedule;
 use Laravel\Pulse\Facades\Pulse;
-
-use function Pest\Laravel\getJson;
-
 use Illuminate\Support\Facades\Cache;
-use App\Services\ActivityScheduleService;
 use Laravel\Pulse\Livewire as PulseLivewire;
 
 beforeEach(function () {
-    config(['cache.stores.array.serialize' => true]);
-    Cache::purge('array');
     Cache::flush();
 });
 
-test('easter date can be cached and retrieved with strict serializable_classes', function () {
-    $service = app(HolidayService::class);
+test('a calculated day can be cached and retrieved with strict serializable_classes', function () {
+    $schedule = Schedule::factory()->at(Church::factory()->create())->on(DayPattern::Daily)->create();
 
-    $first = $service->getEasterDate(2026);
-    $second = $service->getEasterDate(2026);
+    $first = DaySchedule::get($schedule->team, CarbonImmutable::today());
+    $second = DaySchedule::get($schedule->team, CarbonImmutable::today());
 
-    expect($first->toDateString())->toBe('2026-04-05');
-    expect($second->toDateString())->toBe('2026-04-05');
+    expect($second)->toBe($first)
+        ->and($second['activities'])->toHaveCount(1);
 });
 
 test('user info and permissions can be cached and retrieved with strict serializable_classes', function () {
@@ -45,50 +37,10 @@ test('user info and permissions can be cached and retrieved with strict serializ
     expect($second['permissions'])->toBe($first['permissions']);
 });
 
-test('holiday info endpoint can be cached and retrieved with strict serializable_classes', function () {
-    Holiday::factory()->christmas()->create();
-
-    $first = getJson(route('holiday-info', ['date' => '2026-12-25']))->assertOk()->json();
-    $second = getJson(route('holiday-info', ['date' => '2026-12-25']))->assertOk()->json();
-
-    expect($second)->toBe($first);
-    expect($second['is_holiday'])->toBeTrue();
-});
-
-test('activity schedule search church query cache works with strict serializable_classes', function () {
-    $diocese = Diocese::factory()->create(['name' => 'Kampala Archdiocese']);
-    $parish = Parish::factory()->create(['name' => 'Ntinda Parish', 'diocese_id' => $diocese->id]);
-    $subParish = SubParish::factory()->create(['name' => 'Bukoto Sub-Parish', 'parish_id' => $parish->id]);
-
-    $parishChurch = Church::factory()->create([
-        'parishable_type' => $parish->getMorphClass(),
-        'parishable_id' => $parish->id,
-        'team_id' => $diocese->team_id,
-    ]);
-
-    $subParishChurch = Church::factory()->create([
-        'parishable_type' => $subParish->getMorphClass(),
-        'parishable_id' => $subParish->id,
-        'team_id' => $diocese->team_id,
-    ]);
-
-    ActivitySchedule::factory()->recycle($parishChurch)->sunday()->create(['type' => 'mass', 'start_time' => '09:00']);
-    ActivitySchedule::factory()->recycle($subParishChurch)->sunday()->create(['type' => 'mass', 'start_time' => '11:00']);
-
-    $service = app(ActivityScheduleService::class);
-    $sunday = now()->next('Sunday');
-
-    $first = $service->searchActivities($sunday, ['mass']);
-    $second = $service->searchActivities($sunday, ['mass']);
-
-    expect($first)->toHaveCount(2);
-    expect($second)->toHaveCount(2);
-});
-
 test('pulse dashboard cards render from cache with strict serializable_classes', function (string $card) {
     Pulse::record(
         type: 'exception',
-        key: json_encode([\RuntimeException::class, 'app/Services/HolidayService.php:25']),
+        key: json_encode([\RuntimeException::class, 'app/Calendar/DaySchedule.php:25']),
         timestamp: now()->timestamp,
         value: now()->timestamp,
     )->max()->count();

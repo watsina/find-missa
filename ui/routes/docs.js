@@ -1,12 +1,8 @@
 export default [
   {
-    path: 'docs',
-    name: 'docs.index',
-    component: () => import('@/pages/docs/Index'),
-  },
-  {
-    path: 'docs/:section',
-    name: 'docs.section',
+    path: 'docs/:section?',
+    name: 'docs',
+    meta: { title: 'Help' },
     props: true,
     component: () => import('@/pages/docs/Index'),
   },

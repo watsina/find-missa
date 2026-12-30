@@ -2,83 +2,43 @@
 
 namespace App\Http\Resources;
 
-use App\Models\Parish;
 use App\Models\SubParish;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Resource for church data in public-facing APIs.
- * Excludes internal IDs and sensitive relationships.
+ * What visitors see of a church.
  */
 class PublicChurchResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
-     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'code_name' => $this->code_name,
-            'type' => $this->type,
-            'coordinates' => $this->when($this->longitude || $this->latitude, "($this->latitude, $this->longitude)"),
-            'street_address' => $this->street_address,
-            'city' => $this->city,
-            'district' => $this->district,
-            'postal_address' => $this->postal_address,
-            'contact_email' => $this->contact_email,
-            'website_url' => $this->website_url,
-            'google_maps_link' => $this->google_maps_link,
-            'contact_phone' => $this->contact_phone,
-            'longitude' => $this->longitude,
-            'latitude' => $this->latitude,
-            'hierarchy' => $this->buildHierarchy(),
+            ...$this->resource->only(
+                'name', 'code_name', 'street_address', 'city', 'district', 'postal_address', 'contact_email',
+                'contact_phone', 'website_url', 'google_maps_link', 'latitude', 'longitude',
+            ),
+            ...$this->parishAndDiocese(),
         ];
     }
 
     /**
-     * Build the parish hierarchy with names only.
+     * A church belongs to a parish, or to a sub-parish of one.
      *
-     * @return array<string, string|null>
+     * @return array{sub_parish: ?string, parish: ?string, diocese: ?string}
      */
-    protected function buildHierarchy(): array
+    private function parishAndDiocese(): array
     {
-        $parishable = $this->parishable;
-
-        if ($parishable === null) {
-            return [
-                'sub_parish' => null,
-                'parish' => null,
-                'diocese' => null,
-            ];
-        }
-
-        // Church belongs directly to a Parish
-        if ($parishable instanceof Parish) {
-            return [
-                'sub_parish' => null,
-                'parish' => $parishable->name,
-                'diocese' => $parishable->diocese?->name,
-            ];
-        }
-
-        // Church belongs to a SubParish
-        if ($parishable instanceof SubParish) {
-            return [
-                'sub_parish' => $parishable->name,
-                'parish' => $parishable->parish?->name,
-                'diocese' => $parishable->parish?->diocese?->name,
-            ];
-        }
+        $parishable = $this->resource->parishable;
+        $parish = $this->resource->parish;
 
         return [
-            'sub_parish' => null,
-            'parish' => null,
-            'diocese' => null,
+            'sub_parish' => $parishable instanceof SubParish ? $parishable->name : null,
+            'parish' => $parish?->name,
+            'diocese' => $parish?->diocese?->name,
         ];
     }
 }

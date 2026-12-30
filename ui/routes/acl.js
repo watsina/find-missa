@@ -1,8 +1,8 @@
 export default [
   {
-    path: '/roles-permissions',
+    path: 'roles-permissions',
     name: 'acl.index',
-    props: true,
+    meta: { title: 'Roles and permissions' },
     component: () => import('@/pages/acl/RolesPermissions'),
   },
 ];

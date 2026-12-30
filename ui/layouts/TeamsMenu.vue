@@ -2,8 +2,7 @@
   import { computed } from 'vue';
   import useAuthStore from '@/stores/useAuthStore';
   import { mdiCheckCircleOutline, mdiUnfoldMoreHorizontal } from '@mdi/js';
-  import { http } from '@/plugins';
-  import { notify } from '@/utils';
+  import { http, notify } from '@/plugins';
   import { useRouter } from 'vue-router';
 
   const authStore = useAuthStore();
@@ -11,9 +10,13 @@
   const router = useRouter();
 
   const authUser = computed(() => authStore.user);
-  const canCreateTeams = computed(() => authStore.hasPermission('teams.write'));
-  const hasManyTeams = computed(() => authStore.all_teams.length > 1);
-  const canViewTeam = computed(() => authStore.hasPermission('teams.read'));
+  const canCreateTeams = computed(() => authUser.value?.is_admin);
+  const canViewRoles = computed(() => authStore.hasPermission('roles.read'));
+  const canViewTeam = computed(() => authStore.hasPermission('team-members.read'));
+  const canManage = computed(() => canCreateTeams.value || canViewRoles.value || canViewTeam.value);
+  const hasOtherTeams = computed(() =>
+    authStore.all_teams.some((team) => team.id !== authUser.value?.current_team_id),
+  );
 
   const switchToTeam = (team) => {
     http
@@ -32,27 +35,19 @@
     <template #activator="{ props }">
       <v-btn v-bind="props">
         {{ authStore.current_team?.name || 'No team selected' }}
-        <v-icon v-if="canViewTeam || hasManyTeams" :icon="mdiUnfoldMoreHorizontal"></v-icon>
+        <v-icon v-if="canManage || hasOtherTeams" :icon="mdiUnfoldMoreHorizontal"></v-icon>
       </v-btn>
     </template>
-    <v-list v-if="canViewTeam || hasManyTeams" density="compact">
+    <v-list v-if="canManage || hasOtherTeams" density="compact">
       <!-- Team Settings -->
-      <template v-if="canViewTeam">
+      <template v-if="canManage">
         <v-list-subheader class="tw:text-gray-500! tw:hover:text-gray-700!">
           Manage Team
         </v-list-subheader>
-        <v-list-item
-          v-if="authUser?.is_admin"
-          class="tw:text-gray-700!"
-          :to="{ name: 'acl.index' }"
-        >
+        <v-list-item v-if="canViewRoles" class="tw:text-gray-700!" :to="{ name: 'acl.index' }">
           Roles and Permissions
         </v-list-item>
-        <v-list-item
-          v-if="authUser?.current_team_id"
-          class="tw:text-gray-700!"
-          :to="{ name: 'teams.show', params: { teamId: authUser.current_team_id } }"
-        >
+        <v-list-item v-if="canViewTeam" class="tw:text-gray-700!" :to="{ name: 'teams.show' }">
           Team Settings
         </v-list-item>
         <v-list-item v-if="canCreateTeams" class="tw:text-gray-700!" :to="{ name: 'teams.create' }">
@@ -60,7 +55,7 @@
         </v-list-item>
       </template>
       <!-- Team Switcher -->
-      <template v-if="hasManyTeams">
+      <template v-if="hasOtherTeams">
         <div class="tw:border-t tw:border-gray-200" />
         <v-list-subheader class="tw:text-gray-400">Switch Teams</v-list-subheader>
         <v-list-item v-for="team in authStore.all_teams" :key="team.id" @click="switchToTeam(team)">

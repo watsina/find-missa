@@ -1,195 +1,82 @@
 <script setup>
-  import { ref, computed, watch, onMounted, defineAsyncComponent } from 'vue';
-  import { useRoute, useRouter } from 'vue-router';
-  import { mdiMagnify, mdiBookOpenPageVariant, mdiChevronLeft } from '@mdi/js';
+  import { computed, defineAsyncComponent } from 'vue';
   import AppLayout from '@/layouts/AppLayout.vue';
-  import { useDocumentation } from '@/composables/useDocumentation';
-  import useAuthStore from '@/stores/useAuthStore';
-  import DocNavigation from './components/DocNavigation.vue';
-
-  // Section components - lazy loaded
-  const sectionComponents = {
-    'getting-started': () => import('./sections/GettingStarted.vue'),
-    dioceses: () => import('./sections/Dioceses.vue'),
-    parishes: () => import('./sections/Parishes.vue'),
-    'sub-parishes': () => import('./sections/SubParishes.vue'),
-    churches: () => import('./sections/Churches.vue'),
-    hierarchy: () => import('./sections/HierarchyOverview.vue'),
-    'regular-schedules': () => import('./sections/RegularSchedules.vue'),
-    'day-variations': () => import('./sections/DayVariations.vue'),
-    'one-time-activities': () => import('./sections/OneTimeActivities.vue'),
-    'schedule-periods': () => import('./sections/SchedulePeriods.vue'),
-    holidays: () => import('./sections/Holidays.vue'),
-    'liturgical-schedules': () => import('./sections/LiturgicalSchedules.vue'),
-    'schedule-exceptions': () => import('./sections/ScheduleExceptions.vue'),
-    'schedule-rules': () => import('./sections/ScheduleRules.vue'),
-    'global-exceptions': () => import('./sections/GlobalExceptions.vue'),
-    'adoration-chapels': () => import('./sections/AdorationChapels.vue'),
-    priests: () => import('./sections/Priests.vue'),
-    'team-management': () => import('./sections/TeamManagement.vue'),
-    'data-management': () => import('./sections/DataManagement.vue'),
-    faq: () => import('./sections/FAQ.vue'),
-  };
+  import SectionList from './SectionList.vue';
+  import { sections } from './sections';
 
   const props = defineProps({
-    section: {
-      type: String,
-      default: null,
-    },
+    /** The "id" of a section. Without it, the first one is shown. */
+    section: { type: String, default: '' },
   });
 
-  const route = useRoute();
-  const router = useRouter();
-  const authStore = useAuthStore();
-  const { searchQuery, searchResults, getAllSections, getSection, clearSearch } =
-    useDocumentation();
-
-  const isAdmin = computed(() => authStore.user?.is_admin);
-  const sections = computed(() => getAllSections(isAdmin.value));
-  const mobileNavOpen = ref(false);
-
-  const activeSection = computed(() => {
-    return props.section || 'getting-started';
-  });
-
-  const currentSectionData = computed(() => {
-    return getSection(activeSection.value);
-  });
-
-  const CurrentSectionComponent = computed(() => {
-    const loader = sectionComponents[activeSection.value];
-    if (loader) {
-      return defineAsyncComponent(loader);
-    }
-    return null;
-  });
-
-  function navigateToSection(sectionId) {
-    router.push({ name: 'docs.section', params: { section: sectionId } });
-    clearSearch();
-    mobileNavOpen.value = false;
-  }
-
-  function handleSearchSelect(sectionId) {
-    navigateToSection(sectionId);
-  }
-
-  // Watch for route changes to update active section
-  watch(
-    () => route.params.section,
-    (newSection) => {
-      if (!newSection && route.name === 'docs.index') {
-        // Default to getting-started if no section specified
-        router.replace({ name: 'docs.section', params: { section: 'getting-started' } });
-      }
-    },
-    { immediate: true },
+  const contents = Object.fromEntries(
+    sections.map(({ id, load }) => [id, defineAsyncComponent(load)]),
   );
 
-  onMounted(() => {
-    // If on index without section, redirect to getting-started
-    if (route.name === 'docs.index' && !props.section) {
-      router.replace({ name: 'docs.section', params: { section: 'getting-started' } });
-    }
-  });
+  const current = computed(() =>
+    props.section ? sections.find(({ id }) => id === props.section) : sections[0],
+  );
 </script>
 
 <template>
   <AppLayout>
     <template #head>
-      <div class="tw:flex tw:items-center tw:gap-2">
-        <v-icon :icon="mdiBookOpenPageVariant" size="small" />
-        <h2>Documentation</h2>
-      </div>
+      <h2>Help</h2>
     </template>
 
-    <v-container class="tw:py-4" fluid>
-      <v-row>
-        <!-- Mobile navigation toggle -->
-        <v-col class="tw:md:hidden" cols="12">
-          <v-btn
-            block
-            :prepend-icon="mdiChevronLeft"
-            variant="outlined"
-            @click="mobileNavOpen = !mobileNavOpen"
-          >
-            {{ currentSectionData?.title || 'Navigation' }}
-          </v-btn>
-        </v-col>
+    <v-container class="tw:grid tw:items-start tw:gap-6 tw:py-8 tw:md:grid-cols-[18rem_1fr]">
+      <v-card><SectionList :sections="sections" /></v-card>
 
-        <!-- Sidebar Navigation -->
-        <v-col :class="{ 'tw:hidden tw:md:block': !mobileNavOpen }" cols="12" lg="2" md="3">
-          <v-card class="tw:sticky tw:top-4" variant="flat">
-            <!-- Search -->
-            <v-text-field
-              v-model="searchQuery"
-              class="tw:mb-4"
-              clearable
-              density="compact"
-              hide-details
-              label="Search documentation..."
-              :prepend-inner-icon="mdiMagnify"
-              variant="outlined"
-            />
-
-            <!-- Search Results -->
-            <v-list v-if="searchResults.length > 0" class="tw:mb-4" density="compact">
-              <v-list-subheader>Search Results</v-list-subheader>
-              <v-list-item
-                v-for="result in searchResults"
-                :key="result.id"
-                :prepend-icon="result.icon"
-                :subtitle="result.description"
-                :title="result.title"
-                @click="handleSearchSelect(result.id)"
-              />
-            </v-list>
-
-            <!-- Navigation Tree -->
-            <DocNavigation
-              v-show="!searchQuery"
-              :active-section="activeSection"
-              :sections="sections"
-              @select="navigateToSection"
-            />
-          </v-card>
-        </v-col>
-
-        <!-- Main Content -->
-        <v-col cols="12" lg="10" md="9">
-          <v-card class="tw:p-4 tw:md:p-6" variant="flat">
-            <!-- Section Header -->
-            <div v-if="currentSectionData" class="tw:mb-6 tw:px-2 tw:pt-2">
-              <div class="tw:flex tw:items-center tw:gap-3 tw:mb-2">
-                <v-icon color="primary" :icon="currentSectionData.icon" size="large" />
-                <h1 class="tw:text-2xl tw:font-bold tw:text-gray-900">
-                  {{ currentSectionData.title }}
-                </h1>
-              </div>
-              <p class="tw:text-gray-600">{{ currentSectionData.description }}</p>
-            </div>
-
-            <v-divider class="tw:mb-6" />
-
-            <!-- Dynamic Section Content -->
-            <div class="tw:px-2">
-              <Suspense>
-                <template #default>
-                  <component :is="CurrentSectionComponent" v-if="CurrentSectionComponent" />
-                  <v-alert v-else type="info" variant="tonal">
-                    Documentation section not found. Please select a topic from the navigation.
-                  </v-alert>
-                </template>
-                <template #fallback>
-                  <div class="tw:flex tw:justify-center tw:py-8">
-                    <v-progress-circular color="primary" indeterminate />
-                  </div>
-                </template>
-              </Suspense>
-            </div>
-          </v-card>
-        </v-col>
-      </v-row>
+      <v-card v-if="current">
+        <article class="tw:p-6">
+          <h1 class="tw:text-2xl tw:font-semibold">{{ current.title }}</h1>
+          <component :is="contents[current.id]" class="help" />
+        </article>
+      </v-card>
+      <v-empty-state v-else text="Choose one from the list." title="This page doesn’t exist" />
     </v-container>
   </AppLayout>
 </template>
+
+<style scoped>
+  /* The sections are plain HTML, so that they are easy to write. */
+  .help {
+    max-width: 44rem;
+    line-height: 1.6;
+  }
+
+  .help :deep(h2) {
+    margin-top: 2rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .help :deep(:is(p, ul, ol, table)) {
+    margin-top: 0.75rem;
+  }
+
+  .help :deep(:is(ul, ol)) {
+    padding-left: 1.5rem;
+    list-style: disc;
+  }
+
+  .help :deep(ol) {
+    list-style: decimal;
+  }
+
+  .help :deep(li) {
+    margin-top: 0.25rem;
+  }
+
+  .help :deep(:is(th, td)) {
+    padding: 0.5rem 1rem 0.5rem 0;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .help :deep(a) {
+    color: rgb(var(--v-theme-primary));
+    text-decoration: underline;
+  }
+</style>

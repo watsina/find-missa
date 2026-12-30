@@ -1,0 +1,124 @@
+<script setup>
+  import { computed } from 'vue';
+  import DateInput from '@/components/DateInput.vue';
+  import FormModal from '@/components/FormModal.vue';
+  import SelectInput from '@/components/SelectInput.vue';
+  import TextInput from '@/components/TextInput.vue';
+  import TimeInput from '@/components/TimeInput.vue';
+  import { useRecordForm } from '@/composables';
+  import { ACTIVITIES, DAYS, DAY_PATTERNS, SEASONS, WEEKS } from '@/utils/scheduleOptions';
+
+  const props = defineProps({
+    schedule: { type: Object, default: null },
+    /** The type of a new schedule: mass, confession or adoration. */
+    type: { type: String, default: 'mass' },
+    /** Where the API adds a schedule for this church. */
+    url: { type: String, required: true },
+  });
+
+  const emit = defineEmits(['created', 'updated', 'close']);
+
+  const { form, title, submit } = useRecordForm({
+    url: props.schedule ? '/api/v1/schedules' : props.url,
+    label: 'Usual Time',
+    record: props.schedule,
+    fields: {
+      activity_type_description: props.type,
+      start_time: null,
+      end_time: null,
+      language: 'English',
+      note: null,
+      day_pattern: 'weekdays',
+      days_of_week: [],
+      week_of_month: 1,
+      season: null,
+      effective_from: null,
+      effective_until: null,
+    },
+    emit,
+  });
+
+  const isMass = computed(
+    () => ACTIVITIES.find(({ value }) => value === form.activity_type_description).type === 'mass',
+  );
+  const uses = (...patterns) => patterns.includes(form.day_pattern);
+</script>
+
+<template>
+  <FormModal
+    :is-saving="form.processing"
+    max-width="700"
+    :title="title"
+    two-columns
+    @close="emit('close')"
+    @submit="submit"
+  >
+    <SelectInput
+      v-model="form.activity_type_description"
+      class="tw:sm:col-span-2"
+      :error="form.errors.activity_type_description"
+      :items="ACTIVITIES"
+      label="What is it?*"
+    />
+
+    <SelectInput
+      v-model="form.day_pattern"
+      class="tw:sm:col-span-2"
+      :error="form.errors.day_pattern"
+      :items="DAY_PATTERNS"
+      label="When?*"
+    />
+    <SelectInput
+      v-if="uses('monthly-nth')"
+      v-model="form.week_of_month"
+      :error="form.errors.week_of_month"
+      :items="WEEKS"
+      label="Which week?*"
+    />
+    <SelectInput
+      v-if="uses('specific', 'monthly-nth')"
+      v-model="form.days_of_week"
+      chips
+      :class="{ 'tw:sm:col-span-2': !uses('monthly-nth') }"
+      :error="form.errors.days_of_week"
+      :items="DAYS"
+      label="Days*"
+      multiple
+    />
+    <TimeInput v-model="form.start_time" :error="form.errors.start_time" label="Start time*" />
+    <TimeInput
+      v-model="form.end_time"
+      clearable
+      :error="form.errors.end_time"
+      :label="isMass ? 'End time (visitors don\'t see it)' : 'End time'"
+    />
+
+    <TextInput v-model="form.language" :error="form.errors.language" label="Language" />
+    <TextInput v-model="form.note" :error="form.errors.note" label="Note for visitors" />
+
+    <SelectInput
+      v-model="form.season"
+      class="tw:sm:col-span-2"
+      clearable
+      :error="form.errors.season"
+      hint="In this season, it replaces the usual times on the same days."
+      :items="SEASONS"
+      label="Only in a season"
+      persistent-hint
+    />
+    <DateInput
+      v-model="form.effective_from"
+      clearable
+      :error="form.errors.effective_from"
+      label="First day"
+      variant="outlined"
+    />
+    <DateInput
+      v-model="form.effective_until"
+      clearable
+      :error="form.errors.effective_until"
+      label="Last day"
+      variant="outlined"
+    />
+  </FormModal>
+</template>

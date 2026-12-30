@@ -2,113 +2,87 @@
 
 namespace App\Http\Controllers\AppUsers;
 
+use App\Models\Team;
 use PostHog\PostHog;
-use App\Models\ActivityTime;
-use Illuminate\Support\Carbon;
+use App\Enums\ActivityType;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
+use App\Calendar\DaySchedule;
 use App\Http\Controllers\Controller;
-use Illuminate\Database\Eloquent\Builder;
-use App\Models\GlobalActivityTimeException;
 use App\Http\Requests\SearchActivitiesRequest;
-use App\Http\Resources\ActivityTimeDetailsResource;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class SearchActivitiesController extends Controller
 {
+    private const int PER_PAGE = 30;
+
     /**
-     * Handle the incoming request.
+     * Find what happens in a country on one day, from a certain time.
      */
-    public function __invoke(SearchActivitiesRequest $request)
+    public function __invoke(SearchActivitiesRequest $request): AnonymousResourceCollection
     {
-        $data = $request->validated();
+        $this->trackSearch($request);
 
-        if (config('services.posthog.enabled') && config('services.posthog.key')) {
-            PostHog::capture([
-                'distinctId' => $request->user()?->email ?? 'guest-user:'.sha1(session()->getId()),
-                'event' => 'home-page-search',
-                'properties' => [
-                    'ip' => $request->getClientIp(),
-                    'request_body' => $data,
-                ],
-                '$groups' => [
-                    'environment' => config('app.env'),
-                ],
-            ]);
+        $search = $request->safe();
+        $team = Team::forCountry($search['country'] ?? null);
+        $day = DaySchedule::get($team, CarbonImmutable::parse($search['date']));
+
+        $activities = collect($day['activities'])
+            ->where('type', $search['type'])
+            ->filter(fn (array $activity) => $this->isStillAhead($activity, $search['start_time'] ?? '00:00')
+                && $this->contains($activity['church']['name'], $search['church_name'] ?? null)
+                && $this->contains("{$activity['church']['district']}\n{$activity['church']['city']}", $search['district'] ?? null));
+
+        $page = $request->integer('page', 1);
+
+        return JsonResource::collection(new LengthAwarePaginator(
+            $activities->forPage($page, self::PER_PAGE)->values(),
+            $activities->count(),
+            self::PER_PAGE,
+            $page
+        ))->additional(['churches' => $activities->unique('church.code_name')->count(), 'day' => [
+            'date' => $search['date'],
+            'country' => $team->country,
+            'holidays' => $day['holidays'],
+            'public_holiday' => $day['public_holiday'],
+        ]]);
+    }
+
+    /**
+     * You can still join confession and adoration that have started, but not a Mass.
+     *
+     * @param  array<string, mixed>  $activity
+     */
+    private function isStillAhead(array $activity, string $time): bool
+    {
+        return $activity['type'] === ActivityType::Mass->value
+            ? $activity['start_time'] >= $time
+            : $activity['end_time'] === null || $activity['end_time'] > $time;
+    }
+
+    private function contains(string $text, ?string $search): bool
+    {
+        return blank($search) || Str::contains($text, trim($search), ignoreCase: true);
+    }
+
+    /**
+     * Count searches without sending who made them.
+     */
+    private function trackSearch(SearchActivitiesRequest $request): void
+    {
+        if (! config('services.posthog.enabled') || ! config('services.posthog.key')) {
+            return;
         }
 
-        $date = Carbon::createFromDate($data['date']);
-        $dayHasGlobalException = GlobalActivityTimeException::whereDate('start_date', '<=', $date)
-            ->whereDate('end_date', '>=', $date)
-            ->exists();
-
-        if ($data['type'] === 'mass') {
-            $types = ['mass', 'anticipation-mass'];
-        } else {
-            $types = [$data['type']];
-        }
-
-        $activities = ActivityTime::ofType($types)
-            ->with('church')
-            ->effectiveOn($date)
-            ->whereDoesntHave('exceptions', function (Builder $query) use ($data) {
-                $query->whereDate('start_date', '<=', $data['date'])
-                    ->whereDate('end_date', '>=', $data['date']);
-            })
-            ->when(
-                isset($data['church_name']),
-                fn (Builder $query) => $query->whereHas(
-                    'church',
-                    fn (Builder $query) => $query->where('name', 'like', "%{$data['church_name']}%")
-                )
-            )
-            ->when(
-                isset($data['district']),
-                fn (Builder $query) => $query->whereHas(
-                    'church',
-                    fn (Builder $query) => $query
-                        ->where('district', 'like', "%{$data['district']}%")
-                        ->orWhere('city', 'like', "%{$data['district']}%")
-                )
-            )
-            ->when(
-                isset($data['start_time']),
-                fn (Builder $query) => $query->where('start_time', '>=', $data['start_time'])
-            )
-            ->where(
-                fn (Builder $query) => $query->where(
-                    fn (Builder $query) => $query->where('occurrence', 'one-time')
-                        ->whereDate('date', $date)
-                )->when(
-                    ! $dayHasGlobalException,
-                    fn (Builder $query) => $query
-                        // Weekly activities - match by day of week
-                        ->orWhere(function (Builder $q) use ($date) {
-                            $q->where('occurrence', 'weekly')
-                                ->where('day_of_week', $date->dayName);
-                        })
-                        // Daily activities
-                        ->orWhere('occurrence', 'daily')
-                        // Monthly nth weekday - match day of week and week of month
-                        ->orWhere(function (Builder $q) use ($date) {
-                            $q->where('occurrence', 'monthly-nth-weekday')
-                                ->where('day_of_week', $date->dayName)
-                                ->where(function (Builder $inner) use ($date) {
-                                    $weekNumber = (int) ceil($date->day / 7);
-                                    // Check if this is the last occurrence of weekday in month
-                                    $isLastOccurrence = $date->copy()->addWeek()->month !== $date->month;
-
-                                    $inner->where('week_of_month', $weekNumber);
-
-                                    if ($isLastOccurrence) {
-                                        // Also match "last" (week_of_month = 5)
-                                        $inner->orWhere('week_of_month', ActivityTime::WEEK_LAST);
-                                    }
-                                });
-                        })
-                )
-            )
-            ->orderBy('start_time', 'asc')
-            ->paginate(50)
-            ->withQueryString();
-
-        return ActivityTimeDetailsResource::collection($activities);
+        PostHog::capture([
+            'distinctId' => $request->user()
+                ? "user:{$request->user()->id}"
+                : 'guest:'.($request->hasSession() ? sha1($request->session()->getId()) : 'unknown'),
+            'event' => 'home-page-search-v2',
+            'properties' => ['request_body' => $request->validated(), '$geoip_disable' => true],
+            '$groups' => ['environment' => config('app.env')],
+        ]);
     }
 }

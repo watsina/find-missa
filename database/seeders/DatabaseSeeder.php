@@ -14,14 +14,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(AclSeeder::class);
         $this->call(HolidaySeeder::class);
 
         if (App::environment('local')) {
             $this->call(LocalSeeder::class);
             $this->call(ActivitySeeder::class);
-        } elseif (App::environment('staging')) {
-            $this->call(StagingSeeder::class);
         }
     }
 }

@@ -1,94 +1,28 @@
 <?php
 
-namespace Tests\Feature\Http\Controllers;
-
+use App\Models\Parish;
 use App\Models\Priest;
 
-use function Pest\Faker\fake;
-use function Pest\Laravel\get;
-use function Pest\Laravel\put;
-use function Pest\Laravel\post;
-use function Pest\Laravel\delete;
+beforeEach(fn () => $this->actingAsUserWithTeam());
 
-use App\Http\Requests\PriestStoreRequest;
-use App\Http\Controllers\PriestController;
-use App\Http\Requests\PriestUpdateRequest;
+test('the priests of the team are listed', function () {
+    Priest::factory(3)->create();
 
-use function Pest\Laravel\assertModelMissing;
-
-beforeEach(fn () => $this->actingAsSuperAdminWithTeam());
-
-test('index behaves as expected', function (): void {
-    $priests = Priest::factory()->count(3)->create();
-
-    $response = get(route('priests.index'));
-
-    $response->assertOk();
-    $response->assertJsonStructure([]);
+    $this->getJson(route('priests.index'))->assertOk()->assertJsonCount(3, 'data');
 });
 
-test('store uses form request validation')
-    ->assertActionUsesFormRequest(
-        PriestController::class,
-        'store',
-        PriestStoreRequest::class
-    );
+test('a priest is added to a parish', function () {
+    $parish = Parish::factory()->create();
 
-test('store saves', function (): void {
-    $name = fake()->name();
+    $this->postJson(route('priests.store'), ['name' => 'Fr John', 'parish_id' => $parish->id])->assertCreated();
 
-    $response = post(route('priests.store'), [
-        'name' => $name,
-    ]);
-
-    $priests = Priest::query()
-        ->where('name', $name)
-        ->get();
-    expect($priests)->toHaveCount(1);
-    $priest = $priests->first();
-
-    $response->assertCreated();
-    $response->assertJsonStructure([]);
+    $this->assertDatabaseHas('priests', ['name' => 'Fr John', 'parish_id' => $parish->id, 'team_id' => $parish->team_id]);
 });
 
-test('show behaves as expected', function (): void {
+test('a priest is updated', function () {
     $priest = Priest::factory()->create();
 
-    $response = get(route('priests.show', $priest));
+    $this->putJson(route('priests.update', $priest), ['name' => 'Fr John'])->assertOk();
 
-    $response->assertOk();
-    $response->assertJsonStructure([]);
+    expect($priest->fresh()->name)->toBe('Fr John');
 });
-
-test('update uses form request validation')
-    ->assertActionUsesFormRequest(
-        PriestController::class,
-        'update',
-        PriestUpdateRequest::class
-    );
-
-test('update behaves as expected', function (): void {
-    $priest = Priest::factory()->create();
-    $name = fake()->name();
-
-    $response = put(route('priests.update', $priest), [
-        'name' => $name,
-    ]);
-
-    $priest->refresh();
-
-    $response->assertOk();
-    $response->assertJsonStructure([]);
-
-    expect($name)->toEqual($priest->name);
-});
-
-test('destroy deletes and responds with', function (): void {
-    $priest = Priest::factory()->create();
-
-    $response = delete(route('priests.destroy', $priest));
-
-    $response->assertNoContent();
-
-    assertModelMissing($priest);
-})->todo('not supported at the moment');

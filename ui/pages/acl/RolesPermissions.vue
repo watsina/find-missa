@@ -1,90 +1,46 @@
 <script setup>
-  import { computed, onMounted, ref } from 'vue';
+  import { computed, ref } from 'vue';
   import AppLayout from '@/layouts/AppLayout.vue';
-  import { http } from '@/plugins';
+  import { http, notify } from '@/plugins';
+  import { useRecordModal } from '@/composables';
   import useAuthStore from '@/stores/useAuthStore';
   import RoleExpansionPanel from './RoleExpansionPanel.vue';
   import RoleModal from './RoleModal.vue';
-  import { notify } from '@/utils';
   import { mdiPlus, mdiShieldAccount } from '@mdi/js';
+
+  const authStore = useAuthStore();
+  const canManageRoles = computed(() => authStore.hasPermission('roles.write'));
 
   const roles = ref([]);
   const permissionCategories = ref([]);
-  const isFetchingRoles = ref(false);
-  const isFetchingPermissions = ref(false);
-  const showRoleModal = ref(false);
-  const selectedRole = ref(null);
+  const isFetching = ref(true);
+  const { isOpen, recordToEdit, open, close, add, replace } = useRecordModal(roles);
 
-  const authStore = useAuthStore();
-  const authUser = computed(() => authStore?.user);
-  const currentTeam = computed(() => authStore?.currentTeam);
-
-  const canManageRoles = computed(
-    () =>
-      authUser.value?.is_admin ||
-      authUser.value?.owns_current_team ||
-      authUser.value?.permissions?.includes('roles.write'),
+  // The API refuses permissions that the user doesn't have, so don't offer them.
+  const grantableCategories = computed(() =>
+    permissionCategories.value
+      .map((category) => ({
+        ...category,
+        permissions: category.permissions.filter(({ name }) => authStore.hasPermission(name)),
+      }))
+      .filter((category) => category.permissions.length > 0),
   );
 
-  const canDeleteRoles = computed(
-    () => authUser.value?.is_admin || authUser.value?.owns_current_team,
-  );
-
-  onMounted(() => {
-    fetchRoles();
-    fetchPermissionCategories();
-  });
-
-  const fetchRoles = () => {
-    isFetchingRoles.value = true;
-    http
-      .get('/api/v1/roles')
-      .then(({ data }) => {
-        roles.value = data?.data || [];
-      })
-      .catch(() => notify.error('Something went wrong while fetching roles.'))
-      .finally(() => (isFetchingRoles.value = false));
+  const forget = (role) => {
+    roles.value = roles.value.filter(({ id }) => id !== role.id);
   };
 
-  const fetchPermissionCategories = () => {
-    isFetchingPermissions.value = true;
-    http
-      .get('/api/v1/permissions/categories')
-      .then(({ data }) => {
-        permissionCategories.value = data?.data || [];
-      })
-      .catch(() => notify.error('Something went wrong while fetching permissions.'))
-      .finally(() => (isFetchingPermissions.value = false));
-  };
-
-  const openCreateModal = () => {
-    selectedRole.value = null;
-    showRoleModal.value = true;
-  };
-
-  const openEditModal = (role) => {
-    selectedRole.value = role;
-    showRoleModal.value = true;
-  };
-
-  const onRoleCreated = (role) => {
-    roles.value.push(role);
-  };
-
-  const onRoleUpdated = (updatedRole) => {
-    const index = roles.value.findIndex((r) => r.id === updatedRole.id);
-    if (index !== -1) {
-      roles.value[index] = updatedRole;
-    }
-  };
-
-  const onRoleDeleted = (roleId) => {
-    roles.value = roles.value.filter((r) => r.id !== roleId);
-  };
+  Promise.all([http.get('/api/v1/roles'), http.get('/api/v1/permissions/categories')])
+    .then(([rolesResponse, categoriesResponse]) => {
+      roles.value = rolesResponse.data.data;
+      permissionCategories.value = categoriesResponse.data.data;
+    })
+    .catch((error) => notify.errorFromResponse(error))
+    .finally(() => (isFetching.value = false));
 </script>
 
 <template>
-  <AppLayout title="Roles & Permissions">
+  <AppLayout>
     <template #head>
       <div class="tw:flex tw:items-center tw:justify-between">
         <h2>Roles & Permissions</h2>
@@ -93,68 +49,43 @@
           color="primary"
           :prepend-icon="mdiPlus"
           size="small"
-          @click="openCreateModal"
+          @click="open()"
         >
           Create Role
         </v-btn>
       </div>
     </template>
 
-    <v-container>
-      <v-skeleton-loader
-        v-if="isFetchingRoles || isFetchingPermissions"
-        type="list-item-three-line@3"
-      ></v-skeleton-loader>
+    <v-container class="tw:py-10">
+      <v-skeleton-loader v-if="isFetching" type="list-item-three-line@3" />
 
-      <template v-else-if="!canManageRoles">
-        <v-card class="tw:text-center tw:py-8">
-          <v-card-text>
-            <v-icon class="tw:mb-4" color="grey" :icon="mdiShieldAccount" size="64" />
-            <p class="tw:text-lg">You don't have permission to manage roles.</p>
-          </v-card-text>
-        </v-card>
-      </template>
+      <v-empty-state
+        v-else-if="!roles.length"
+        :icon="mdiShieldAccount"
+        :text="`Roles say what the members of ${authStore.current_team.name} can do.`"
+        title="No roles yet"
+      />
 
-      <template v-else-if="roles.length === 0">
-        <v-card class="tw:text-center tw:py-12">
-          <v-card-text>
-            <v-icon class="tw:mb-4" color="grey-lighten-1" :icon="mdiShieldAccount" size="80" />
-            <h3 class="tw:text-xl tw:font-medium tw:text-gray-600 tw:mb-2">No Roles Yet</h3>
-            <p class="tw:text-gray-500 tw:mb-6">
-              Create roles to manage permissions for
-              {{ currentTeam?.name || 'your team' }}.
-            </p>
-            <v-btn color="primary" :prepend-icon="mdiPlus" @click="openCreateModal">
-              Create Your First Role
-            </v-btn>
-          </v-card-text>
-        </v-card>
-      </template>
-
-      <template v-else>
-        <v-row class="tw:max-w-7xl tw:mx-auto tw:py-10 tw:sm:px-6 tw:lg:px-8">
-          <v-expansion-panels variant="default">
-            <role-expansion-panel
-              v-for="role in roles"
-              :key="role.id"
-              :can-delete="canDeleteRoles"
-              :can-edit="canManageRoles"
-              :data-role="role"
-              :permission-categories="permissionCategories"
-              @deleted="onRoleDeleted"
-              @edit="openEditModal"
-            />
-          </v-expansion-panels>
-        </v-row>
-      </template>
+      <v-expansion-panels v-else>
+        <RoleExpansionPanel
+          v-for="role in roles"
+          :key="role.id"
+          :can-edit="canManageRoles"
+          :permission-categories="permissionCategories"
+          :role="role"
+          @deleted="forget(role)"
+          @edit="open(role)"
+        />
+      </v-expansion-panels>
     </v-container>
 
     <RoleModal
-      v-model="showRoleModal"
-      :permission-categories="permissionCategories"
-      :role="selectedRole"
-      @created="onRoleCreated"
-      @updated="onRoleUpdated"
+      v-if="isOpen"
+      :permission-categories="grantableCategories"
+      :role="recordToEdit"
+      @close="close"
+      @created="add"
+      @updated="replace"
     />
   </AppLayout>
 </template>

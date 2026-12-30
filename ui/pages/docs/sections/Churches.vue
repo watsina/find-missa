@@ -1,75 +1,58 @@
-<script setup>
-  import DocTip from '../components/DocTip.vue';
-  import DocWarning from '../components/DocWarning.vue';
-  import DocSteps from '../components/DocSteps.vue';
-  import DocRelated from '../components/DocRelated.vue';
-
-  const createChurchSteps = [
-    'Navigate to Churches from the sidebar menu.',
-    'Click the "Add Church" button.',
-    'Select whether this church belongs to a Parish or Sub-Parish.',
-    'Choose the specific parish or sub-parish from the dropdown.',
-    'Enter the church name (e.g., "St. Joseph Church").',
-    'Add the physical address and location details.',
-    'Optionally add accessibility information and notes.',
-    'Click "Save" to create the church.',
-  ];
-</script>
-
 <template>
-  <div class="doc-section">
-    <h2 class="tw:text-xl tw:font-semibold tw:text-gray-800 tw:mb-4">Managing Churches</h2>
+  <div>
+    <table>
+      <tbody>
+        <tr>
+          <th>Diocese</th>
+          <td>Has parishes.</td>
+        </tr>
+        <tr>
+          <th>Parish</th>
+          <td>Has churches and priests, and sometimes sub-parishes.</td>
+        </tr>
+        <tr>
+          <th>Sub-parish</th>
+          <td>A community in a parish with its own church. Most parishes have none.</td>
+        </tr>
+        <tr>
+          <th>Church</th>
+          <td>The building that people go to. Only churches have schedules.</td>
+        </tr>
+      </tbody>
+    </table>
 
-    <p class="tw:text-gray-700 tw:mb-4">
-      Churches represent the physical buildings where Mass and other sacraments are celebrated. Each
-      church belongs to either a parish or a sub-parish and can have its own set of schedules.
+    <h2>Adding them</h2>
+    <p>Everything is added on the page of what it belongs to:</p>
+    <ul>
+      <li>a diocese on the Dioceses page</li>
+      <li>a parish on the page of its diocese</li>
+      <li>a sub-parish or a priest on the page of its parish</li>
+      <li>a church on the page of its parish or sub-parish</li>
+    </ul>
+    <p>
+      To add many at once, use
+      <router-link :to="{ name: 'docs', params: { section: 'import-and-export' } }"
+        >an import</router-link
+      >.
     </p>
 
-    <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800 tw:mt-6 tw:mb-3">
-      Creating a New Church
-    </h3>
-
-    <DocSteps :steps="createChurchSteps" title="To create a church:" />
-
-    <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800 tw:mt-6 tw:mb-3">Church Information</h3>
-
-    <p class="tw:text-gray-700 tw:mb-4">Church records include:</p>
-
-    <ul class="tw:list-disc tw:list-inside tw:text-gray-700 tw:space-y-2 tw:mb-4">
-      <li><strong>Name</strong> - Official name of the church building (required)</li>
-      <li><strong>Parent</strong> - The parish or sub-parish this church belongs to (required)</li>
-      <li><strong>Address</strong> - Full street address for the church</li>
-      <li><strong>City, State, Zip</strong> - Location details for searching</li>
-      <li><strong>Latitude/Longitude</strong> - GPS coordinates for mapping</li>
-      <li><strong>Accessibility</strong> - Wheelchair access, hearing assistance, etc.</li>
-      <li><strong>Notes</strong> - Any additional information visitors should know</li>
-    </ul>
-
-    <DocTip>
-      If a church has multiple entrances or parking areas, include this information in the notes
-      field to help visitors find the right entrance.
-    </DocTip>
-
-    <h3 class="tw:text-lg tw:font-semibold tw:text-gray-800 tw:mt-6 tw:mb-3">Church Detail Page</h3>
-
-    <p class="tw:text-gray-700 tw:mb-4">
-      When you click on a church from the list, you'll see the church detail page. This page has
-      several tabs for managing different aspects of the church:
+    <h2>The location of a church</h2>
+    <p>
+      Every church needs its latitude and longitude. In Google Maps, right-click the church to copy
+      them. With a Google Maps link, visitors also get a button for directions.
     </p>
 
-    <ul class="tw:list-disc tw:list-inside tw:text-gray-700 tw:space-y-2 tw:mb-4">
-      <li><strong>Regular Schedules</strong> - Recurring Mass, Confession, and Adoration times</li>
-      <li><strong>One-Time Activities</strong> - Special events that don't repeat</li>
-      <li><strong>Liturgical</strong> - Holiday-specific schedules</li>
-      <li><strong>Exceptions</strong> - Temporary schedule modifications</li>
-      <li><strong>Rules</strong> - Automatic schedule adjustments</li>
-    </ul>
+    <h2>The web address of a church</h2>
+    <p>
+      A church gets its address on the public website from its name and town. The address stays the
+      same when you change the name, so that shared links keep working. “Update web address” changes
+      it, and links to the old address stop working.
+    </p>
 
-    <DocWarning>
-      Make sure the church address is accurate. This information may be used by visitors to find the
-      church location.
-    </DocWarning>
-
-    <DocRelated :sections="['regular-schedules', 'parishes', 'sub-parishes', 'hierarchy']" />
+    <h2>Removing them</h2>
+    <p>
+      Dioceses, parishes, churches and priests can’t be deleted here. If a church closes, delete its
+      schedules, and visitors no longer find it when they search for Mass.
+    </p>
   </div>
 </template>

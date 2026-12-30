@@ -1,60 +1,42 @@
 import { reactive } from 'vue';
+import { errorMessage } from '@/utils/errorMessage';
 
+/**
+ * Short messages at the bottom of the screen, and questions to confirm.
+ * GlobalNotifications.vue and GlobalConfirmationDialog.vue show them.
+ */
 export default reactive({
   color: 'info',
   text: '',
-  props: {},
-  confirmation: {},
-  timeoutId: null,
+  confirmation: null,
 
-  close() {
-    this.text = null;
-    clearTimeout(this.timeoutId);
-  },
-  show(color, text, props = {}) {
+  show(color, text) {
     this.color = color;
     this.text = text;
-    this.props = props || {};
-
-    if (props.autoClose === false) {
-      return;
-    }
-
-    this.timeoutId = setTimeout(() => {
-      this.text = null;
-    }, 90000);
   },
-  success(...args) {
-    this.show('success', ...args);
+  success(text) {
+    this.show('success', text);
   },
-  errorFromResponse(error, defaultError = 'Something went wrong') {
-    this.show('error', error?.response?.data?.message || error?.message || defaultError);
+  error(text) {
+    this.show('error', text);
   },
-  error(...args) {
-    this.show('error', ...args);
+  errorFromResponse(error) {
+    this.error(errorMessage(error));
   },
-  warning(...args) {
-    this.show('warning', ...args);
-  },
-  info(...args) {
-    this.show('info', ...args);
+  close() {
+    this.text = '';
   },
 
-  handleConfirm(value) {
-    if (value) {
-      return this.confirmation?.resolve(true);
-    }
-
-    return this.confirmation?.reject(false);
-  },
-  confirm(message, options = {}) {
-    this.confirmation = { message, options };
-
-    return new Promise((resolve, reject) => {
-      this.confirmation.resolve = resolve;
-      this.confirmation.reject = reject;
-    }).finally(() => {
-      this.confirmation = {};
+  /**
+   * Ask a question. Resolves to true, or to false when the user cancels.
+   */
+  confirm(message, { title = 'Are you sure?', button = 'Confirm' } = {}) {
+    return new Promise((resolve) => {
+      this.confirmation = { message, title, button, resolve };
     });
+  },
+  answer(isConfirmed) {
+    this.confirmation?.resolve(isConfirmed);
+    this.confirmation = null;
   },
 });

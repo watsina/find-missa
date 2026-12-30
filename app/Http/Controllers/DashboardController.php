@@ -2,33 +2,44 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Team;
+use App\Models\Church;
+use App\Models\Parish;
+use App\Models\Priest;
+use App\Models\Diocese;
+use App\Models\Schedule;
+use App\Models\SubParish;
+use App\Models\SpecialDay;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
+use App\Models\PublicHoliday;
+use App\Calendar\MissingTimes;
+use Illuminate\Http\JsonResponse;
+use App\Http\Resources\PublicHolidayResource;
 
 class DashboardController extends Controller
 {
     /**
-     * Handle the incoming request.
-     *
-     * Uses a single subselect query wrapped in stale-while-revalidate cache
-     * (fresh for 60s, stale for up to 300s) to reduce 6 queries to 1.
+     * Count what the current team manages, and say what needs attention.
      */
-    public function __invoke(Request $request)
+    public function __invoke(Request $request): JsonResponse
     {
-        $stats = Cache::flexible('dashboard-stats', [60, 300], function () {
-            return (array) DB::query()
-                ->selectRaw('(SELECT COUNT(*) FROM dioceses) as dioceses')
-                ->selectRaw('(SELECT COUNT(*) FROM churches) as churches')
-                ->selectRaw('(SELECT COUNT(*) FROM priests) as priests')
-                ->selectRaw('(SELECT COUNT(*) FROM parishes) as parishes')
-                ->selectRaw('(SELECT COUNT(*) FROM sub_parishes) as subParishes')
-                ->selectRaw('(SELECT COUNT(*) FROM activity_times) as activities')
-                ->first();
-        });
-
         return response()->json([
-            'stats' => $stats,
+            'stats' => [
+                'dioceses' => Diocese::count(),
+                'parishes' => Parish::count(),
+                'subParishes' => SubParish::count(),
+                'churches' => Church::count(),
+                'priests' => Priest::count(),
+                'schedules' => Schedule::count(),
+            ],
+            'public_holidays' => $request->user()->can('create', PublicHoliday::class) ? [
+                'missing_years' => PublicHoliday::missingYears(),
+                'unconfirmed' => PublicHolidayResource::collection(PublicHoliday::unconfirmedSoon()->get()),
+            ] : null,
+            // Church pages are where people add them.
+            'missing_times' => $request->user()->can('create', SpecialDay::class) && $request->user()->can('viewAny', Church::class)
+                ? MissingTimes::for(Team::findOrFail(Team::currentId()))
+                : [],
         ]);
     }
 }

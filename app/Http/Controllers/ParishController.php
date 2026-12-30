@@ -2,71 +2,59 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Church;
 use App\Models\Parish;
+use App\Models\Priest;
+use App\Models\SubParish;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use App\Http\Requests\ParishRequest;
-use Illuminate\Support\Facades\Gate;
 use App\Http\Resources\ParishResource;
-use App\Http\Resources\ParishCollection;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ParishController extends Controller
 {
-    public function index(Request $request): ParishCollection
+    #[Authorize('viewAny', Parish::class)]
+    public function index(Request $request): AnonymousResourceCollection
     {
-        Gate::authorize('viewAny', Parish::class);
-
-        $parishes = Parish::search($request->search)
-            ->query(fn ($q) => $q->with('diocese')->withCount('churches', 'subParishes'))
-            ->paginate($perPage = $this->getItemsPerPage($request), $pageName = 'page', $page = $request->page ?? 1);
-
-        return new ParishCollection($parishes);
+        return ParishResource::collection(
+            Parish::search($request->search)
+                ->query(fn ($query) => $query->with('diocese')->withCount('churches', 'subParishes'))
+                ->paginate($this->getItemsPerPage($request))
+        );
     }
 
+    #[Authorize('create', Parish::class)]
     public function store(ParishRequest $request): ParishResource
     {
-        Gate::authorize('create', Parish::class);
-
         $parish = Parish::create($request->validated());
 
-        $parish->loadMissing('diocese');
-
-        return new ParishResource($parish);
+        return new ParishResource($parish->load('diocese'));
     }
 
-    public function show(Request $request, Parish $parish): ParishResource
+    #[Authorize('view', 'parish')]
+    public function show(Parish $parish): ParishResource
     {
-        Gate::authorize('view', $parish);
+        $this->loadVisible($parish, [
+            'subParishes' => SubParish::class,
+            'churches' => Church::class,
+            'priests' => Priest::class,
+        ]);
 
-        $parish->loadMissing('diocese', 'subParishes', 'churches', 'priests');
-
-        return new ParishResource($parish);
+        return new ParishResource($parish->load('diocese'));
     }
 
+    #[Authorize('update', 'parish')]
     public function update(ParishRequest $request, Parish $parish): ParishResource
     {
-        Gate::authorize('update', $parish);
-
         $parish->update($request->validated());
 
-        $parish->loadMissing('diocese');
-
-        return new ParishResource($parish);
+        return new ParishResource($parish->load('diocese'));
     }
 
-    public function destroy(Request $request, Parish $parish): Response
+    #[Authorize('update', 'parish')]
+    public function syncCodeName(Parish $parish): ParishResource
     {
-        Gate::authorize('delete', $parish);
-
-        $parish->delete();
-
-        return response()->noContent();
-    }
-
-    public function syncCodeName(Request $request, Parish $parish): ParishResource
-    {
-        Gate::authorize('update', $parish);
-
         $parish->generateCodeName();
         $parish->save();
 

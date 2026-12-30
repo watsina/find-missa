@@ -1,19 +1,21 @@
 <script setup>
-  import ConfirmationModal from '@/components/ConfirmationModal.vue';
+  import { notify } from '@/plugins';
   import DangerButton from '@/components/DangerButton.vue';
+  import DialogModal from '@/components/DialogModal.vue';
   import SecondaryButton from '@/components/SecondaryButton.vue';
 </script>
 
 <template>
-  <ConfirmationModal :show="!!$notify?.confirmation?.message" @close="$notify.handleConfirm(false)">
-    <template #title> {{ $notify.confirmation.options?.title || 'Are you sure?' }} </template>
+  <DialogModal v-if="notify.confirmation" @close="notify.answer(false)">
+    <template #title>{{ notify.confirmation.title }}</template>
 
-    <template #content> {{ $notify.confirmation.message }} </template>
+    <template #content>{{ notify.confirmation.message }}</template>
 
     <template #footer>
-      <SecondaryButton @click="$notify.handleConfirm(false)"> Cancel </SecondaryButton>
-
-      <DangerButton class="ms-3" @click="$notify.handleConfirm(true)"> Confirm </DangerButton>
+      <SecondaryButton @click="notify.answer(false)">Cancel</SecondaryButton>
+      <DangerButton class="tw:ml-3" @click="notify.answer(true)">
+        {{ notify.confirmation.button }}
+      </DangerButton>
     </template>
-  </ConfirmationModal>
+  </DialogModal>
 </template>

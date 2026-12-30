@@ -1,10 +1,9 @@
 <script setup>
   import { computed, ref } from 'vue';
+  import { deleteRecord } from '@/utils/deleteRecord';
   import ActionSection from '@/components/ActionSection.vue';
-  import SectionBorder from '@/components/SectionBorder.vue';
-  import RemoveTeamMemberConfirmation from './RemoveTeamMemberConfirmationModal.vue';
   import useAuthStore from '@/stores/useAuthStore';
-  import { useForm } from '@/plugins';
+  import MemberRolesModal from './MemberRolesModal.vue';
 
   defineProps({
     availableRoles: { type: Array, required: true },
@@ -13,110 +12,99 @@
   const team = defineModel('team', { type: Object, required: true });
 
   const authStore = useAuthStore();
-  const authUser = computed(() => authStore?.user);
-  const canRemoveTeamMembers = computed(() => authStore.hasPermission('team-members.write'));
-  const canUpdateTeamMembers = computed(() => authStore.hasPermission('team-members.write'));
+  const canManageMembers = computed(() => authStore.hasPermission('team-members.write'));
 
-  const updateRoleForm = useForm({
-    role_id: null,
-  });
+  const memberToEdit = ref(null);
 
-  const currentlyManagingRole = ref(false);
-  const managingRoleFor = ref(null);
-  const confirmingLeavingTeam = ref(false);
-  const teamMemberBeingRemoved = ref(null);
+  // An owner can also have been invited to their own team. Show them only once.
+  const others = computed(() =>
+    team.value.members.filter(({ user }) => user.id !== team.value.owner.id),
+  );
+  const isMe = (member) => member.user.id === authStore.user.id;
+  const rolesOf = (member) => member.user.roles.map((role) => role.name).join(', ') || 'No role';
 
-  const manageRole = (teamMember) => {
-    managingRoleFor.value = teamMember;
-    updateRoleForm.role = teamMember.membership.role;
-    currentlyManagingRole.value = true;
+  const replaceMember = (updated) => {
+    team.value.members = team.value.members.map((member) =>
+      member.id === updated.id ? updated : member,
+    );
   };
 
-  const confirmLeavingTeam = () => {
-    confirmingLeavingTeam.value = true;
-  };
+  const remove = async (member) => {
+    const isDeleted = await deleteRecord(
+      `/api/v1/team-members/${member.id}`,
+      isMe(member)
+        ? {
+            title: `Leave ${team.value.name}?`,
+            question: 'You need a new invitation to come back.',
+            button: 'Leave',
+            message: 'You left the team.',
+          }
+        : {
+            title: `Remove ${member.user.name}?`,
+            question: `They can no longer work in ${team.value.name}. Their account stays.`,
+            button: 'Remove',
+            message: `${member.user.name} is no longer a member of the team.`,
+          },
+    );
 
-  const confirmTeamMemberRemoval = (teamMember) => {
-    teamMemberBeingRemoved.value = teamMember;
+    if (isDeleted && isMe(member)) {
+      window.location.assign('/');
+    } else if (isDeleted) {
+      team.value.members = team.value.members.filter(({ id }) => id !== member.id);
+    }
   };
-
-  // const displayableRole = (role) => {
-  //   return props.availableRoles.find((r) => r.id === role).name;
-  // };
 </script>
 
 <template>
-  <div v-if="team.members?.length > 0">
-    <SectionBorder />
-    <RemoveTeamMemberConfirmation
-      v-model:team="team"
-      v-model:team-member-being-removed="teamMemberBeingRemoved"
-    />
+  <ActionSection>
+    <template #title>Team members</template>
 
-    <!-- Manage Team Members -->
-    <ActionSection class="tw:mt-10 tw:sm:mt-0">
-      <template #title> Team Members </template>
+    <template #description>Everyone who can work in this team, and their roles.</template>
 
-      <template #description> All of the people that are part of this team. </template>
+    <template #content>
+      <MemberRolesModal
+        v-if="memberToEdit"
+        :available-roles="availableRoles"
+        :member="memberToEdit"
+        @close="memberToEdit = null"
+        @updated="replaceMember"
+      />
 
-      <!-- Team Member List -->
-      <template #content>
-        <div class="tw:space-y-6">
-          <div
-            v-for="member in team.members"
-            :key="member.id"
-            class="tw:flex tw:items-center tw:justify-between"
-          >
-            <div class="tw:flex tw:items-center">
-              <img
-                :alt="member.name"
-                class="tw:w-8 tw:h-8 tw:rounded-full tw:object-cover"
-                :src="member.profile_photo_url"
-              />
-              <div class="ms-4">
-                {{ member.name }}
-              </div>
-            </div>
-
-            <div class="tw:flex tw:items-center">
-              <!-- Manage Team Member Role -->
-              <button
-                v-if="canUpdateTeamMembers && availableRoles.length"
-                class="ms-2 tw:text-sm tw:text-gray-400 tw:underline"
-                @click="manageRole(member)"
-              >
-                <!-- {{ displayableRole(member.membership.role) }} -->
-              </button>
-
-              <div v-else-if="availableRoles.length" class="ms-2 tw:text-sm tw:text-gray-400">
-                <!-- {{ displayableRole(member.membership.role) }} -->
-              </div>
-
-              <!-- Leave Team -->
-              <button
-                v-if="authUser?.id === member.id && !authUser?.is_admin"
-                class="tw:cursor-pointer ms-6 tw:text-sm tw:text-red-500"
-                @click="confirmLeavingTeam"
-              >
-                Leave
-              </button>
-
-              <!-- Remove Team Member -->
-              <v-btn
-                v-else-if="canRemoveTeamMembers && !member?.is_admin"
-                color="error"
-                :disabled="teamMemberBeingRemoved"
-                :loading="teamMemberBeingRemoved?.email === member?.email"
-                size="x-small"
-                variant="text"
-                @click="confirmTeamMemberRemoval(member)"
-              >
-                Remove
-              </v-btn>
-            </div>
-          </div>
-        </div>
-      </template>
-    </ActionSection>
-  </div>
+      <v-list lines="two">
+        <v-list-item
+          :prepend-avatar="team.owner.profile_photo_url"
+          subtitle="Owner, who can do everything"
+          :title="team.owner.name"
+        />
+        <v-list-item
+          v-for="member in others"
+          :key="member.id"
+          :prepend-avatar="member.user.profile_photo_url"
+          :subtitle="rolesOf(member)"
+          :title="member.user.name"
+        >
+          <template #append>
+            <v-btn
+              v-if="canManageMembers"
+              color="primary"
+              size="small"
+              variant="text"
+              @click="memberToEdit = member"
+            >
+              Change roles
+            </v-btn>
+            <v-btn
+              v-if="canManageMembers || isMe(member)"
+              color="error"
+              size="small"
+              variant="text"
+              @click="remove(member)"
+            >
+              {{ isMe(member) ? 'Leave' : 'Remove' }}
+            </v-btn>
+          </template>
+        </v-list-item>
+      </v-list>
+    </template>
+  </ActionSection>
 </template>

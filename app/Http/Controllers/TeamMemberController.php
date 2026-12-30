@@ -2,71 +2,32 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Team;
 use App\Models\TeamMember;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use App\Http\Requests\TeamMemberRequest;
 use App\Http\Resources\TeamMemberResource;
-use App\Http\Resources\TeamMemberCollection;
-use App\Http\Requests\UpdateTeamMemberRequest;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 
 class TeamMemberController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Change the member's roles in the current team.
      */
-    public function index()
+    #[Authorize('update', 'team_member')]
+    public function update(TeamMemberRequest $request, TeamMember $teamMember): TeamMemberResource
     {
-        Gate::authorize('viewAny', TeamMember::class);
+        DB::transaction(fn () => $teamMember->syncRoles($request->validated('role_ids')));
 
-        $members = TeamMember::with('user')->paginate(20);
-
-        return new TeamMemberCollection($members);
+        return new TeamMemberResource($teamMember->load('user.roles'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Team $team, TeamMember $member)
+    #[Authorize('delete', 'team_member')]
+    public function destroy(TeamMember $teamMember): Response
     {
-        Gate::authorize('view', $member);
+        abort_if($teamMember->isOwner(), 422, "The owner can't leave their team.");
 
-        $member->loadMissing(['user' => function ($query) {
-            $query->with('roles');
-        }]);
-
-        return new TeamMemberResource($member);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateTeamMemberRequest $request, Team $team, TeamMember $member)
-    {
-        Gate::authorize('update', $member);
-
-        $member->loadMissing('user');
-
-        if (! $member->user) {
-            abort(422, 'Team member has no associated user');
-        }
-
-        $member->user->syncRoles($request->validated('role_ids'));
-
-        $member->load(['user' => function ($query) {
-            $query->with('roles');
-        }]);
-
-        return new TeamMemberResource($member);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Team $team, TeamMember $member)
-    {
-        Gate::authorize('delete', $member);
-
-        $member->delete();
+        DB::transaction(fn () => $teamMember->delete());
 
         return response()->noContent();
     }

@@ -1,15 +1,5 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-# first run tests
-php artisan test --parallel
-
-# fix the lint issues
-composer lint:fix
-# npm run lint:fix
-
-# ensure it builds
-# npm run build
-
-# add the fixed files
-git add -u
+# Formats and lints only the staged files. The full test suite runs in CI.
+npx lint-staged

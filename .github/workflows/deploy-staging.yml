@@ -1,0 +1,32 @@
+# Deploys every change of main to staging. See "Deploy from GitHub" in README.md.
+name: Deploy staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time. A newer run waits, because stopping a deployment halfway is worse.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: geneowak/local-deploy@v0.1.0-beta.1
+        with:
+          version: v0.1.0-beta.1
+          config: ${{ secrets.DEPLOY_CONFIG_STAGING }}
+          args: deploy --force
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY_STAGING }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS_STAGING }}

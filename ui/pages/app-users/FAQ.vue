@@ -1,10 +1,8 @@
 <script setup>
   import AppUserLayout from '@/layouts/AppUserLayout.vue';
-  import { useFaqs } from '@/composables/useFaqs';
+  import { faqs } from './faqs';
   import { mdiMinus, mdiPlus } from '@mdi/js';
   import { ref } from 'vue';
-
-  const { faqs } = useFaqs();
 
   const panel = ref(0);
 </script>

@@ -1,0 +1,55 @@
+# Deploys main to production. Someone starts it by hand, and it only continues when
+# this commit passed CI and runs on staging. See "Deploy from GitHub" in README.md.
+name: Deploy production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time. A newer run waits, because stopping a deployment halfway is worse.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check that this commit passed CI and staging
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Only main can be deployed to production, not $GITHUB_REF_NAME."
+            exit 1
+          fi
+
+          for workflow in ci.yml deploy-staging.yml; do
+            passed=$(gh run list --workflow "$workflow" --branch main --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+
+            if [ "$passed" -eq 0 ]; then
+              echo "::error::$workflow hasn't passed for commit ${GITHUB_SHA:0:7} of main. Wait for it, fix it or start it by hand. Then start this again."
+              exit 1
+            fi
+          done
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: geneowak/local-deploy@v0.1.0-beta.1
+        with:
+          version: v0.1.0-beta.1
+          config: ${{ secrets.DEPLOY_CONFIG_PRODUCTION }}
+          args: deploy --force
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY_PRODUCTION }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS_PRODUCTION }}

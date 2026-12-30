@@ -1,104 +1,109 @@
-# Find Missa — Liturgical Schedule Management Platform
+# Find Missa
 
-Built and maintained by [Eugene Owak](https://github.com/geneowak)
+Find Missa tells people when there is Mass, confession and adoration in the Catholic churches of their country. It's live for Uganda at [findmissa.org](https://findmissa.org).
 
-Find Missa is a high-performance, full-stack web application designed to centralize and simplify the discovery of **Mass, Confession, and Adoration** schedules. Built with a modern Laravel 13 backend and a Vue 3 + Vuetify 3 Single Page Application (SPA) frontend, it provides a seamless experience for both the public and church administrators.
+Built and maintained by [Eugene Owak](https://github.com/geneowak).
 
-## 🌟 Key Features
+- **Visitors** search by day, time, district and church, without an account. The results take feasts, public holidays, seasons and cancellations into account.
+- **Editors** manage dioceses, parishes, churches and their schedules in the back office. Each country has its own team, and roles decide what someone can see and change.
 
-### For the Public
-*   **Intelligent Search:** Full-text search powered by Laravel Scout to find activities by type, date, location, or church name.
-*   **Interactive Maps:** Visual discovery of churches using Leaflet and Google Maps integration.
-*   **Comprehensive Schedules:** Detailed weekly views of liturgical services, including one-time events and recurring schedules.
-*   **Social Sharing:** Easy sharing of service times to community networks.
+It's a [Laravel 13](https://laravel.com) API with a [Vue 3](https://vuejs.org) and [Vuetify 3](https://vuetifyjs.com) frontend. **[How the app works](docs/ARCHITECTURE.md)** explains where everything lives, and is the best place to start before you change the code.
 
-### For Administrators (Backoffice)
-*   **Multi-Tenant Architecture:** Team-based scoping where each team represents a country, allowing for global scalability.
-*   **Hierarchical Management:** Robust management of Dioceses, Parishes, Sub-Parishes, and individual Churches.
-*   **Advanced Scheduling Engine:** Support for daily/weekly recurring patterns, priest assignments, and global/per-activity exceptions.
-*   **Security & Audit:** Secure authentication via Laravel Fortify (2FA supported) and granular RBAC (Role-Based Access Control) using Spatie Permissions. Includes full audit logging of all data changes.
-*   **Data Operations:** Bulk import/export capabilities via Excel and CSV for managing large liturgical datasets.
+## Run it on your machine
 
-## 🛠 Tech Stack
+You need PHP 8.4 with Composer, and Node.js 24. The database is one SQLite file, so there's nothing else to install.
 
-*   **Backend:** PHP 8.4, Laravel 13 (Service Layers, Action Classes, Eloquent API Resources)
-*   **Frontend:** Vue 3 (Composition API), Vuetify 3, Pinia, Vite
-*   **Database & Cache:** SQLite (Production) / Agnostic (MySQL/PostgreSQL supported), Redis (User activity tracking & Caching)
-*   **Search Engine:** Laravel Scout
-*   **Testing:** PestPHP with Paratest (Parallel execution)
-*   **Monitoring:** PostHog Analytics & PHP Artisan Pail (Log monitoring)
+```bash
+git clone https://github.com/watsina/find-missa.git
+cd find-missa
 
-## 🏗 Infrastructure & Deployment
+composer install
+npm install
 
-The project includes a custom-engineered **Blue-Green Deployment** system for zero-downtime updates, managed via a suite of robust shell scripts and Docker orchestration.
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
 
-*   **Zero-Downtime Updates:** Automated Blue-Green switching logic using Nginx upstream reloads to ensure continuous availability during deployments.
-*   **Containerized Architecture:** Multi-stage Docker builds optimized for size and performance, running a supervised process stack (PHP-FPM, Nginx, Queue Workers, and Scheduler).
-*   **Automated Provisioning:** Custom server-initialization scripts that handle automated installation of Docker, Redis, Nginx, and Certbot/SSL on fresh Ubuntu instances.
-*   **Robust DevOps Workflow:** Integrated health checks, automated database migrations, and instant rollback capabilities to maintain platform stability.
-*   **Persistent Storage:** Optimized SQLite with WAL (Write-Ahead Logging) mode for reliability and zero-downtime slot switching; architected with Eloquent to support seamless migration to MySQL or PostgreSQL.
+composer run dev
+```
 
-## 💡 Motivation
+Open <http://localhost:8000>. The seeders add real churches in Uganda, and two people who can log in at <http://localhost:8000/backoffice>:
 
-Finding accurate and up-to-date sacramental schedules across different parishes often involves navigating fragmented and outdated websites. **Find Missa** was created to bridge this gap, providing a unified, user-friendly platform for the faithful while offering church administrators a sophisticated tool to manage complex liturgical data. 
+| Email | Password | |
+|---|---|---|
+| `admin@example.com` | `password` | Super admin, and owner of the team |
+| `test@example.com` | `password` | Member without a role, to see what permissions do |
 
-The project demonstrates a professional implementation of multi-tenancy, complex scheduling logic, and modern frontend-backend separation, showcasing the ability to build scalable, real-world enterprise applications.
+Emails, such as invitations, are written to `storage/logs/laravel.log`.
 
-## 🚀 Quick Start
+### Use the data of a live site
 
-### Prerequisites
-*   PHP 8.4+ & Composer
-*   Node.js & NPM
-*   MySQL, PostgreSQL or SQLite
+A super admin can choose **Team Settings → Download all data** on the live site, and **Replace all data** with that file on their own machine. Users and roles aren't included.
 
-### Installation
+Replacing needs two-factor authentication, so turn that on in your profile first. The old data is downloaded and emailed to you before it's deleted.
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/yourusername/find-missa.git
-    cd find-missa
-    ```
+## Check your changes
 
-2.  **Install dependencies:**
-    ```bash
-    composer install
-    npm install
-    ```
+```bash
+composer run test       # PHP tests
+composer run analyse    # finds mistakes in PHP code (Larastan)
+composer run lint:fix   # formats PHP code (Pint)
 
-3.  **Environment Setup:**
-    ```bash
-    cp .env.example .env
-    php artisan key:generate
-    ```
+npm test                # JavaScript tests
+npm run lint:fix        # checks and formats JavaScript and Vue code
+npm run build           # builds the frontend
+```
 
-4.  **Database Migration & Seeding:**
-    ```bash
-    php artisan migrate --seed
-    ```
+GitHub runs the same checks for every push. The code style of staged files is fixed when you commit.
 
-5.  **Run Development Environment:**
-    ```bash
-    composer run dev
-    ```
+## Deployment
 
-## 📖 Usage
+The app is deployed with [`local-deploy`](https://github.com/geneowak/local-deploy). It builds the Docker image on your machine, sends it to your server over SSH, runs the migrations, and switches visitors over once the new version is healthy.
 
-### Public Interface
-Simply navigate to the homepage to search for nearby churches or specific service times. No registration is required for public discovery.
+```bash
+cp .env.deploy.example .env.deploy.production   # then fill it in
+local-deploy init -e production                 # once per server
+local-deploy deploy -e production --setup-ssl   # later: without --setup-ssl
+```
 
-### Administrative Access
-Admin users can log in to the backoffice to:
-1.  **Switch Teams:** Manage data for different countries via the team switcher.
-2.  **Manage Hierarchy:** Create and link Dioceses down to individual Churches.
-3.  **Update Schedules:** Use the scheduling dashboard to set Mass or Confession times.
-4.  **Monitor Activity:** View audit logs and user activity via the admin dashboard.
+*   **What runs:** the web app, the scheduler, the Nightwatch agent and Redis. See `docker-compose.deploy.yml`.
+*   **Where the data is:** on the server, in `/opt/deployments/<site>/data/storage`. That folder holds the SQLite database and the uploads, and outlives releases.
+*   **A first deploy** starts with an empty database. Add a super admin, the team of your country and the Church's common feasts with `docker exec <site>-scheduler-1 php artisan db:setup you@example.com Uganda`. Then choose a password with **Forgot your password?** on the login page. Running it again only adds what is missing.
+*   **Health check:** `/up` fails when the database or Redis doesn't answer.
+*   **Migrations** run while the previous version still serves visitors, so they must work with both. Drop old columns and tables one release later.
 
-## 🤝 Contributing
+### Deploy from GitHub
 
-Thank you for your interest in Find Missa! At this time, the project is **not open to public contributions** as it is currently under active private development. This repository serves as a showcase of technical implementation and architectural patterns.
+*   **Staging:** every change of `main` is deployed by itself. GitHub doesn't do this for updates that Dependabot merged, so those go along with the next change, or start **CI** and **Deploy staging** by hand under **Actions**.
+*   **Production:** choose **Actions → Deploy production → Run workflow** on GitHub. It only continues when the newest commit of `main` passed the checks and was deployed to staging.
 
-## ⚖️ License & Copyright
+Both need a first deploy from your own machine, which puts the app's settings on the server. GitHub only gets a key for this one site, without the app's passwords. Create and store it with:
 
-Copyright © 2024–2026 Eugene Owak (Watsina). All rights reserved.
+```bash
+local-deploy ci setup -e staging --provider github --secret-scope repository --apply
+```
 
-This project is **proprietary software**. While the source code is visible for review and portfolio evaluation purposes, it is **not** licensed for use, modification, or redistribution. No part of this repository may be copied or used in other projects without explicit permission.
+This stores `DEPLOY_CONFIG_STAGING`, `DEPLOY_SSH_KEY_STAGING` and `DEPLOY_SSH_KNOWN_HOSTS_STAGING`. For production, use `-e production`. After you change a setting of the app, deploy once from your own machine. After you change a `VITE_*` or `DEPLOY_*` setting, also run the command above with `rotate` instead of `setup`, which stores a new key.
+
+### Backups
+
+Every night at 01:30, production uploads the database and the uploaded files to an S3 bucket. You get an email when a backup fails or is missing.
+
+To restore one, unzip it and make a database from the export:
+
+```bash
+sqlite3 database.sqlite < db-dumps/*.sql
+```
+
+## Contributing
+
+Read [how the app works](docs/ARCHITECTURE.md) first, and run the [checks](#check-your-changes) before you open a pull request. What you contribute is licensed under the same license as the project.
+
+Found a security problem? Please don't open a public issue. Email info@findmissa.org instead.
+
+## License
+
+Copyright 2024–2026 Eugene Owak
+
+Licensed under the [Apache License 2.0](LICENSE). You may use, change and share the code, also commercially, as long as you keep the license and copyright notice and say what you changed.

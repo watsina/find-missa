@@ -1,82 +1,54 @@
 <?php
 
-namespace Tests\Feature\Http\Controllers;
-
+use App\Models\Church;
 use App\Models\Parish;
+use App\Models\Diocese;
+use App\Models\SubParish;
 
-use function Pest\Laravel\get;
-use function Pest\Laravel\put;
-use function Pest\Laravel\post;
-use function Pest\Laravel\delete;
+beforeEach(fn () => $this->actingAsUserWithTeam());
 
-use App\Http\Requests\ParishRequest;
-use App\Http\Controllers\ParishController;
-
-use function Pest\Laravel\assertModelMissing;
-
-beforeEach(fn () => $this->actingAsSuperAdminWithTeam());
-
-test('index behaves as expected', function (): void {
-    $parishes = Parish::factory()->count(3)->create();
-
-    $response = get(route('parishes.index'));
-
-    $response->assertOk();
-    $response->assertJsonStructure([]);
-});
-
-test('store uses form request validation')
-    ->assertActionUsesFormRequest(
-        ParishController::class,
-        'store',
-        ParishRequest::class
-    );
-
-test('store saves', function (): void {
-    $data = Parish::factory()->raw();
-
-    $response = post(route('parishes.store'), $data);
-    $response->assertCreated();
-    $response->assertJsonStructure([]);
-
-    $parishes = Parish::query()
-        ->where('name', $data['name'])
-        ->get();
-    expect($parishes)->toHaveCount(1);
-});
-
-test('show behaves as expected', function (): void {
+test('parishes are listed with their diocese, and how many churches they have', function () {
     $parish = Parish::factory()->create();
+    Church::factory(2)->for($parish, 'parishable')->create();
+    SubParish::factory()->for($parish)->create();
 
-    get(route('parishes.show', $parish))
+    $this->getJson(route('parishes.index'))
         ->assertOk()
-        ->assertJsonStructure([]);
+        ->assertJsonPath('data.0.diocese.name', $parish->diocese->name)
+        ->assertJsonPath('data.0.churches_count', 2)
+        ->assertJsonPath('data.0.sub_parishes_count', 1);
 });
 
-test('update uses form request validation')
-    ->assertActionUsesFormRequest(
-        ParishController::class,
-        'update',
-        ParishRequest::class
-    );
+test('a parish is added to a diocese', function () {
+    $diocese = Diocese::factory()->create();
+    $data = ['name' => 'St. Jude', 'diocese_id' => $diocese->id, 'city' => 'Naguru', 'district' => 'Kampala'];
 
-test('update behaves as expected', function (): void {
-    $parish = Parish::factory()->create();
-    $data = Parish::factory()->raw();
+    $this->postJson(route('parishes.store'), $data)->assertCreated()->assertJsonPath('data.diocese.id', $diocese->id);
 
-    put(route('parishes.update', $parish), $data)
-        ->assertOk()
-        ->assertJsonStructure([]);
-
-    $parish->refresh();
-
-    expect($data['name'])->toEqual($parish->name);
+    $this->assertDatabaseHas('parishes', [...$data, 'code_name' => 'st-jude-naguru', 'team_id' => $diocese->team_id]);
 });
 
-test('destroy deletes and responds with', function (): void {
+test('a diocese cannot have two parishes with the same name', function () {
+    $parish = Parish::factory()->create();
+    $data = $parish->only('name', 'city', 'district');
+
+    $this->postJson(route('parishes.store'), [...$data, 'diocese_id' => $parish->diocese_id])->assertJsonValidationErrors('name');
+    $this->postJson(route('parishes.store'), [...$data, 'diocese_id' => Diocese::factory()->create()->id])->assertCreated();
+});
+
+test('a parish is updated', function () {
     $parish = Parish::factory()->create();
 
-    delete(route('parishes.destroy', $parish))->assertNoContent();
+    $this->putJson(route('parishes.update', $parish), [...$parish->only('diocese_id', 'city', 'district'), 'name' => 'St. Jude'])->assertOk();
 
-    assertModelMissing($parish);
-})->todo('not yet supported');
+    expect($parish->fresh()->name)->toBe('St. Jude');
+});
+
+test('a parish shows only the lists that the user has access to', function () {
+    $this->actingAsMember('parishes.read', 'churches.read');
+    $parish = Parish::factory()->create();
+
+    expect($this->getJson(route('parishes.show', $parish))->assertOk()->json('data'))
+        ->toHaveKey('churches')
+        ->not->toHaveKeys(['priests', 'sub_parishes']);
+});

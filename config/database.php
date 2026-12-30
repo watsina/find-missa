@@ -45,6 +45,9 @@ return [
             'journal_mode' => 'WAL',
             'synchronous' => 'NORMAL',
             'busy_timeout' => 5000,
+            // Take the write lock when a transaction starts, so that the web, queue and
+            // scheduler containers wait for each other instead of failing halfway.
+            'transaction_mode' => 'IMMEDIATE',
             'pragmas' => [
                 'cache_size' => -20000,
             ],

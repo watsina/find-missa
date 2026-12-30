@@ -32,13 +32,10 @@
     mdiHomeCity,
     mdiHomeGroup,
     mdiMap,
-    mdiRunFast,
     mdiAccountDetailsOutline,
     mdiAccountGroup,
-    mdiTimerStopOutline,
     mdiCalendarStar,
-    mdiCalendarClock,
-    mdiBookOpenPageVariant,
+    mdiHelpCircleOutline,
   } from '@mdi/js';
   import useAuthStore from '@/stores/useAuthStore';
 
@@ -46,94 +43,56 @@
 
   const drawer = defineModel('drawer', { type: Boolean });
   const rail = defineModel('rail', { type: Boolean });
-  const authUser = computed(() => authStore.user);
 
   const links = [
-    {
-      name: 'Dashboard',
-      routeName: 'dashboard.index',
-      icon: mdiHomeAnalytics,
-      current: true,
-      show: true,
-    },
+    { name: 'dashboard', routeName: 'dashboard.index', icon: mdiHomeAnalytics },
     {
       name: 'dioceses',
       routeName: 'dioceses.index',
       icon: mdiMap,
-      current: true,
-      show: true,
+      permission: 'dioceses.read',
     },
     {
       name: 'parishes',
       routeName: 'parishes.index',
       icon: mdiHomeCity,
-      current: true,
-      show: true,
+      permission: 'parishes.read',
     },
     {
-      name: 'sub parishes',
+      name: 'sub-parishes',
       routeName: 'sub-parishes.index',
       icon: mdiHomeGroup,
-      current: true,
-      show: true,
+      permission: 'sub-parishes.read',
     },
     {
       name: 'churches',
       routeName: 'churches.index',
       icon: mdiChurch,
-      current: true,
-      show: true,
-    },
-    {
-      name: 'activities',
-      routeName: 'activities.index',
-      icon: mdiRunFast,
-      current: true,
-      show: true,
-    },
-    {
-      name: 'global exceptions',
-      routeName: 'global-activity-exceptions.index',
-      icon: mdiTimerStopOutline,
-      current: true,
-      show: authUser.value.is_admin,
+      permission: 'churches.read',
     },
     {
       name: 'holidays',
       routeName: 'holidays.index',
       icon: mdiCalendarStar,
-      current: true,
-      show: true,
-    },
-    {
-      name: 'schedule periods',
-      routeName: 'schedule-periods.index',
-      icon: mdiCalendarClock,
-      current: true,
-      show: true,
+      permission: 'holidays.read',
     },
     {
       name: 'priests',
       routeName: 'priests.index',
       icon: mdiAccountDetailsOutline,
-      current: true,
-      show: true,
+      permission: 'priests.read',
     },
-    {
-      name: 'users',
-      routeName: 'users.index',
-      icon: mdiAccountGroup,
-      current: true,
-      show: authUser.value.is_admin,
-    },
-    {
-      name: 'Documentation',
-      routeName: 'docs.index',
-      icon: mdiBookOpenPageVariant,
-      current: true,
-      show: true,
-    },
+    { name: 'users', routeName: 'users.index', icon: mdiAccountGroup, adminOnly: true },
+    { name: 'help', routeName: 'docs', icon: mdiHelpCircleOutline },
   ];
 
-  const navigation = computed(() => links.filter((link) => link.show));
+  const navigation = computed(() =>
+    links.filter(({ permission, adminOnly }) => {
+      if (adminOnly) {
+        return authStore.user.is_admin;
+      }
+
+      return !permission || authStore.hasPermission(permission);
+    }),
+  );
 </script>

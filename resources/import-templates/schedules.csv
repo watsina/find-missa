@@ -1,0 +1,6 @@
+diocese_name,parish_name,sub_parish_name,church_name,day_of_week,language,start_time,end_time,activity_type
+Kampala,Ntinda Parish,,St Charles Church,Sunday,English,07:00,,Mass
+Kampala,Ntinda Parish,,St Charles Church,Weekdays,English,07:00,,Mass
+Kampala,Ntinda Parish,,St Charles Church,Saturday,English,17:30,,Anticipation Mass
+Kampala,Ntinda Parish,,St Charles Church,Daily,English,15:00,16:00,Adoration
+Kampala,Ntinda Parish,Bukoto,St Jude Church,"Monday, Wednesday, Friday",Luganda,17:00,18:00,Confession

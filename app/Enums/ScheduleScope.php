@@ -4,28 +4,17 @@ namespace App\Enums;
 
 use App\Models\Church;
 use App\Models\Diocese;
-use App\Concerns\EnumToArray;
 
+/**
+ * Who a special day is for.
+ */
 enum ScheduleScope: string
 {
-    use EnumToArray;
-
     case Church = 'church';
     case Diocese = 'diocese';
 
     /**
-     * Get a human-readable label for the scope.
-     */
-    public function label(): string
-    {
-        return match ($this) {
-            self::Church => 'Church',
-            self::Diocese => 'Diocese',
-        };
-    }
-
-    /**
-     * Get the model class for this scope type.
+     * @return class-string<Church|Diocese>
      */
     public function modelClass(): string
     {
