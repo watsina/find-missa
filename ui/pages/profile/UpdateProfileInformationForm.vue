@@ -19,8 +19,13 @@
     _method: 'PUT',
     name: user.value.name,
     email: user.value.email,
+    code: '',
     photo: null,
   });
+
+  const isChangingEmail = computed(
+    () => user.value.two_factor_enabled && form.email !== user.value.email,
+  );
 
   const preview = ref(null);
 
@@ -37,6 +42,7 @@
       headers: { 'Content-Type': 'multipart/form-data' },
       onSuccess: ({ data }) => {
         form.photo = null;
+        form.code = '';
         authStore.user = data;
         notify.success('Your profile was updated.');
       },
@@ -92,10 +98,29 @@
         />
         <TextInput
           v-model="form.email"
-          disabled
+          autocomplete="email"
+          :disabled="!user.two_factor_enabled"
           :error="form.errors.email"
+          :hint="
+            user.two_factor_enabled
+              ? ''
+              : 'To change your email address, turn on two-factor authentication below.'
+          "
           label="Email"
+          persistent-hint
+          required
           type="email"
+        />
+        <TextInput
+          v-if="isChangingEmail"
+          v-model="form.code"
+          autocomplete="one-time-code"
+          :error="form.errors.code"
+          hint="Needed to change your email address."
+          inputmode="numeric"
+          label="Code from your authenticator app"
+          persistent-hint
+          required
         />
       </div>
     </template>

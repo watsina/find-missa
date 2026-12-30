@@ -13,19 +13,14 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): UserResource
     {
-        $data = $request->validated();
+        $user = $request->user();
 
-        if (isset($data['photo'])) {
-            $request->user()->updateProfilePhoto($data['photo']);
+        if ($request->hasFile('photo')) {
+            $user->updateProfilePhoto($request->file('photo'));
         }
 
-        $request->user()->fill([
-            'name' => $data['name'],
-            'email' => $data['email'],
-        ]);
+        $user->update($request->safe(['name', 'email']));
 
-        $request->user()->save();
-
-        return new UserResource($request->user());
+        return new UserResource($user);
     }
 }

@@ -6,10 +6,8 @@ use App\Models\Church;
 use App\Models\Holiday;
 use App\Models\Schedule;
 use App\Models\SpecialDay;
-use Laravel\Fortify\Fortify;
 use App\Models\PublicHoliday;
 use Illuminate\Http\UploadedFile;
-use PragmaRX\Google2FA\Google2FA;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 
@@ -77,7 +75,7 @@ function oldExport(array $tables = []): array
 function importOldData(array $data): TestResponse
 {
     $file = UploadedFile::fake()->createWithContent('uganda-full-export.json', json_encode($data));
-    $code = app(Google2FA::class)->getCurrentOtp(Fortify::currentEncrypter()->decrypt(test()->admin->two_factor_secret));
+    $code = currentCode(test()->admin);
 
     return test()->postJson(route('country-data.update'), ['file' => $file, 'code' => $code]);
 }

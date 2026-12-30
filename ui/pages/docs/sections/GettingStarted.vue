@@ -39,6 +39,14 @@
       >.
     </p>
 
+    <h2>Your account</h2>
+    <p>
+      Change your name, photo and password in
+      <router-link :to="{ name: 'user.profile' }">your profile</router-link>. To change your email
+      address, turn on two-factor authentication there first, and enter the code from your
+      authenticator app.
+    </p>
+
     <h2>When visitors see a change</h2>
     <p>Right away. Open the church on the public website to check it.</p>
   </div>

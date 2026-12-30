@@ -10,11 +10,9 @@ use App\Models\Holiday;
 use App\Models\Schedule;
 use App\Models\SubParish;
 use App\Models\SpecialDay;
-use Laravel\Fortify\Fortify;
 use App\Models\PublicHoliday;
 use App\Models\UserActionLog;
 use Illuminate\Http\UploadedFile;
-use PragmaRX\Google2FA\Google2FA;
 use Illuminate\Support\Facades\DB;
 use App\Mail\CountryDataBackupEmail;
 use Illuminate\Support\Facades\Mail;
@@ -69,15 +67,7 @@ function importData(array $data, ?string $code = null): TestResponse
 {
     $file = UploadedFile::fake()->createWithContent('data.json', json_encode($data));
 
-    return test()->postJson(route('country-data.update'), ['file' => $file, 'code' => $code ?? currentCode()]);
-}
-
-/**
- * Get what the authenticator app of the admin shows now.
- */
-function currentCode(): string
-{
-    return app(Google2FA::class)->getCurrentOtp(Fortify::currentEncrypter()->decrypt(test()->admin->two_factor_secret));
+    return test()->postJson(route('country-data.update'), ['file' => $file, 'code' => $code ?? currentCode(test()->admin)]);
 }
 
 /**
@@ -223,7 +213,7 @@ test('nothing is deleted when the email cannot be sent', function () {
 test('nothing is deleted without the current code of the authenticator app', function () {
     fillCountry();
     $before = exportedData();
-    $code = currentCode();
+    $code = currentCode($this->admin);
     $wrongCode = str_pad((string) ((intval($code) + 1) % 1000000), 6, '0', STR_PAD_LEFT);
 
     importData($before, '')->assertJsonValidationErrorFor('code');
@@ -245,7 +235,7 @@ test('codes cannot be guessed by trying many', function () {
 });
 
 test('an admin without two-factor authentication can download, but not replace', function () {
-    $code = currentCode();
+    $code = currentCode($this->admin);
     $this->admin->update(['two_factor_confirmed_at' => null]);
     workIn($this->uganda);
 

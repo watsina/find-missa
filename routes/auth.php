@@ -39,7 +39,7 @@ Route::middleware('signed:relative')->controller(AcceptInvitationController::cla
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    Route::put('user/profile-information', [ProfileController::class, 'update'])->name('user-profile-information.update');
+    Route::put('user/profile-information', [ProfileController::class, 'update'])->middleware('throttle:5,1')->name('user-profile-information.update');
     Route::delete('auth/profile-photo', [ProfilePhotoController::class, 'destroy'])->name('current-user-photo.destroy');
     Route::put('user/password', [PasswordController::class, 'update'])->name('user-password.update');
 
