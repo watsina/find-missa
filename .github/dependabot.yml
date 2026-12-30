@@ -18,6 +18,10 @@ updates:
     schedule:
       interval: weekly
     ignore:
+      # 8.5 is a new version of PHP, not a small update. Change it by hand, also in ci.yml.
+      - dependency-name: php
+        update-types:
+          - "version-update:semver-minor"
       - dependency-name: "*"
         update-types:
           - "version-update:semver-major"

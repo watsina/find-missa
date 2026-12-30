@@ -98,7 +98,7 @@ sqlite3 database.sqlite < db-dumps/*.sql
 
 ## Contributing
 
-Read [how the app works](docs/ARCHITECTURE.md) first, and run the [checks](#check-your-changes) before you open a pull request. What you contribute is licensed under the same license as the project.
+Only maintainers can open pull requests. If you have an idea or found a mistake, start a [discussion](https://github.com/watsina/find-missa/discussions). Maintainers read [how the app works](docs/ARCHITECTURE.md) first, and run the [checks](#check-your-changes) before they open one.
 
 Found a security problem? Please don't open a public issue. Email info@findmissa.org instead.
 
