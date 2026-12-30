@@ -73,6 +73,19 @@ local-deploy deploy -e production --setup-ssl   # later: without --setup-ssl
 *   **Health check:** `/up` fails when the database or Redis doesn't answer.
 *   **Migrations** run while the previous version still serves visitors, so they must work with both. Drop old columns and tables one release later.
 
+### Deploy from GitHub
+
+*   **Staging:** every change of `main` is deployed by itself. GitHub doesn't do this for updates that Dependabot merged, so those go along with the next change, or start **CI** and **Deploy staging** by hand under **Actions**.
+*   **Production:** choose **Actions → Deploy production → Run workflow** on GitHub. It only continues when the newest commit of `main` passed the checks and was deployed to staging.
+
+Both need a first deploy from your own machine, which puts the app's settings on the server. GitHub only gets a key for this one site, without the app's passwords. Create and store it with:
+
+```bash
+local-deploy ci setup -e staging --provider github --secret-scope repository --apply
+```
+
+This stores `DEPLOY_CONFIG_STAGING`, `DEPLOY_SSH_KEY_STAGING` and `DEPLOY_SSH_KNOWN_HOSTS_STAGING`. For production, use `-e production`. After you change a setting of the app, deploy once from your own machine. After you change a `VITE_*` or `DEPLOY_*` setting, also run the command above with `rotate` instead of `setup`, which stores a new key.
+
 ### Backups
 
 Every night at 01:30, production uploads the database and the uploaded files to an S3 bucket. You get an email when a backup fails or is missing.

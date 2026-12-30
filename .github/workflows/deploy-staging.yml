@@ -1,0 +1,39 @@
+# Deploys every change of main to staging. See "Deploy from GitHub" in README.md.
+name: Deploy staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time. A newer run waits, because stopping a deployment halfway is worse.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # local-deploy has no release yet, so this builds it from the same commit as below.
+      - name: Install local-deploy
+        run: go install github.com/geneowak/local-deploy@73dddc61fbb77c86d56dc26758f1fee3e20cbac5
+        env:
+          GOBIN: ${{ runner.temp }}/bin
+
+      - name: Deploy
+        uses: geneowak/local-deploy@73dddc61fbb77c86d56dc26758f1fee3e20cbac5
+        with:
+          binary: ${{ runner.temp }}/bin/local-deploy
+          config: ${{ secrets.DEPLOY_CONFIG_STAGING }}
+          args: deploy --force
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY_STAGING }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS_STAGING }}
