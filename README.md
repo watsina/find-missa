@@ -69,7 +69,7 @@ local-deploy deploy -e production --setup-ssl   # later: without --setup-ssl
 
 *   **What runs:** the web app, the scheduler, the Nightwatch agent and Redis. See `docker-compose.deploy.yml`.
 *   **Where the data is:** on the server, in `/opt/deployments/<site>/data/storage`. That folder holds the SQLite database and the uploads, and outlives releases.
-*   **A first deploy** starts with an empty database. Add the Church's common feasts with `docker exec <site>-app-blue-1 php artisan db:seed --class=HolidaySeeder --force`.
+*   **A first deploy** starts with an empty database. Add a super admin, the team of your country and the Church's common feasts with `docker exec <site>-scheduler-1 php artisan db:setup you@example.com Uganda`. Then choose a password with **Forgot your password?** on the login page. Running it again only adds what is missing.
 *   **Health check:** `/up` fails when the database or Redis doesn't answer.
 *   **Migrations** run while the previous version still serves visitors, so they must work with both. Drop old columns and tables one release later.
 
