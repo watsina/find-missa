@@ -22,6 +22,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Everyone can read the logs of a public repository.
+      - name: Hide the server's address in the logs
+        env:
+          DEPLOY_CONFIG: ${{ secrets.DEPLOY_CONFIG_STAGING }}
+        run: |
+          host=$(sed -n 's/^DEPLOY_HOST=//p' <<< "$DEPLOY_CONFIG" | tr -d "\"'")
+          echo "::add-mask::${host:?DEPLOY_HOST is missing in the config}"
+
       - uses: geneowak/local-deploy@8c88ce280b14dc1f971aac9de1d20abe81a0ba98 # v0.1.0-beta.1
         with:
           version: v0.1.0-beta.1
