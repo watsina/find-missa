@@ -19,7 +19,7 @@ Route::middleware('auth')->group(function () {
     Route::put('switch-team', Controllers\SwitchTeamController::class)->name('switch-team');
 
     Route::middleware('admin')->group(function () {
-        Route::apiResource('users', Controllers\UserController::class)->only('index', 'store', 'update');
+        Route::apiResource('users', Controllers\UserController::class)->only('index', 'store', 'update')->middlewareFor('update', 'throttle:5,1');
     });
 });
 

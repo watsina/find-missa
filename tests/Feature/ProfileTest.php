@@ -68,7 +68,7 @@ test('people without two-factor authentication keep their email address', functi
     $user = User::factory()->create();
 
     updateProfile($user, ['email' => 'jane@example.com', 'code' => '123456'])
-        ->assertOnlyJsonValidationErrors(['email' => 'Turn on two-factor authentication to change your email address.']);
+        ->assertOnlyJsonValidationErrors(['email' => 'Turn on two-factor authentication in your profile to change an email address.']);
 
     expect($user->fresh()->email)->toBe($user->email);
 });

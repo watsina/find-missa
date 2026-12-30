@@ -69,4 +69,5 @@ Most screens are a list and a pop-up form, made of the same parts:
 - **The activity log is automatic.** Models with the `RecordsUserActions` trait log every change, without hidden fields such as passwords.
 - **Morph types are short names**, such as `church`, from `config/morph.php`. Don't store class names.
 - **Lazy loading throws an error** outside production, so a missing `with()` fails in the tests.
+- **Changing an email address takes a two-factor code**, also for super admins, because a new password can be requested with it. [`UserRequest`](../app/Http/Requests/UserRequest.php) checks that. Use [`CurrentTwoFactorCode`](../app/Rules/CurrentTwoFactorCode.php) for anything else that needs a code.
 - **There's no queue.** Everything runs within the request, or in the scheduler.

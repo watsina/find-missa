@@ -3,6 +3,7 @@
   import { mdiCamera } from '@mdi/js';
   import { notify, useForm } from '@/plugins';
   import { deleteRecord } from '@/utils/deleteRecord';
+  import EmailInput from '@/components/EmailInput.vue';
   import FileInput from '@/components/FileInput.vue';
   import FormSection from '@/components/FormSection.vue';
   import PrimaryButton from '@/components/PrimaryButton.vue';
@@ -22,10 +23,6 @@
     code: '',
     photo: null,
   });
-
-  const isChangingEmail = computed(
-    () => user.value.two_factor_enabled && form.email !== user.value.email,
-  );
 
   const preview = ref(null);
 
@@ -96,30 +93,13 @@
           label="Name"
           required
         />
-        <TextInput
+        <EmailInput
           v-model="form.email"
+          v-model:code="form.code"
           autocomplete="email"
-          :disabled="!user.two_factor_enabled"
-          :error="form.errors.email"
-          :hint="
-            user.two_factor_enabled
-              ? ''
-              : 'To change your email address, turn on two-factor authentication below.'
-          "
+          :current="user.email"
+          :errors="form.errors"
           label="Email"
-          persistent-hint
-          required
-          type="email"
-        />
-        <TextInput
-          v-if="isChangingEmail"
-          v-model="form.code"
-          autocomplete="one-time-code"
-          :error="form.errors.code"
-          hint="Needed to change your email address."
-          inputmode="numeric"
-          label="Code from your authenticator app"
-          persistent-hint
           required
         />
       </div>

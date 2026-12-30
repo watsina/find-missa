@@ -1,4 +1,5 @@
 <script setup>
+  import EmailInput from '@/components/EmailInput.vue';
   import FormModal from '@/components/FormModal.vue';
   import TextInput from '@/components/TextInput.vue';
   import { useRecordForm } from '@/composables';
@@ -16,6 +17,7 @@
     fields: {
       name: '',
       email: '',
+      code: '',
     },
     emit,
   });
@@ -31,9 +33,11 @@
       placeholder="Fr User"
     />
 
-    <TextInput
+    <EmailInput
       v-model="form.email"
-      :error="form.errors.email"
+      v-model:code="form.code"
+      :current="user?.email"
+      :errors="form.errors"
       label="Email*"
       placeholder="user@email.com"
     />

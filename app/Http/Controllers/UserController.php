@@ -22,14 +22,14 @@ class UserController extends Controller
 
     public function store(UserRequest $request): UserResource
     {
-        $user = User::create($request->validated());
+        $user = User::create($request->safe(['name', 'email']));
 
         return new UserResource($user);
     }
 
     public function update(UserRequest $request, User $user): UserResource
     {
-        $user->update($request->validated());
+        $user->update($request->safe(['name', 'email']));
 
         return new UserResource($user);
     }
