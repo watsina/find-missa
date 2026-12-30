@@ -18,6 +18,8 @@ if [ "$#" -gt 0 ]; then
     exec "$@"
 fi
 
+# Only does something in a new installation.
+php artisan db:setup
 php artisan optimize
 
 exec supervisord -c /etc/supervisord.conf
