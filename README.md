@@ -84,7 +84,20 @@ Both need a first deploy from your own machine, which puts the app's settings on
 local-deploy ci setup -e staging --provider github --secret-scope repository --apply
 ```
 
-This stores `DEPLOY_CONFIG_STAGING`, `DEPLOY_SSH_KEY_STAGING` and `DEPLOY_SSH_KNOWN_HOSTS_STAGING`. For production, use `-e production`. After you change a setting of the app, deploy once from your own machine. After you change a `VITE_*` or `DEPLOY_*` setting, also run the command above with `rotate` instead of `setup`, which stores a new key.
+This stores `DEPLOY_CONFIG_STAGING`, `DEPLOY_SSH_KEY_STAGING` and `DEPLOY_SSH_KNOWN_HOSTS_STAGING`. For production, use `-e production`. After you change a setting of the app, deploy once from your own machine. After you change a `VITE_*` or `DEPLOY_*` setting, also run the command above with `rotate` instead of `setup`, which stores a new key. Always keep `--secret-scope repository`, because this project's workflows only read repository secrets.
+
+#### Why repository secrets?
+
+They work on every GitHub plan, also for private repositories, so you can copy this setup. The price is that **GitHub doesn't limit who can use them**: anyone with write access can read the keys of both servers, from any branch. Such a key is as powerful as root on its server.
+
+That's an acceptable risk here because:
+
+*   Only one person has write access. Forks and Dependabot don't get the secrets.
+*   The app's own passwords stay on the servers, and no sudo password is stored.
+*   Every action is pinned to an exact commit, and its updates are reviewed by hand.
+*   GitHub's own token is read-only by default, and the logs don't show the servers' addresses.
+
+**Use GitHub Environments instead** once more people can write to your repository, if it's public or on a paid plan. They limit the keys to `main`. In a public repository, they can also make production wait for someone's approval. `local-deploy` explains [how to choose, and what else to set up](https://github.com/geneowak/local-deploy/blob/main/docs/ci.md#protecting-your-secrets).
 
 ### Backups
 
