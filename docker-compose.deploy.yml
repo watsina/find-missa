@@ -10,6 +10,13 @@ x-app: &app
     DB_DATABASE: /var/www/html/storage/database/database.sqlite
     REDIS_HOST: redis
     NIGHTWATCH_INGEST_URI: nightwatch:2407
+  # Without a limit, these logs can fill the server's disk. A deployment starts new ones.
+  # The app's own log is in storage/logs, and stays.
+  logging:
+    driver: json-file
+    options:
+      max-size: 20m
+      max-file: "5"
   depends_on:
     - redis
 
