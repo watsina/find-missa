@@ -55,6 +55,15 @@ test('a user who exists becomes a super admin, and keeps everything else', funct
         ->and(Team::where('country', 'Uganda')->count())->toBe(1);
 });
 
+test('a super admin who changed their email address stays the only one', function () {
+    $this->artisan('db:setup');
+    User::sole()->update(['email' => 'jane@example.com']);
+
+    $this->artisan('db:setup')->assertSuccessful();
+
+    expect(User::sole()->email)->toBe('jane@example.com');
+});
+
 test('a deleted user stays deleted', function () {
     $user = User::factory()->create(['email' => 'info@findmissa.org']);
     $user->delete();
