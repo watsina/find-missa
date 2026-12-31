@@ -31,7 +31,7 @@ class CountryData
      * Every table to copy, after the tables it refers to. For each column with
      * an ID, this has the table it refers to, or the column with the type.
      */
-    private const array TABLES = [
+    protected const array TABLES = [
         'dioceses' => [],
         'parishes' => ['diocese_id' => 'dioceses'],
         'sub_parishes' => ['parish_id' => 'parishes'],
@@ -43,7 +43,7 @@ class CountryData
         'special_days' => ['scope_id' => 'scope_type'],
     ];
 
-    private const array TABLES_BY_TYPE = [
+    protected const array TABLES_BY_TYPE = [
         'diocese' => 'dioceses',
         'parish' => 'parishes',
         'subParish' => 'sub_parishes',
@@ -108,7 +108,7 @@ class CountryData
     /**
      * @throws ValidationException
      */
-    private function emailBackup(Team $team, User $user): void
+    protected function emailBackup(Team $team, User $user): void
     {
         try {
             Mail::to($user)->send(new CountryDataBackupEmail($team->name, $this->fileName($team), $this->export($team)));
@@ -122,7 +122,7 @@ class CountryData
     /**
      * @param  array<string, array<int, array<string, mixed>>>  $tables
      */
-    private function insert(Team $team, array $tables): void
+    protected function insert(Team $team, array $tables): void
     {
         $newIds = [];
 
@@ -146,7 +146,7 @@ class CountryData
     /**
      * @param  array<string, mixed>  $row
      */
-    private function referredTable(string $reference, array $row): ?string
+    protected function referredTable(string $reference, array $row): ?string
     {
         return isset(self::TABLES[$reference]) ? $reference : self::TABLES_BY_TYPE[$row[$reference]] ?? null;
     }
@@ -154,7 +154,7 @@ class CountryData
     /**
      * Code names are unique across all countries.
      */
-    private function freeCodeName(string $table, string $codeName): string
+    protected function freeCodeName(string $table, string $codeName): string
     {
         $free = $codeName;
 
@@ -170,7 +170,7 @@ class CountryData
      *
      * @throws ValidationException
      */
-    private function check(array $data): void
+    protected function check(array $data): void
     {
         $tables = $data['tables'] ?? [];
 
@@ -196,7 +196,7 @@ class CountryData
     /**
      * @param  array<string, array<int, array<string, mixed>>>  $tables
      */
-    private function checkReferences(array $tables, string $table, string $column, string $reference): void
+    protected function checkReferences(array $tables, string $table, string $column, string $reference): void
     {
         $ids = array_map(fn (array $rows) => array_flip(array_column($rows, 'id')), $tables);
 
@@ -212,7 +212,7 @@ class CountryData
      *
      * @param  array<string, array<int, array<string, mixed>>>  $tables
      */
-    private function checkHolidays(array $tables): void
+    protected function checkHolidays(array $tables): void
     {
         $missing = collect($tables['special_days'])
             ->flatMap(fn (array $specialDay) => json_decode($specialDay['holiday_slugs'] ?? '[]'))
@@ -225,7 +225,7 @@ class CountryData
         }
     }
 
-    private function fail(string $message): never
+    protected function fail(string $message): never
     {
         throw ValidationException::withMessages(['file' => $message]);
     }

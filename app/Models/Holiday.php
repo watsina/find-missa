@@ -105,7 +105,7 @@ class Holiday extends Model
      * - month, day and nth: the fourth Thursday in November
      * - month, day and on_or_after: the first Sunday on or after 2 January
      */
-    private function dateFromRule(int $year): ?CarbonImmutable
+    protected function dateFromRule(int $year): ?CarbonImmutable
     {
         $rule = $this->computation_rule;
 

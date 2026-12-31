@@ -29,7 +29,7 @@ class AllowOnlyOurPages
         return $next($request);
     }
 
-    private function isFromOurPages(Request $request): bool
+    protected function isFromOurPages(Request $request): bool
     {
         if ($request->hasHeader('Sec-Fetch-Site')) {
             return $request->header('Sec-Fetch-Site') === 'same-origin';

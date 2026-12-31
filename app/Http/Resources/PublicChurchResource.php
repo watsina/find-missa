@@ -30,7 +30,7 @@ class PublicChurchResource extends JsonResource
      *
      * @return array{sub_parish: ?string, parish: ?string, diocese: ?string}
      */
-    private function parishAndDiocese(): array
+    protected function parishAndDiocese(): array
     {
         $parishable = $this->resource->parishable;
         $parish = $this->resource->parish;

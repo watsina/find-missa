@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class HolidayRequest extends FormRequest
 {
-    private const array WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    protected const array WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
     /**
      * @return array<string, array<mixed>>
@@ -88,7 +88,7 @@ class HolidayRequest extends FormRequest
         return $this->safe()->except('is_shared');
     }
 
-    private function nameIsTaken(): bool
+    protected function nameIsTaken(): bool
     {
         return Holiday::where('slug', $this->slug())
             ->where(fn ($query) => $query

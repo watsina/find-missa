@@ -24,15 +24,15 @@ use App\Enums\ActivityTypeDescription;
  */
 class DaySchedule
 {
-    private const string VERSION_KEY = 'day-schedule:version';
+    protected const string VERSION_KEY = 'day-schedule:version';
 
     /**
      * @param  Collection<int, SpecialDay>  $specialDays  The ones that cover this day, the last word last.
      */
     private function __construct(
-        private CarbonImmutable $date,
-        private CountryCalendar $calendar,
-        private Collection $specialDays,
+        protected CarbonImmutable $date,
+        protected CountryCalendar $calendar,
+        protected Collection $specialDays,
     ) {}
 
     /**
@@ -60,7 +60,7 @@ class DaySchedule
     /**
      * @return array{holidays: array<int, array<string, mixed>>, public_holiday: ?string, activities: array<int, array<string, mixed>>}
      */
-    private static function calculate(Team $team, CarbonImmutable $date): array
+    protected static function calculate(Team $team, CarbonImmutable $date): array
     {
         $calendar = CountryCalendar::for($team);
 
@@ -82,7 +82,7 @@ class DaySchedule
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function activities(Team $team): array
+    protected function activities(Team $team): array
     {
         $schedules = Schedule::whereBelongsTo($team)
             ->get()
@@ -107,7 +107,7 @@ class DaySchedule
      * @param  Collection<int, Schedule>  $schedules
      * @return array<int, array<string, mixed>>
      */
-    private function timetable(Church $church, ActivityType $type, Collection $schedules): array
+    protected function timetable(Church $church, ActivityType $type, Collection $schedules): array
     {
         $specialDays = $this->specialDays->filter(fn (SpecialDay $specialDay) => $specialDay->isAbout($church, $type));
 
@@ -133,7 +133,7 @@ class DaySchedule
      * @param  Collection<int, Schedule>  $schedules
      * @return Collection<int, non-empty-array<string, mixed>>
      */
-    private function usualTimes(Collection $schedules): Collection
+    protected function usualTimes(Collection $schedules): Collection
     {
         return $schedules
             ->groupBy(fn (Schedule $schedule) => (int) $schedule->isAdorationChapel())
@@ -148,7 +148,7 @@ class DaySchedule
      * @param  Collection<int, non-empty-array<string, mixed>>  $times
      * @return Collection<int, non-empty-array<string, mixed>>
      */
-    private function change(Collection $times, SpecialDay $specialDay, ActivityType $type): Collection
+    protected function change(Collection $times, SpecialDay $specialDay, ActivityType $type): Collection
     {
         $added = $specialDay->addedActivities($type)->map(fn (array $time) => [
             ...$time,
@@ -170,7 +170,7 @@ class DaySchedule
      * Whether visitors would see wrong times, because the church hasn't
      * entered its Mass times for this day off. No times are better.
      */
-    private function needsOtherTimes(Church $church): bool
+    protected function needsOtherTimes(Church $church): bool
     {
         return $this->calendar->isDayOffForFeast($this->date) && ! $this->specialDays->contains(
             fn (SpecialDay $specialDay) => $specialDay->isForHoliday($this->date) && $specialDay->isAbout($church, ActivityType::Mass)
@@ -180,7 +180,7 @@ class DaySchedule
     /**
      * Adoration chapels stay open on feasts, unless the feast closes them too.
      */
-    private function closesAdorationChapels(): bool
+    protected function closesAdorationChapels(): bool
     {
         return $this->calendar->holidaysOn($this->date)->contains('closes_adoration_chapels', true);
     }

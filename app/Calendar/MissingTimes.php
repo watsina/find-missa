@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  */
 class MissingTimes
 {
-    private const int MONTHS_AHEAD = 3;
+    protected const int MONTHS_AHEAD = 3;
 
     /**
      * @param  Collection<int, Church>  $churches
@@ -28,10 +28,10 @@ class MissingTimes
      * @param  Collection<int, SpecialDay>  $specialDays
      */
     private function __construct(
-        private CountryCalendar $calendar,
-        private Collection $churches,
-        private Collection $schedules,
-        private Collection $specialDays,
+        protected CountryCalendar $calendar,
+        protected Collection $churches,
+        protected Collection $schedules,
+        protected Collection $specialDays,
     ) {}
 
     /**
@@ -65,7 +65,7 @@ class MissingTimes
      *
      * @return Collection<int, CarbonImmutable>
      */
-    private function comingHolidays(): Collection
+    protected function comingHolidays(): Collection
     {
         $today = CarbonImmutable::today();
 
@@ -78,12 +78,12 @@ class MissingTimes
             ->values();
     }
 
-    private function hidesUsualTimes(CarbonImmutable $date): bool
+    protected function hidesUsualTimes(CarbonImmutable $date): bool
     {
         return $this->calendar->hasNoUsualTimes($date) || $this->calendar->isDayOffForFeast($date);
     }
 
-    private function nameOf(CarbonImmutable $date): string
+    protected function nameOf(CarbonImmutable $date): string
     {
         return $this->calendar->publicHolidayOn($date)
             ?? $this->calendar->holidaysOn($date)->where('suppresses_regular_schedule', true)->pluck('name')->join(' and ');
@@ -92,7 +92,7 @@ class MissingTimes
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function churchesWithoutTimes(CarbonImmutable $date): array
+    protected function churchesWithoutTimes(CarbonImmutable $date): array
     {
         $usually = $this->schedules
             ->filter(fn (Schedule $schedule) => $schedule->occursOn($date, $this->calendar))

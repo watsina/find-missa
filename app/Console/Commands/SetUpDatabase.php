@@ -47,7 +47,7 @@ class SetUpDatabase extends Command
         return self::SUCCESS;
     }
 
-    private function addSuperAdmin(string $email): User
+    protected function addSuperAdmin(string $email): User
     {
         // Someone who was deleted still has their email address, and stays deleted.
         $user = User::withTrashed()->firstOrCreate(['email' => $email], ['name' => 'Admin']);
@@ -60,7 +60,7 @@ class SetUpDatabase extends Command
         return $user;
     }
 
-    private function report(string $record, bool $isNew): void
+    protected function report(string $record, bool $isNew): void
     {
         $this->components->twoColumnDetail($record, $isNew ? 'added' : 'exists already');
     }

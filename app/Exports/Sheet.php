@@ -15,13 +15,13 @@ use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
  */
 class Sheet extends StringValueBinder implements FromArray, ShouldAutoSize, WithCustomValueBinder, WithHeadings, WithTitle
 {
-    private const int LONGEST_TITLE = 31;
+    protected const int LONGEST_TITLE = 31;
 
     /**
      * @param  array<int, string>  $headings
      * @param  array<int, array<int, mixed>>  $rows
      */
-    public function __construct(private string $title, private array $headings, private array $rows) {}
+    public function __construct(protected string $title, protected array $headings, protected array $rows) {}
 
     public function title(): string
     {

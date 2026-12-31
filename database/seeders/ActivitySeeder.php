@@ -40,7 +40,7 @@ class ActivitySeeder extends Seeder
      *
      * @param  array<int, array<string, string>>  $activities
      */
-    private function addSchedules(Church $church, array $activities): void
+    protected function addSchedules(Church $church, array $activities): void
     {
         collect($activities)
             ->groupBy(fn (array $activity) => implode('|', Arr::except($activity, 'day_of_week')))

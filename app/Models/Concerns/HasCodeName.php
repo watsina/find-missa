@@ -43,7 +43,7 @@ trait HasCodeName
     /**
      * Code names are unique across all teams, because public pages use them.
      */
-    private function codeNameIsTaken(string $codeName): bool
+    protected function codeNameIsTaken(string $codeName): bool
     {
         return static::withoutGlobalScopes()
             ->where('code_name', $codeName)

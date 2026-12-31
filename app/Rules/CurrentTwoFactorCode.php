@@ -14,7 +14,7 @@ use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
  */
 class CurrentTwoFactorCode
 {
-    public function __construct(private User $user) {}
+    public function __construct(protected User $user) {}
 
     public function __invoke(Validator $validator): void
     {
@@ -23,7 +23,7 @@ class CurrentTwoFactorCode
         }
     }
 
-    private function isCurrent(string $code): bool
+    protected function isCurrent(string $code): bool
     {
         $secret = Fortify::currentEncrypter()->decrypt($this->user->two_factor_secret);
 

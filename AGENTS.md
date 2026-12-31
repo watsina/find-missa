@@ -20,6 +20,7 @@ Tells visitors when there is Mass, confession and adoration in the churches of a
 - Validate IDs of related records with the `ExistsInTeam` rule. Laravel's `exists` rule accepts records of other teams.
 - Anything that changes what visitors see uses the `ClearsDaySchedules` trait.
 - Store morph aliases from `config/morph.php`, never class names.
+- Use `protected` instead of `private`, like Laravel does. Only a constructor is private, when objects must be made with a method such as `CountryCalendar::for()`.
 - Migrations run while the previous version still serves visitors. Drop columns and tables one release later.
 - Comments and messages are in plain English, and explain why instead of what.
 

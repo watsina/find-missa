@@ -31,7 +31,7 @@ trait HasProfilePhoto
             : $this->initialsUrl());
     }
 
-    private function replaceProfilePhoto(?string $path): void
+    protected function replaceProfilePhoto(?string $path): void
     {
         $previous = $this->profile_photo_path;
 
@@ -42,14 +42,14 @@ trait HasProfilePhoto
         }
     }
 
-    private function initialsUrl(): string
+    protected function initialsUrl(): string
     {
         $initials = collect(explode(' ', $this->name))->map(fn (string $name) => mb_substr($name, 0, 1))->join(' ');
 
         return 'https://ui-avatars.com/api/?name='.urlencode(trim($initials)).'&color=7F9CF5&background=EBF4FF';
     }
 
-    private function profilePhotoDisk(): Filesystem
+    protected function profilePhotoDisk(): Filesystem
     {
         return Storage::disk(config('app.profile_photo_disk', 'public'));
     }

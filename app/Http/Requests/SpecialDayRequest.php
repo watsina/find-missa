@@ -58,7 +58,7 @@ class SpecialDayRequest extends FormRequest
         ];
     }
 
-    private function isOfTheActivityType(string $attribute, mixed $value, Closure $fail): void
+    protected function isOfTheActivityType(string $attribute, mixed $value, Closure $fail): void
     {
         $type = $this->enum('activity_type', ActivityType::class);
 

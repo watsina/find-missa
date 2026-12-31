@@ -14,7 +14,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 class GrantableRole implements ValidationRule
 {
-    public function __construct(private User $grantedBy) {}
+    public function __construct(protected User $grantedBy) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

@@ -16,7 +16,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class SearchActivitiesController extends Controller
 {
-    private const int PER_PAGE = 30;
+    protected const int PER_PAGE = 30;
 
     /**
      * Find what happens in a country on one day, from a certain time.
@@ -55,14 +55,14 @@ class SearchActivitiesController extends Controller
      *
      * @param  array<string, mixed>  $activity
      */
-    private function isStillAhead(array $activity, string $time): bool
+    protected function isStillAhead(array $activity, string $time): bool
     {
         return $activity['type'] === ActivityType::Mass->value
             ? $activity['start_time'] >= $time
             : $activity['end_time'] === null || $activity['end_time'] > $time;
     }
 
-    private function contains(string $text, ?string $search): bool
+    protected function contains(string $text, ?string $search): bool
     {
         return blank($search) || Str::contains($text, trim($search), ignoreCase: true);
     }
@@ -70,7 +70,7 @@ class SearchActivitiesController extends Controller
     /**
      * Count searches without sending who made them.
      */
-    private function trackSearch(SearchActivitiesRequest $request): void
+    protected function trackSearch(SearchActivitiesRequest $request): void
     {
         if (! config('services.posthog.enabled') || ! config('services.posthog.key')) {
             return;

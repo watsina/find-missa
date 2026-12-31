@@ -20,7 +20,7 @@ use App\Http\Resources\PublicChurchResource;
  */
 final readonly class PageMeta
 {
-    private const int LONGEST_DESCRIPTION = 160;
+    protected const int LONGEST_DESCRIPTION = 160;
 
     /**
      * @param  string  $canonicalUrl  The main address of the page. Search engines show this one.
@@ -143,7 +143,7 @@ final readonly class PageMeta
      * Friday 25 December 2026". Returns null when it isn't a search, or when
      * the date has passed, because the page then shows today.
      */
-    private static function describeSearch(Request $request): ?string
+    protected static function describeSearch(Request $request): ?string
     {
         $type = ActivityType::tryFrom($request->string('type')->value());
         $date = $request->string('date')->value();
@@ -165,7 +165,7 @@ final readonly class PageMeta
      * Describe when Mass is, such as "Mass at Christ the King, Kampala: Sunday
      * 07:00, 09:00 · Weekdays 06:30". Returns null when there are no times.
      */
-    private static function massTimes(Church $church): ?string
+    protected static function massTimes(Church $church): ?string
     {
         $mass = collect(ChurchTimetable::for($church)['timetable'])->firstWhere('type', ActivityType::Mass->value);
 
@@ -182,12 +182,12 @@ final readonly class PageMeta
         );
     }
 
-    private static function country(): ?string
+    protected static function country(): ?string
     {
         return once(fn () => Team::oldest('id')->value('country'));
     }
 
-    private static function titled(string $title): string
+    protected static function titled(string $title): string
     {
         return $title ? "{$title} | ".config('app.name') : config('app.name');
     }
@@ -195,7 +195,7 @@ final readonly class PageMeta
     /**
      * Get the address on the main site, whatever address the visitor used.
      */
-    private static function url(string $path): string
+    protected static function url(string $path): string
     {
         return rtrim(config('app.url'), '/').$path;
     }
@@ -204,7 +204,7 @@ final readonly class PageMeta
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    private static function withoutEmpty(array $data): array
+    protected static function withoutEmpty(array $data): array
     {
         return array_filter(array_map(fn ($value) => is_array($value) ? array_filter($value) : $value, $data));
     }

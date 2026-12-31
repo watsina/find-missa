@@ -16,7 +16,7 @@ class ExistsInTeam implements ValidationRule
     /**
      * @param  class-string<Model>  $modelClass
      */
-    public function __construct(private string $modelClass) {}
+    public function __construct(protected string $modelClass) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

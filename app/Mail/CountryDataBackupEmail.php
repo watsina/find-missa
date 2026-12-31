@@ -15,8 +15,8 @@ class CountryDataBackupEmail extends Mailable
 {
     public function __construct(
         public string $teamName,
-        private string $fileName,
-        private string $json,
+        protected string $fileName,
+        protected string $json,
     ) {}
 
     /**

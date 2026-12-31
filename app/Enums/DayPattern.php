@@ -24,7 +24,7 @@ enum DayPattern: string
 
     public const WEEKS = [1 => 'First', 2 => 'Second', 3 => 'Third', 4 => 'Fourth', self::LAST_WEEK => 'Last'];
 
-    private const LAST_WEEK = 5;
+    protected const LAST_WEEK = 5;
 
     /**
      * Find the simplest pattern for a list of days.
@@ -103,7 +103,7 @@ enum DayPattern: string
         ]);
     }
 
-    private function isInWeek(CarbonImmutable $date, int $week): bool
+    protected function isInWeek(CarbonImmutable $date, int $week): bool
     {
         return $week === self::LAST_WEEK
             ? ! $date->addWeek()->isSameMonth($date)

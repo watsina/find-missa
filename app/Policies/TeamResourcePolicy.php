@@ -43,7 +43,7 @@ abstract class TeamResourcePolicy
         return $this->update($user, $model);
     }
 
-    private function isInCurrentTeam(User $user, Model $model): bool
+    protected function isInCurrentTeam(User $user, Model $model): bool
     {
         return $model->getAttribute('team_id') === $user->current_team_id;
     }

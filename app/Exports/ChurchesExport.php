@@ -15,7 +15,7 @@ use Maatwebsite\Excel\Concerns\WithMultipleSheets;
  */
 class ChurchesExport implements WithMultipleSheets
 {
-    private const array HEADINGS = [
+    protected const array HEADINGS = [
         'diocese_name', 'diocese_type', 'parish_name', 'sub_parish_name', 'church_name', 'church_type', 'town', 'district',
         'office_address', 'contact_email', 'website_url', 'google_maps_link', 'church_contact_phone', 'postal_address',
         'latitude', 'longitude',
@@ -44,7 +44,7 @@ class ChurchesExport implements WithMultipleSheets
     /**
      * @return array<int, array<int, mixed>>
      */
-    private function rows(Diocese $diocese): array
+    protected function rows(Diocese $diocese): array
     {
         return $diocese->parishes->flatMap(fn (Parish $parish) => [
             ...$this->churchRows([$diocese->name, $diocese->type, $parish->name, null], $parish),
@@ -61,7 +61,7 @@ class ChurchesExport implements WithMultipleSheets
      * @param  array<int, ?string>  $names
      * @return array<int, array<int, mixed>>
      */
-    private function churchRows(array $names, Parish|SubParish $parishable): array
+    protected function churchRows(array $names, Parish|SubParish $parishable): array
     {
         /** @var Collection<int, Church> $churches */
         $churches = $parishable->churches->isEmpty()

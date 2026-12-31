@@ -15,7 +15,7 @@ class HolidaySeeder extends Seeder
     /**
      * By slug, in the order of the year.
      */
-    private const array HOLIDAYS = [
+    protected const array HOLIDAYS = [
         'mary-mother-of-god' => ['name' => 'Solemnity of Mary, Mother of God', 'type' => HolidayType::Fixed, 'fixed_month' => 1, 'fixed_day' => 1, 'liturgical_color' => 'white', 'is_holy_day_of_obligation' => true],
         'epiphany' => ['name' => 'Epiphany', 'type' => HolidayType::Fixed, 'fixed_month' => 1, 'fixed_day' => 6, 'liturgical_color' => 'white'],
         'presentation-of-the-lord' => ['name' => 'Presentation of the Lord (Candlemas)', 'type' => HolidayType::Fixed, 'fixed_month' => 2, 'fixed_day' => 2, 'liturgical_color' => 'white'],

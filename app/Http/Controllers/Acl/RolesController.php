@@ -39,7 +39,7 @@ class RolesController extends Controller
         return response()->noContent();
     }
 
-    private function save(Role $role, RoleRequest $request): RoleResource
+    protected function save(Role $role, RoleRequest $request): RoleResource
     {
         DB::transaction(function () use ($role, $request) {
             $role->fill($request->safe()->only('name', 'description'))->save();

@@ -20,15 +20,15 @@ class CountryCalendar
     /**
      * @var array<int, Collection<string, Collection<int, Holiday>>> The feasts of each year, by date.
      */
-    private array $years = [];
+    protected array $years = [];
 
     /**
      * @param  Collection<string, Holiday>  $holidays  By slug.
      * @param  Collection<array-key, Collection<int, PublicHoliday>>  $publicHolidays  By date.
      */
     private function __construct(
-        private Collection $holidays,
-        private Collection $publicHolidays,
+        protected Collection $holidays,
+        protected Collection $publicHolidays,
     ) {}
 
     public static function for(Team $team): self

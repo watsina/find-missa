@@ -55,7 +55,7 @@ class Schedule extends BaseModel
     /**
      * Keep only the fields that the day pattern uses.
      */
-    private function clearUnusedFields(): void
+    protected function clearUnusedFields(): void
     {
         foreach (['days_of_week', 'week_of_month'] as $field) {
             if (! in_array($field, $this->day_pattern->fields())) {

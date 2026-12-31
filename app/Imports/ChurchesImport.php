@@ -44,7 +44,7 @@ class ChurchesImport extends SheetImport
      *
      * @param  Collection<string, mixed>  $row
      */
-    private function parishable(Collection $row): Parish|SubParish
+    protected function parishable(Collection $row): Parish|SubParish
     {
         $details = ['city' => $row['town'], ...$row->only('district', 'office_address', 'contact_email', 'website_url')];
 

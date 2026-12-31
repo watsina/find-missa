@@ -85,7 +85,7 @@ class PublicHolidayReviewController extends Controller
      * @param  Collection<int, PublicHoliday>  $saved
      * @param  Collection<int, array{source_uid: string, date: string, name: string, is_tentative: bool}>  $found
      */
-    private function findSaved(array $holiday, Collection $saved, Collection $found): ?PublicHoliday
+    protected function findSaved(array $holiday, Collection $saved, Collection $found): ?PublicHoliday
     {
         return $saved->firstWhere('source_uid', $holiday['source_uid'])
             ?? $saved->whereNotIn('source_uid', $found->pluck('source_uid'))->firstWhere('name', $holiday['name']);

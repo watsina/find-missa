@@ -21,11 +21,11 @@ use Illuminate\Validation\ValidationException;
  */
 class OldCountryData
 {
-    private const string VERSION = '1.0';
+    protected const string VERSION = '1.0';
 
-    private const string MIGRATION = 'migrations/2026_12_26_000002_move_everything_into_schedules.php';
+    protected const string MIGRATION = 'migrations/2026_12_26_000002_move_everything_into_schedules.php';
 
-    private const array TABLES = [
+    protected const array TABLES = [
         'dioceses', 'parishes', 'sub_parishes', 'priests', 'churches', 'holidays', 'holiday_instances',
         'activity_schedules', 'schedule_periods', 'one_time_activities', 'liturgical_schedules', 'liturgical_schedule_times',
         'adoration_chapels', 'adoration_chapel_schedules', 'adoration_chapel_schedule_details', 'adoration_chapel_exceptions',
@@ -36,7 +36,7 @@ class OldCountryData
      * The file refers to the shared holidays by their ID, but doesn't have
      * them. This is the order in which the old version added them, from 1.
      */
-    private const array SHARED_HOLIDAYS = [
+    protected const array SHARED_HOLIDAYS = [
         'christmas', 'mary-mother-of-god', 'assumption', 'all-saints', 'immaculate-conception', 'epiphany',
         'presentation-of-the-lord', 'saint-joseph', 'annunciation', 'nativity-of-john-the-baptist', 'saints-peter-and-paul',
         'transfiguration', 'nativity-of-mary', 'exaltation-of-the-holy-cross', 'all-souls', 'christmas-eve', 'saint-stephen',
@@ -84,7 +84,7 @@ class OldCountryData
      * @param  array<string, mixed>  $data
      * @return array<string, Collection<int, stdClass>>
      */
-    private function rows(array $data): array
+    protected function rows(array $data): array
     {
         $tables = $data['tables'] ?? [];
 
@@ -108,7 +108,7 @@ class OldCountryData
      * @param  array<string, Collection<int, stdClass>>  $old
      * @return array<string, array<int, array<string, mixed>>>
      */
-    private function schedules(array $old): array
+    protected function schedules(array $old): array
     {
         $sharedHolidays = collect(self::SHARED_HOLIDAYS)->map(fn (string $slug, int $index) => (object) ['id' => $index + 1, 'slug' => $slug]);
 
@@ -132,7 +132,7 @@ class OldCountryData
      * @param  array<string, Collection<int, stdClass>>  $old
      * @return array<int, string> Such as "Christ the King (Kampala): mass at 07:00, weekdays".
      */
-    private function notes(array $old): array
+    protected function notes(array $old): array
     {
         $churches = $old['churches']->keyBy('id');
 
@@ -144,7 +144,7 @@ class OldCountryData
             ->all();
     }
 
-    private function days(stdClass $schedule): string
+    protected function days(stdClass $schedule): string
     {
         return match ($schedule->day_pattern) {
             'daily' => 'every day',
@@ -153,7 +153,7 @@ class OldCountryData
         };
     }
 
-    private function fail(string $message): never
+    protected function fail(string $message): never
     {
         throw ValidationException::withMessages(['file' => $message]);
     }

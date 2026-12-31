@@ -181,7 +181,7 @@ class SpecialDay extends BaseModel
      * @param  non-empty-array<string, mixed>  $time
      * @return non-empty-array<string, mixed>
      */
-    private function move(array $time, string $newStart): array
+    protected function move(array $time, string $newStart): array
     {
         $difference = CarbonImmutable::parse($time['start_time'])->diff($newStart);
 
@@ -283,7 +283,7 @@ class SpecialDay extends BaseModel
     /**
      * @return ?array{start: string, end: string}
      */
-    private function periodOn(CarbonImmutable $date): ?array
+    protected function periodOn(CarbonImmutable $date): ?array
     {
         return collect($this->periods)
             ->filter(fn (array $period) => $period['start'] <= $date->toDateString() && $period['end'] >= $date->toDateString())
@@ -294,7 +294,7 @@ class SpecialDay extends BaseModel
     /**
      * @param  array{start: string, end: string}  $period
      */
-    private function lengthOf(array $period): int
+    protected function lengthOf(array $period): int
     {
         return (int) CarbonImmutable::parse($period['start'])->diffInDays($period['end']) + 1;
     }
@@ -302,7 +302,7 @@ class SpecialDay extends BaseModel
     /**
      * @param  array{start: string, end: string}  $period
      */
-    private function describePeriod(array $period): string
+    protected function describePeriod(array $period): string
     {
         $start = CarbonImmutable::parse($period['start']);
 
@@ -311,7 +311,7 @@ class SpecialDay extends BaseModel
             : "{$start->format('j F Y')} to ".CarbonImmutable::parse($period['end'])->format('j F Y');
     }
 
-    private function describeDaysOfWeek(): string
+    protected function describeDaysOfWeek(): string
     {
         return $this->days_of_week ? ' ('.DayPattern::joinDays($this->days_of_week).')' : '';
     }

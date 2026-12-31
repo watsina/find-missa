@@ -18,12 +18,12 @@ use Illuminate\Support\Collection;
 class ChurchTimetable
 {
     /** How soon a special day has to be, to show it above the usual times. */
-    private const int DAYS_COMING_UP = 14;
+    protected const int DAYS_COMING_UP = 14;
 
     private function __construct(
-        private Church $church,
-        private CountryCalendar $calendar,
-        private CarbonImmutable $today,
+        protected Church $church,
+        protected CountryCalendar $calendar,
+        protected CarbonImmutable $today,
     ) {}
 
     /**
@@ -37,7 +37,7 @@ class ChurchTimetable
     /**
      * @return array{timetable: array<int, mixed>, coming_up: array<int, mixed>, special_days: array<int, mixed>, public_holidays: array<int, mixed>}
      */
-    private function toArray(): array
+    protected function toArray(): array
     {
         $schedules = $this->church->schedules
             ->reject(fn (Schedule $schedule) => $schedule->hasPassed($this->today))
@@ -69,7 +69,7 @@ class ChurchTimetable
      * @param  Collection<int, Schedule>  $schedules
      * @return array<int, array{label: string, schedules: array<int, array<string, mixed>>}>
      */
-    private function byDay(Collection $schedules): array
+    protected function byDay(Collection $schedules): array
     {
         return $schedules
             ->groupBy(fn (Schedule $schedule) => $schedule->describeDays())
@@ -87,7 +87,7 @@ class ChurchTimetable
     /**
      * Say when a schedule starts or ends, such as "until 31 January 2027".
      */
-    private function period(Schedule $schedule): ?string
+    protected function period(Schedule $schedule): ?string
     {
         return collect([
             $schedule->effective_from?->gt($this->today) ? "from {$schedule->effective_from->format('j F Y')}" : null,
@@ -101,7 +101,7 @@ class ChurchTimetable
      *
      * @return array<int, array<string, mixed>>
      */
-    private function specialDays(): array
+    protected function specialDays(): array
     {
         return SpecialDay::forChurch($this->church)
             ->where('is_active', true)

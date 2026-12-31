@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  */
 class SchedulesImport extends SheetImport
 {
-    private const array GROUPS_OF_DAYS = [
+    protected const array GROUPS_OF_DAYS = [
         'daily' => DayPattern::DAYS,
         'weekdays' => DayPattern::WORKING_DAYS,
     ];
@@ -52,7 +52,7 @@ class SchedulesImport extends SheetImport
     /**
      * @param  Collection<string, mixed>  $row
      */
-    private function add(Church $church, Collection $row): void
+    protected function add(Church $church, Collection $row): void
     {
         $description = ActivityTypeDescription::from($row['activity_type']);
         $days = $this->days($row['day_of_week']);
@@ -82,7 +82,7 @@ class SchedulesImport extends SheetImport
     /**
      * An empty end time in the file keeps the current one.
      */
-    private function updateEndTime(Schedule $schedule, ?string $endTime): void
+    protected function updateEndTime(Schedule $schedule, ?string $endTime): void
     {
         if ($endTime === null || $endTime === $schedule->end_time) {
             $this->existing++;
@@ -99,7 +99,7 @@ class SchedulesImport extends SheetImport
      *
      * @return Collection<string, Church>
      */
-    private function churches(): Collection
+    protected function churches(): Collection
     {
         return Church::with([
             'schedules',
@@ -115,7 +115,7 @@ class SchedulesImport extends SheetImport
         ));
     }
 
-    private function churchKey(?string ...$names): string
+    protected function churchKey(?string ...$names): string
     {
         return Str::lower(implode('|', $names));
     }
@@ -124,7 +124,7 @@ class SchedulesImport extends SheetImport
      * @param  Collection<string, mixed>  $row
      * @return array<int, ?string>
      */
-    private function names(Collection $row): array
+    protected function names(Collection $row): array
     {
         return [$row['diocese_name'], $row['parish_name'], $row['sub_parish_name'], $row['church_name']];
     }
@@ -134,7 +134,7 @@ class SchedulesImport extends SheetImport
      *
      * @return array<int, string>
      */
-    private function days(string $text): array
+    protected function days(string $text): array
     {
         return self::GROUPS_OF_DAYS[Str::lower($text)]
             ?? array_map(fn (string $day) => Str::title(trim($day)), explode(',', $text));
@@ -158,7 +158,7 @@ class SchedulesImport extends SheetImport
      * Write a time as "07:00". Excel saves it as a part of the day, so 0.5 is
      * noon, or as text such as "7:00:00" or "7:00 AM".
      */
-    private function time(?string $time): ?string
+    protected function time(?string $time): ?string
     {
         return match (true) {
             is_numeric($time) && $time < 1 => Date::excelToDateTimeObject((float) $time)->format('H:i'),

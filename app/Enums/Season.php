@@ -56,7 +56,7 @@ enum Season: string
      * The Christmas season ends on the Sunday after Epiphany. Where Epiphany
      * itself is on Sunday 7 or 8 January, it ends on the next day instead.
      */
-    private function baptismOfTheLord(CountryCalendar $calendar, int $year): CarbonImmutable
+    protected function baptismOfTheLord(CountryCalendar $calendar, int $year): CarbonImmutable
     {
         $epiphany = $calendar->dateOf('epiphany', $year) ?? CarbonImmutable::create($year, 1, 6);
 

@@ -48,7 +48,7 @@ class ChurchController extends Controller
         return new ChurchResource($church);
     }
 
-    private function save(Church $church, ChurchRequest $request): ChurchResource
+    protected function save(Church $church, ChurchRequest $request): ChurchResource
     {
         $church->fill($request->safe()->except('parishable_id'));
 

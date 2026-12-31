@@ -56,7 +56,7 @@ class UserRequest extends FormRequest
         return $this->route('user');
     }
 
-    private function changesEmail(): bool
+    protected function changesEmail(): bool
     {
         $user = $this->editedUser();
 
