@@ -144,13 +144,15 @@
         </p>
       </article>
 
-      <ShareButton
-        v-if="day"
-        :description="`Mass readings for ${dateTitle}`"
-        title="Share these readings"
-        :url="shareUrl"
-      />
-      <div class="tw:mt-4 tw:text-center"><WhatsAppButton /></div>
+      <div class="tw:mt-4 tw:flex tw:flex-wrap tw:justify-center tw:gap-3">
+        <ShareButton
+          v-if="day"
+          :description="`Mass readings for ${dateTitle}`"
+          title="Share these readings"
+          :url="shareUrl"
+        />
+        <WhatsAppButton />
+      </div>
     </v-container>
   </AppUserLayout>
 </template>

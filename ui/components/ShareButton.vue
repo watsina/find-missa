@@ -1,198 +1,152 @@
 <script setup>
-  import { notify } from '@/plugins';
+  import { computed, ref } from 'vue';
   import {
     mdiClose,
     mdiContentCopy,
     mdiEmailOutline,
     mdiFacebook,
-    mdiShareOutline,
-    mdiTwitter,
+    mdiShareVariantOutline,
     mdiWhatsapp,
   } from '@mdi/js';
-  import { computed, ref } from 'vue';
+  import { notify } from '@/plugins';
+
+  // The X logo, which @mdi/js doesn't have.
+  const X_ICON =
+    'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932zM17.61 20.644h2.039L6.486 3.24H4.298z';
 
   const props = defineProps({
-    title: { type: String, default: 'Share' },
-    url: { type: String, default: null },
-    description: { type: String, default: null },
+    /** The heading of the pop-up. */
+    title: { type: String, required: true },
+    /** What is being shared, such as "Mass readings for Friday 25 December". */
+    description: { type: String, required: true },
+    url: { type: String, required: true },
   });
 
-  const pageUrl = computed(() => window.location.href);
-  const dialog = ref(false);
+  const isOpen = ref(false);
 
-  const shareUrl = computed(() => props.url || pageUrl.value);
-  const shareText = computed(() => props.description || 'Checkout mass times in the FindMissaApp');
+  // Messages hold only what is shared and its link. The link preview shows the rest.
+  const targets = computed(() => {
+    const text = encodeURIComponent(props.description);
+    const url = encodeURIComponent(props.url);
+    const message = encodeURIComponent(`${props.description}\n${props.url}`);
 
-  // Social media sharing metadata
-  const shareQuote = 'Find mass, confession and adoration in Uganda';
-  const shareHashtags = ['findMissa', 'watsinaTechnologies'];
-  const shareVia = 'FindMissa2025';
-
-  // Check if Web Share API is available (mainly mobile devices)
-  const canUseNativeShare = computed(() => {
-    return typeof navigator !== 'undefined' && navigator.share !== undefined;
+    return [
+      {
+        name: 'WhatsApp',
+        color: 'success',
+        icon: mdiWhatsapp,
+        href: `https://wa.me/?text=${message}`,
+      },
+      {
+        name: 'Facebook',
+        color: 'blue',
+        icon: mdiFacebook,
+        href: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+      },
+      {
+        name: 'X',
+        color: 'black',
+        icon: X_ICON,
+        href: `https://x.com/intent/post?text=${text}&url=${url}`,
+      },
+      {
+        name: 'Email',
+        color: 'red',
+        icon: mdiEmailOutline,
+        href: `mailto:?subject=${text}&body=${message}`,
+      },
+    ];
   });
 
-  function closeShareModal() {
-    dialog.value = false;
-  }
-
-  // Main share handler - uses native share on mobile, modal on desktop
-  async function handleShare() {
-    // Try native share first if available (mobile devices)
-    if (canUseNativeShare.value) {
+  /**
+   * Phones have their own share menu, with the apps that people use. On
+   * computers that menu rarely has them, so those get our pop-up.
+   */
+  async function share() {
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
       try {
-        await navigator.share({
-          title: props.title,
-          text: shareText.value,
-          url: shareUrl.value,
-        });
-      } catch (err) {
-        // User cancelled the share (AbortError) - don't show error or modal
-        if (err.name === 'AbortError') {
+        await navigator.share({ title: props.title, text: props.description, url: props.url });
+        return;
+      } catch (error) {
+        // The visitor closed the menu.
+        if (error.name === 'AbortError') {
           return;
         }
-        // If native share fails for other reasons, fall back to modal
-        console.error('Native share failed:', err);
-        dialog.value = true;
       }
-    } else {
-      // Desktop or unsupported browsers - show modal
-      dialog.value = true;
+    }
+
+    isOpen.value = true;
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(props.url);
+      notify.success('Link copied');
+    } catch {
+      notify.error('We couldn’t copy the link. Please select it and copy it yourself.');
     }
   }
-
-  // Copy URL to clipboard with description (YouTube-style)
-  function copyLink() {
-    const copyText = `${shareText.value}\n\n${shareUrl.value}`;
-    navigator.clipboard
-      .writeText(copyText)
-      .then(() => {
-        notify.success('Link copied to clipboard!');
-      })
-      .catch(() => {
-        notify.error('Failed to copy link.');
-      });
-  }
-
-  // Share on WhatsApp
-  function shareOnWhatsApp() {
-    const message = `${shareText.value}\n\n${shareQuote}\n\n${shareUrl.value}\n\n#${shareHashtags.join(' #')}`;
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
-  }
-
-  // Share on Facebook
-  function shareOnFacebook() {
-    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl.value)}&quote=${encodeURIComponent(shareQuote)}`;
-    window.open(facebookUrl, '_blank');
-  }
-
-  // Share on Twitter (X)
-  function shareOnTwitter() {
-    const hashtags = shareHashtags.join(',');
-    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText.value)}&url=${encodeURIComponent(shareUrl.value)}&hashtags=${encodeURIComponent(hashtags)}&via=${encodeURIComponent(shareVia)}`;
-    window.open(twitterUrl, '_blank', 'width=600,height=400');
-  }
-
-  // Share via Email
-  function shareViaEmail() {
-    const subject = 'Check out the FindMissaApp!';
-    const body = `${shareText.value}\n\n${shareQuote}\n\nVisit: ${shareUrl.value}\n\n#${shareHashtags.join(' #')}`;
-    const emailUrl = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = emailUrl;
-  }
-
-  const shareOptions = [
-    {
-      name: 'WhatsApp',
-      color: 'success',
-      icon: mdiWhatsapp,
-      function: shareOnWhatsApp,
-    },
-    {
-      name: 'Facebook',
-      color: 'blue',
-      icon: mdiFacebook,
-      function: shareOnFacebook,
-    },
-    {
-      name: 'Twitter',
-      color: 'black',
-      icon: mdiTwitter,
-      function: shareOnTwitter,
-    },
-    {
-      name: 'Email',
-      color: 'red',
-      icon: mdiEmailOutline,
-      function: shareViaEmail,
-    },
-  ];
 </script>
 
 <template>
-  <div class="text-center pa-4">
-    <v-btn color="primary" variant="tonal" @click="handleShare">
-      <v-icon color="primary" start>{{ mdiShareOutline }}</v-icon>
-      Share
-    </v-btn>
+  <v-btn color="primary" :prepend-icon="mdiShareVariantOutline" variant="tonal" @click="share">
+    Share
+  </v-btn>
 
-    <!-- YouTube-style desktop share modal -->
-    <v-dialog v-model="dialog" closable max-width="500">
-      <v-card rounded="lg">
-        <v-card-title class="tw:flex! tw:items-center tw:justify-between tw:py-4">
-          <span class="tw:text-lg tw:capitalize tw:font-medium">{{ title }}</span>
-          <v-btn :icon="mdiClose" size="small" variant="text" @click="closeShareModal"></v-btn>
-        </v-card-title>
+  <v-dialog v-model="isOpen" max-width="360">
+    <v-card rounded="lg">
+      <v-card-title class="tw:flex! tw:items-center tw:justify-between tw:gap-2 tw:pb-0!">
+        <span class="tw:text-base tw:font-medium">{{ title }}</span>
+        <v-btn
+          aria-label="Close"
+          density="comfortable"
+          :icon="mdiClose"
+          size="small"
+          variant="text"
+          @click="isOpen = false"
+        />
+      </v-card-title>
 
-        <v-divider></v-divider>
+      <v-card-text class="tw:space-y-3 tw:px-4! tw:pt-2!">
+        <p class="tw:text-sm tw:text-gray-600">{{ description }}</p>
 
-        <!-- Link section with input and copy button (YouTube-style) -->
-        <v-card-text class="tw:py-4">
-          <div class="tw:mb-6">
-            <div
-              class="tw:flex tw:items-center tw:gap-2 tw:bg-gray-100 tw:rounded-lg tw:px-4 tw:py-3"
-            >
-              <input
-                class="tw:flex-1 tw:bg-transparent tw:outline-none tw:text-sm tw:text-gray-700"
-                readonly
-                :value="shareUrl"
-                @click="$event.target.select()"
-              />
-              <v-btn color="primary" size="small" variant="flat" @click="copyLink">
-                <v-icon size="small" start>{{ mdiContentCopy }}</v-icon>
-                Copy
-              </v-btn>
-            </div>
-          </div>
+        <v-text-field
+          aria-label="Link"
+          density="compact"
+          hide-details
+          :model-value="url"
+          readonly
+          variant="outlined"
+          @focus="$event.target.select()"
+        >
+          <template #append-inner>
+            <v-btn
+              aria-label="Copy link"
+              density="comfortable"
+              :icon="mdiContentCopy"
+              size="small"
+              title="Copy link"
+              variant="text"
+              @click="copyLink"
+            />
+          </template>
+        </v-text-field>
 
-          <!-- Social media sharing options -->
-          <div class="tw:mb-2">
-            <p class="tw:text-sm tw:text-gray-600 tw:mb-3">Share via</p>
-            <div class="tw:flex tw:gap-3 tw:justify-start">
-              <v-tooltip
-                v-for="media in shareOptions"
-                :key="media.name"
-                location="bottom"
-                :text="media.name"
-              >
-                <template v-slot:activator="{ props: tooltipProps }">
-                  <v-btn
-                    v-bind="tooltipProps"
-                    :color="media.color"
-                    :icon="media.icon"
-                    rounded="full"
-                    size="large"
-                    @click="media.function"
-                  >
-                  </v-btn>
-                </template>
-              </v-tooltip>
-            </div>
-          </div>
-        </v-card-text>
-      </v-card>
-    </v-dialog>
-  </div>
+        <div class="tw:flex tw:justify-center tw:gap-3">
+          <v-btn
+            v-for="target in targets"
+            :key="target.name"
+            :aria-label="`Share on ${target.name}`"
+            :color="target.color"
+            :href="target.href"
+            :icon="target.icon"
+            rel="noopener"
+            size="small"
+            target="_blank"
+            :title="target.name"
+          />
+        </div>
+      </v-card-text>
+    </v-card>
+  </v-dialog>
 </template>

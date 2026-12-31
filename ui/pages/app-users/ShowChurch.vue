@@ -17,6 +17,7 @@
   import { ACTIVITY_TYPES } from '@/utils/activitySearch';
   import AppUserLayout from '@/layouts/AppUserLayout';
   import EntityDetails from '@/components/EntityDetails.vue';
+  import ShareButton from '@/components/ShareButton.vue';
   import SpecialDayChanges from './SpecialDayChanges.vue';
   import TimetableTable from './TimetableTable.vue';
 
@@ -45,6 +46,16 @@
       { icon: mdiPhoneClassic, text: 'Contact Phone', value: church.value.contact_phone },
     ].filter(({ value }) => value),
   );
+
+  // Without the query or anything else that the visitor's address has.
+  const shareUrl = computed(
+    () => `${window.location.origin}/church-details/${church.value.code_name}`,
+  );
+  const shareDescription = computed(() => {
+    const place = church.value.city || church.value.district;
+
+    return `Mass, Confession and Adoration times at ${church.value.name}${place ? `, ${place}` : ''}`;
+  });
 
   const typeTitle = (type) => ACTIVITY_TYPES.find(({ value }) => value === type).title;
 
@@ -79,17 +90,24 @@
       <article v-else class="tw:space-y-6">
         <EntityDetails :fields="fields" :title="church.name">
           <template #action>
-            <v-btn
-              v-if="church.google_maps_link"
-              :append-icon="mdiDirections"
-              color="primary"
-              :href="church.google_maps_link"
-              rel="noopener"
-              target="_blank"
-              variant="text"
-            >
-              Get Directions
-            </v-btn>
+            <div class="tw:flex tw:flex-wrap tw:gap-2">
+              <ShareButton
+                :description="shareDescription"
+                title="Share this church"
+                :url="shareUrl"
+              />
+              <v-btn
+                v-if="church.google_maps_link"
+                :append-icon="mdiDirections"
+                color="primary"
+                :href="church.google_maps_link"
+                rel="noopener"
+                target="_blank"
+                variant="text"
+              >
+                Get Directions
+              </v-btn>
+            </div>
           </template>
         </EntityDetails>
 

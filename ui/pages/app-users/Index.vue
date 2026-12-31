@@ -141,7 +141,7 @@
       </form>
 
       <DayNotices v-if="day" class="tw:mt-6" :day="day" />
-      <div class="tw:mb-4 tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:md:mb-0">
+      <div class="tw:my-4 tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-3">
         <v-btn
           color="primary"
           :prepend-icon="mdiBookOpenPageVariant"
