@@ -15,7 +15,7 @@
     "@eslint/js": "^10.0.1",
     "@mdi/js": "^7.4.47",
     "@tailwindcss/vite": "^4.1.11",
-    "@vitejs/plugin-vue": "^6.0",
+    "@vitejs/plugin-vue": "^6.1",
     "axios": "^1.23.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.14.0",
