@@ -64,6 +64,23 @@ final readonly class PageMeta
         );
     }
 
+    /**
+     * The readings at Mass. A shared link can be for another day than today,
+     * but search engines only need the page itself.
+     */
+    public static function wordOfTheDay(Request $request): self
+    {
+        $date = $request->string('date')->value();
+        $day = Carbon::hasFormat($date, 'Y-m-d') ? CarbonImmutable::parse($date)->format('l j F Y') : null;
+
+        return new self(
+            title: self::titled($day ? "Mass readings for {$day}" : 'Mass readings of the day'),
+            description: 'The first reading, psalm and Gospel at Catholic Mass '.($day ? "on {$day}." : 'today, and on the days before and after.'),
+            canonicalUrl: self::url('/word-of-the-day'),
+            shareUrl: $day ? self::url("/word-of-the-day?date={$date}") : null,
+        );
+    }
+
     public static function church(Church $church): self
     {
         $details = PublicChurchResource::make($church)->resolve();

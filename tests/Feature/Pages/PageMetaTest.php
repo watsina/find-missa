@@ -103,6 +103,25 @@ test('the FAQs', function () {
     expect(pageMeta('/faqs'))->title->toBe('Frequently asked questions | Find Missa')->canonical->toBe('https://findmissa.test/faqs');
 });
 
+test('the readings of the day', function () {
+    expect(pageMeta('/word-of-the-day'))->toMatchArray([
+        'title' => 'Mass readings of the day | Find Missa',
+        'preview_url' => 'https://findmissa.test/word-of-the-day',
+    ]);
+});
+
+test('a shared link to readings says which day they are for', function () {
+    expect(pageMeta('/word-of-the-day?date=2026-12-25'))->toMatchArray([
+        'title' => 'Mass readings for Friday 25 December 2026 | Find Missa',
+        'canonical' => 'https://findmissa.test/word-of-the-day',
+        'preview_url' => 'https://findmissa.test/word-of-the-day?date=2026-12-25',
+    ]);
+});
+
+test('readings for a wrong date get the title of the page', function (string $query) {
+    expect(pageMeta("/word-of-the-day?{$query}")['title'])->toBe('Mass readings of the day | Find Missa');
+})->with(['date=tomorrow', 'date[]=2026-12-25']);
+
 test('unknown pages and churches return 404', function (string $path) {
     expect(pageMeta($path, 404))->title->toBe('Page not found | Find Missa')->robots->toBe('noindex');
 })->with(['/nothing', '/church-details/nothing', '/faqs/nothing']);
@@ -119,6 +138,7 @@ test('search engines only find the public pages of the real site', function (str
 })->with([
     ['production', '/', ''],
     ['production', '/faqs', ''],
+    ['production', '/word-of-the-day', ''],
     ['production', '/backoffice/dashboard', 'noindex'],
     ['production', '/auth/login', 'noindex'],
     ['production', '/auth/reset-password/token', 'noindex'],
@@ -130,7 +150,7 @@ test('the sitemap lists every church', function () {
     $sitemap = simplexml_load_string($this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml')->getContent());
 
     expect(array_map(fn ($url) => (string) $url->loc, iterator_to_array($sitemap->url, false)))->toBe([
-        'https://findmissa.test/', 'https://findmissa.test/faqs', "https://findmissa.test/church-details/{$this->church->code_name}",
+        'https://findmissa.test/', 'https://findmissa.test/faqs', 'https://findmissa.test/word-of-the-day', "https://findmissa.test/church-details/{$this->church->code_name}",
     ]);
 
     $this->get('/robots.txt')->assertOk()->assertSee('Sitemap: https://findmissa.test/sitemap.xml');

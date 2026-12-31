@@ -10,6 +10,7 @@ require __DIR__.'/auth.php';
 Route::middleware(['our-pages', 'throttle:public'])->withoutMiddleware('throttle:api')->group(function () {
     Route::get('search', AppUsers\SearchActivitiesController::class)->name('search');
     Route::get('church-details/{church}', AppUsers\ShowChurchController::class)->name('church-details');
+    Route::get('readings', AppUsers\ShowReadingsController::class)->name('readings');
 });
 
 Route::middleware('auth')->group(function () {

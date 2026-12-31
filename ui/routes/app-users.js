@@ -14,6 +14,12 @@ export default [
     meta: { title: 'Frequently asked questions', requiresAuth: false },
   },
   {
+    path: '/word-of-the-day',
+    name: 'word-of-the-day',
+    component: () => import('@/pages/app-users/WordOfTheDay'),
+    meta: { title: 'Mass readings of the day', requiresAuth: false },
+  },
+  {
     path: '/church-details/:churchId',
     name: 'church.details',
     props: true,

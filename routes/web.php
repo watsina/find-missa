@@ -6,6 +6,7 @@ use App\Http\Controllers\PageController;
 Route::controller(PageController::class)->group(function () {
     Route::get('/', 'home');
     Route::get('faqs', 'faqs');
+    Route::get('word-of-the-day', 'wordOfTheDay');
     Route::get('church-details/{church}', 'church');
 
     Route::get('sitemap.xml', 'sitemap');

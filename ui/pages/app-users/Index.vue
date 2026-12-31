@@ -2,7 +2,7 @@
   import { computed } from 'vue';
   import { useRouter } from 'vue-router';
   import { useDisplay } from 'vuetify';
-  import { mdiArrowRight, mdiHandHeart, mdiMagnify } from '@mdi/js';
+  import { mdiArrowRight, mdiBookOpenPageVariant, mdiHandHeart, mdiMagnify } from '@mdi/js';
   import { useActivitySearch } from '@/composables';
   import { ACTIVITY_TYPES, describeSearch, searchToQuery } from '@/utils/activitySearch';
   import dayjs from 'dayjs';
@@ -10,6 +10,7 @@
   import DateInput from '@/components/DateInput.vue';
   import ShareButton from '@/components/ShareButton.vue';
   import TimeInput from '@/components/TimeInput.vue';
+  import WhatsAppButton from '@/components/WhatsAppButton.vue';
   import ActivityResults from './ActivityResults.vue';
   import DayNotices from './DayNotices.vue';
 
@@ -140,11 +141,21 @@
       </form>
 
       <DayNotices v-if="day" class="tw:mt-6" :day="day" />
-      <ShareButton
-        :description="describeSearch(searched)"
-        title="Share these times"
-        :url="shareUrl"
-      />
+      <div class="tw:mb-4 tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:md:mb-0">
+        <v-btn
+          color="primary"
+          :prepend-icon="mdiBookOpenPageVariant"
+          :to="{ name: 'word-of-the-day' }"
+        >
+          Today’s Mass readings
+        </v-btn>
+        <ShareButton
+          :description="describeSearch(searched)"
+          title="Share these times"
+          :url="shareUrl"
+        />
+        <WhatsAppButton />
+      </div>
 
       <v-alert v-if="error" color="error" :text="error" variant="tonal">
         <template #append>

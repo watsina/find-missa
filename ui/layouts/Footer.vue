@@ -1,14 +1,18 @@
 <script setup>
-  import { mdiEmail, mdiFacebook, mdiTwitter } from '@mdi/js';
+  import { mdiEmail, mdiFacebook, mdiTwitter, mdiWhatsapp } from '@mdi/js';
+  import { WHATSAPP_CHANNEL_URL } from '@/utils/links';
 
   const icons = [
+    { icon: mdiWhatsapp, label: 'WhatsApp channel', href: WHATSAPP_CHANNEL_URL },
     {
       icon: mdiFacebook,
+      label: 'Facebook',
       href: 'https://www.facebook.com/profile.php?id=61572950859081&sk=about',
     },
-    { icon: mdiTwitter, href: 'https://x.com/FindMissa2025' },
+    { icon: mdiTwitter, label: 'X (Twitter)', href: 'https://x.com/FindMissa2025' },
     {
       icon: mdiEmail,
+      label: 'Email',
       href: 'mailto:info@findmissa.org',
     },
   ];
@@ -23,6 +27,7 @@
       <v-btn
         v-for="icon in icons"
         :key="icon.href"
+        :aria-label="icon.label"
         density="comfortable"
         :href="icon.href"
         :icon="icon.icon"

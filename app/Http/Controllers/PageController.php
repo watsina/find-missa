@@ -24,6 +24,11 @@ class PageController extends Controller
         return view('app', ['meta' => PageMeta::faqs()]);
     }
 
+    public function wordOfTheDay(Request $request): View
+    {
+        return view('app', ['meta' => PageMeta::wordOfTheDay($request)]);
+    }
+
     public function church(Church $church): View
     {
         return view('app', ['meta' => PageMeta::church($church)]);
